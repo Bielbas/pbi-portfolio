@@ -1,84 +1,99 @@
-# Power BI portfolio – digital health analytics
+# Power BI portfolio: digital health reporting
 
-Three Power BI reports and two paginated reports that I designed and built for a digital health product.
-They are published here as Power BI Project (`.pbip`) files, so the model (TMDL), the DAX and the report
-layout can be read directly on GitHub.
+Three Power BI reports and two paginated reports I built at Nutrix, a digital health company that runs
+diabetes and lifestyle programmes for employers and public health organisations.
 
-> **All data in this repository is synthetic.** Every person, company, health centre, lab result,
-> identifier and e-mail address is invented by the scripts in [`tools/`](tools). Company and product
-> names (Medora, gluGo, MEDISUR, ASEGURA, Cobrex, …) are fictional placeholders. No real patient,
-> customer or employee data is included.
+Nutrix agreed to let me publish this work on one condition: no real data. Everything here runs on
+generated data, and client and product names are made up (Medora, gluGo, MEDISUR, ASEGURA, Cobrex).
+The report design, the DAX and the Power Query logic are the real thing.
 
-## What is inside
+The reports are Power BI Project files (`.pbip`), so the model, measures and queries can be read on GitHub.
 
-| Report | Folder | What it shows |
-| --- | --- | --- |
-| **Companies Insights** | [`reports/companies-insights`](reports/companies-insights) | Health-programme results for corporate clients: onboarding, app activity, weight, BMI, glucose, HbA1c, blood pressure, habits. 22 pages, bilingual (EN/ES), row-level security. |
-| **Screening Statistics** | [`reports/screening-statistics`](reports/screening-statistics) | Funnel of a public diabetes screening programme: registration → lab order → lab test → diagnosis → care programme, with lab-result distributions. |
-| **Sprint Statistics** | [`reports/sprint-statistics`](reports/sprint-statistics) | Engineering delivery dashboard: sprint completion, bugs and support tickets, response times. |
-| **Client Health Report** (paginated) | [`paginated-reports/ClientHealthReport.rdl`](paginated-reports/ClientHealthReport.rdl) | Print-ready client update built on the Companies Insights model. |
-| **Screening Weekly** (paginated) | [`paginated-reports/ScreeningWeekly.rdl`](paginated-reports/ScreeningWeekly.rdl) | Weekly PDF summary built on the Screening Statistics model. |
+## The reports
 
-```
-reports/             Power BI projects (.pbip + .Report + .SemanticModel)
-paginated-reports/   Power BI Report Builder files (.rdl)
-data/                Synthetic CSV files, one folder per semantic model
-tools/               Python scripts that generate the data and the placeholder logo
-```
+### Companies Insights
 
-## How to open a report
+[`reports/companies-insights`](reports/companies-insights)
 
-1. Install **Power BI Desktop** (Windows) and clone this repository.
-2. Open a `.pbip` file, for example `reports/sprint-statistics/SprintStatistics.pbip`.
-3. *Transform data → Edit parameters* and set **DataFolder** to the matching data folder on your machine,
-   with a trailing backslash, e.g. `C:\repos\pbi\data\sprint-statistics\`.
-4. Click **Refresh**. If Power BI asks about privacy levels, choose *Ignore* or *Organizational*.
+Employers pay for a health programme for their staff and want to know if it works. Do people sign up?
+Do they keep using the app? Is anyone's weight, glucose or blood pressure actually moving?
 
-| Model | DataFolder should point to |
-| --- | --- |
-| CompaniesInsights | `…\data\companies-insights\` |
-| ScreeningStatistics | `…\data\screening-statistics\` |
-| SprintStatistics | `…\data\sprint-statistics\` |
+- Pages follow the member journey: sign-ups, app usage, activity, weight, glucose, HbA1c, general health.
+- Row-level security follows the company tree, so each client sees only their own people.
+- Results are aggregated: groups and trends, not one person's data.
+- English and Spanish, switched with one slicer. About 180 measures.
+
+### Screening Statistics
+
+[`reports/screening-statistics`](reports/screening-statistics)
+
+A public screening programme for type 2 diabetes: register, lab test, diagnosis, care programme.
+The weekly question is where patients drop out.
+
+- A funnel from registration to care programme, measured against the enrolment target.
+- Every step split by health network and health centre.
+- Distribution of lab results and the share of healthy, at-risk and diabetic patients.
+
+### Sprint Statistics
+
+[`reports/sprint-statistics`](reports/sprint-statistics)
+
+A dashboard for the sprint review of a development team: how much was finished, how much slipped from the
+last sprint, and which bug reports wait too long for an answer.
+
+- Tasks per sprint, split into new and carried-over work, per developer and for the team.
+- Response and solution times for bugs and support tickets, checked against a limit set by priority.
+- Tickets where someone was mentioned in a comment and has not replied.
 
 ### Paginated reports
 
-Rendered examples (synthetic data): [Screening weekly report](ready/ScreeningWeekly.pdf) ·
-[Client health report](ready/ClientHealthReport.pdf).
+Print-ready versions for people who prefer a PDF to a dashboard.
 
-The `.rdl` files query a published semantic model with DAX. To run them, publish the matching `.pbip`
-to a Power BI workspace, open the `.rdl` in **Power BI Report Builder** and re-point its data source to
-that published model (the workspace and dataset ids in the files are blanked).
+| Report | Built on | Example |
+| --- | --- | --- |
+| [`ClientHealthReport.rdl`](paginated-reports/ClientHealthReport.rdl) | Companies Insights | [PDF](ready/ClientHealthReport.pdf) |
+| [`ScreeningWeekly.rdl`](paginated-reports/ScreeningWeekly.rdl) | Screening Statistics | [PDF](ready/ScreeningWeekly.pdf) |
 
-## How the demo data works
+## Things worth a look
 
-- **ScreeningStatistics** and **CompaniesInsights** keep their full Power Query layer. The CSV files are shaped
-  like raw source tables (`<Schema>.<Table>.csv`, described in `_schema.csv`). A small function, `fnSqlDatabase`,
-  stands in for `Sql.Database` and returns the same navigation table, so every query still does its real
-  work: filters, joins, pivots, grouping, hierarchy building, unit conversion, de-duplication.
-  Helper queries that only feed other queries sit in the *Staging* group and are not loaded into the model.
-  The query logic is a faithful reconstruction of the production queries on a fictional schema, server and
-  set of identifiers.
-- **SprintStatistics** reads a tracker export: one sheet per extract, one row per status transition.
-  `fnTrackerWorkbook` stands in for `Excel.Workbook` on a SharePoint file and returns the raw sheets, so the
-  queries still promote headers, rebuild ticket history, map dates to sprints and resolve @mentions.
-- Many measures use `TODAY()` ("last 7 days", "active plan today"). To keep them meaningful, the loader
-  shifts activity dates forward by the number of days since the data was generated
-  (parameter **DataAnchorDate**). The reports therefore always look "live".
-- All DAX – measures, calculated columns and calculated tables – is the original report logic.
-  Only the data source layer was replaced.
+| What | Where |
+| --- | --- |
+| Company hierarchy of any depth built in Power Query | `Core Companies` in both health models |
+| HbA1c brought to one unit from %, mmol/mol or mean glucose | `Care PatientLabTests`, `Docs LabReportItem` in Companies Insights |
+| Key-value lab results pivoted into one row per report | `Docs LabReportValues` → `Docs LabReport` |
+| One current plan per member out of a full plan history | `Care PatientPlanTerms` in Companies Insights |
+| Ticket history rebuilt from status changes and mapped to sprints | `Tasks`, `BugsSupport` in Sprint Statistics |
+| Bilingual labels and row-level security | `Translated Localized Labels`, `definition/roles` in Companies Insights |
 
-### Regenerating the data
+Queries are in each model's `definition/tables/*.tmdl` and `definition/expressions.tmdl`.
+Measures are in `AllMeasures.tmdl` or `_Measures.tmdl`.
 
-```bash
-python tools/generate_data.py
-```
+## Running it yourself
 
-The generators use fixed random seeds, so the output is reproducible. If you regenerate on another day,
-update `ANCHOR` in `tools/common.py` and the **DataAnchorDate** parameter in each model to that date.
-`tools/make_logo.py` redraws the placeholder logo (needs Pillow).
+You need Power BI Desktop (Windows).
 
-## Notes
+1. Clone the repository and open a `.pbip` file, for example `reports/sprint-statistics/SprintStatistics.pbip`.
+2. In *Transform data → Edit parameters*, set **DataFolder** to the matching folder under `data/`,
+   with a trailing backslash, for example `C:\repos\pbi\data\sprint-statistics\`.
+3. Click **Refresh**. If Power BI asks about privacy levels, pick *Ignore*.
 
-- In the original solution the models read from an Azure SQL database and SharePoint. Those queries were
-  replaced with the CSV loader; server names, credentials and tenant identifiers are not part of this repo.
-- Health data shown in the reports is random and has no clinical meaning.
+The paginated reports need a published model: publish the matching `.pbip`, open the `.rdl` in Power BI
+Report Builder and point its data source at that model.
+
+## How the fake data works
+
+The production models read from an Azure SQL database and from Excel files on SharePoint. I did not want
+to lose the Power Query work by loading ready-made tables, so:
+
+- The scripts in [`tools/`](tools) generate CSV files shaped like the raw sources, with the usual mess:
+  extra columns, deleted rows, other tenants, mixed units, duplicates.
+- `fnSqlDatabase` and `fnTrackerWorkbook` stand in for `Sql.Database` and `Excel.Workbook`. They return the
+  same navigation table, so every query step after the first does its real job.
+- Table and column names differ from the production database. The query logic follows the original step by
+  step but is not a character-for-character copy.
+- Activity dates are moved forward on refresh, so measures like "last 7 days" keep working.
+
+Regenerate the data with `python tools/generate_data.py`. Seeds are fixed, so the output is reproducible.
+
+Every person, company, lab result and identifier in this repository is generated and has no clinical
+meaning. Any match with a real person or organisation is a coincidence.
