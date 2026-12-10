@@ -1,0 +1,2148 @@
+table _Measures
+	isHidden
+	lineageTag: 84052196-425b-4a48-a9b7-3254c05f4212
+
+	measure _CompanySelected = ```
+			
+			VAR _L1_raw = SELECTEDVALUE('Core Companies'[Level1])
+			VAR _L2_raw = SELECTEDVALUE('Core Companies'[Level2])
+			VAR _L3_raw = SELECTEDVALUE('Core Companies'[Level3])
+			
+			VAR _L1 = IF(OR(_L1_raw = "", _L1_raw = "---"), BLANK(), _L1_raw)
+			VAR _L2 = IF(OR(_L2_raw = "", _L2_raw = "---"), BLANK(), _L2_raw)
+			VAR _L3 = IF(OR(_L3_raw = "", _L3_raw = "---"), BLANK(), _L3_raw)
+			
+			VAR _Final =
+			    COALESCE(_L3, _L2, _L1)
+			
+			var _culture = LEFT(USERCULTURE(),2)
+			
+			RETURN
+			IF(
+			    ISBLANK(_Final),
+			    IF(_culture = "es", "Entero MEDISUR", "Entero MEDISUR"),
+			    _Final
+			)
+			
+			```
+		isHidden
+		displayFolder: TEXT
+		lineageTag: 495ac33a-8ec7-4398-a22e-fb0872f5d7cf
+
+		changedProperty = IsHidden
+
+	measure _DummyTotalTriage = 18000
+		formatString: 0
+		isHidden
+		displayFolder: Dummy
+		lineageTag: 1815594f-56a5-45cb-93bb-310ccb62f02b
+
+		changedProperty = IsHidden
+
+	measure _CountRegistered = DISTINCTCOUNT('Care Patients'[Email])
+		formatString: 0
+		isHidden
+		displayFolder: Counts
+		lineageTag: 5e26d148-788a-4255-900f-b2dbaf9d0cbe
+
+		changedProperty = IsHidden
+
+	measure _CountActive = CALCULATE(DISTINCTCOUNT('Care Patients'[Email]), 'Care Patients'[Plan] = "Active")
+		formatString: 0
+		isHidden
+		displayFolder: Counts
+		lineageTag: ee561a0a-3446-4037-b50d-165fc5139b67
+
+		changedProperty = IsHidden
+
+	measure _CountDiagnosisSuggested = CALCULATE([_CountRegistered], 'Care PatientDiagnoses'[StatusCode] = 2)
+		formatString: 0
+		isHidden
+		displayFolder: Counts
+		lineageTag: 9a21a5c8-5fbe-4715-ab3b-bea63be8910c
+
+		changedProperty = IsHidden
+
+	measure _CountDiagnosed =
+			
+			CALCULATE(
+			    [_CountRegistered],
+			    KEEPFILTERS('Care PatientDiagnoses'[StatusCode]=0),
+			    CROSSFILTER('Care PatientDiagnoses'[PatientId],'Care Patients'[Id],BOTH)
+			) + 0
+		formatString: 0
+		isHidden
+		displayFolder: Counts
+		lineageTag: 9442fa26-06ca-42ec-becc-b3d35fe7344b
+
+		changedProperty = IsHidden
+
+	measure _CountAddedInitialLabTest =
+			
+			CALCULATE(
+			    COUNTROWS('Care Patients'),
+			    USERELATIONSHIP('Care Patients'[InitialLabTest],'Calendar'[DateOnly]),
+			    NOT ISBLANK('Care Patients'[InitialLabTest])
+			)
+		formatString: 0
+		isHidden
+		displayFolder: Counts
+		lineageTag: 42618f0a-924a-4af5-95dc-b8680c67302f
+
+		changedProperty = IsHidden
+
+	measure _TimeBetweenRegister&Upload =
+			
+			AVERAGEX(
+			    VALUES('Care Patients'[Id]),
+			    var _login = CALCULATE(MIN('Core UserEvents'[CreatedOnUTC]))
+			    var _lab = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    RETURN
+			        IF(
+			            NOT ISBLANK(_login) && NOT ISBLANK(_lab),
+			            DATEDIFF( _login, _lab, DAY )
+			        )
+			)
+		isHidden
+		displayFolder: Counts
+		lineageTag: c4224dd2-e14e-4c37-8f36-890cec312878
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _TimeBetweenUpload&Diagnose =
+			
+			AVERAGEX(
+			    VALUES('Care Patients'[Id]),
+			    var _lab = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    var _diagnose = CALCULATE(MIN('Care PatientDiagnoses'[DiagnoseOnUTC]))
+			    RETURN
+			        IF(
+			            NOT ISBLANK(_diagnose) && NOT ISBLANK(_lab),
+			            DATEDIFF( _diagnose, _lab, DAY )
+			        )
+			)
+		isHidden
+		displayFolder: Counts
+		lineageTag: fa124f59-43d6-4d3a-ac9f-47639c52455b
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _DummyProgressBar = 1
+		formatString: 0
+		isHidden
+		displayFolder: Dummy
+		lineageTag: 9e9ec368-704b-47de-88da-4abfbd2d87e4
+
+		changedProperty = IsHidden
+
+	measure _ShareRegistrationProgress = DIVIDE([_CountRegistered], [_DummyTotalTriage])
+		formatString: 0.00
+		isHidden
+		displayFolder: Counts
+		lineageTag: d130e443-7ca2-43ce-8767-f1d478e272a5
+
+		changedProperty = IsHidden
+
+	measure _RegistrationText = [_CountRegistered] & "/" & [_DummyTotalTriage]
+		isHidden
+		displayFolder: TEXT
+		lineageTag: a45c9073-114d-4cb4-97ea-1cf1e4e295b2
+
+		changedProperty = IsHidden
+
+	measure _ShareDiagnosed = DIVIDE([_CountDiagnosed], [_CountRegistered])
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Counts
+		lineageTag: 395526f5-76af-49fd-b911-20849d05de12
+
+		changedProperty = IsHidden
+
+	measure _YmaxForRegisteredOverTime =
+			
+			MAXX(
+			    VALUES('Calendar'[MonthYearLabel]),
+			    MAX([_CountRegistered], [_CountAddedInitialLabTest])
+			) + 1
+		formatString: 0
+		isHidden
+		displayFolder: Counts
+		lineageTag: 12630765-f439-4ef1-ba97-8433179d3628
+
+		changedProperty = IsHidden
+
+	measure _CountAtRisk =
+			
+			VAR _withII =
+			    CALCULATETABLE(
+			        VALUES('Care PatientDiagnoses'[PatientId]),
+			        ICD11[Diabetes] = "II",
+			        'Care PatientDiagnoses'[StatusCode] = 0
+			    )
+			RETURN
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientDiagnoses'[PatientId]),
+			        EXCEPT(
+			            CALCULATETABLE(
+			                VALUES('Care PatientDiagnoses'[PatientId]),
+			                'Care PatientDiagnoses'[StatusCode] = 0
+			            ),
+			            _withII
+			        )
+			    ) + 0
+		formatString: 0
+		isHidden
+		displayFolder: Counts
+		lineageTag: 5d60055e-27df-4223-aa93-78ac46ec214f
+
+		changedProperty = IsHidden
+
+	measure _CountDiabetes-II = CALCULATE(DISTINCTCOUNT('Care PatientDiagnoses'[PatientId]), ICD11[Diabetes] = "II", 'Care PatientDiagnoses'[StatusCode] = 0) + 0
+		formatString: 0
+		isHidden
+		displayFolder: Counts
+		lineageTag: b8b5ef12-7993-482c-96ab-4c9ca1c76e6d
+
+		changedProperty = IsHidden
+
+	measure _ShareAtRisk = DIVIDE([_CountAtRisk], [_CountDiagnosed])
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Counts
+		lineageTag: 88b0f41d-b82d-47bf-9eb3-21f322b3880d
+
+		changedProperty = IsHidden
+
+	measure _ShareDiabetes-II = DIVIDE([_CountDiabetes-II], [_CountDiagnosed])
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Counts
+		lineageTag: 5887edb0-c53f-487e-a104-86f8504197ae
+
+		changedProperty = IsHidden
+
+	measure _ShareHealthy =
+			
+			var _healthy = [_CountHealthy]
+			
+			RETURN DIVIDE(_healthy, [_CountDiagnosed])
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Counts
+		lineageTag: 3945a144-45f4-43f6-854c-cdbb23a40de7
+
+		changedProperty = IsHidden
+
+	measure _ShareDiagnosedLoggedIn30 =
+			
+			var _logged = CALCULATE(
+			    [_countDiagnosed],
+			    FILTER(
+			        VALUES('Care Patients'[Id]),
+			        CALCULATE(
+			            COUNTROWS('Core UserEvents'),
+			            'Core UserEvents'[CreatedOnUTC] >= TODAY() - 30
+			        ) > 0
+			    )
+			)
+			
+			RETURN DIVIDE(_logged, [_CountDiagnosed])
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Counts
+		lineageTag: c5c4e31a-d4d3-4346-a5f7-9500281c08f0
+
+		changedProperty = IsHidden
+
+	measure _ShareDiagnosedUsedFeature30 =
+			
+			VAR _used =
+			    CALCULATE(
+			        [_countDiagnosed],
+			        FILTER(
+			            VALUES('Care Patients'[Id]),
+			            CALCULATE(COUNTROWS('Care PatientWeights'), 'Care PatientWeights'[WeightOnUTC] >= TODAY() - 30) > 0
+			            || CALCULATE(COUNTROWS('Care PatientMeals'), 'Care PatientMeals'[CreatedOnUTC] >= TODAY() - 30) > 0
+			        )
+			    )
+			RETURN DIVIDE(_used, [_CountDiagnosed])
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Counts
+		lineageTag: e6737a7b-2666-4c93-9556-5d2028ea7086
+
+		changedProperty = IsHidden
+
+	measure _CountTasks = COUNTROWS('Care PatientTasks') +0
+		formatString: 0
+		isHidden
+		displayFolder: Counts
+		lineageTag: 3021f568-1bdc-4a28-9124-3d9f289e999c
+
+		changedProperty = IsHidden
+
+	measure _MedianTasksPerPerson =
+			
+			MEDIANX(
+			    VALUES('Care Patients'[Id]),
+			    CALCULATE(COUNTROWS('Care PatientTasks'))
+			)+0
+		formatString: 0.0
+		isHidden
+		displayFolder: Counts
+		lineageTag: 2682449d-49a1-4db8-acd8-c0e893b58d26
+
+		changedProperty = IsHidden
+
+	measure _CountMessages =
+			
+			VAR _MaxDate =
+			    MAXX(
+			        'Care PatientMessages',
+			        'Care PatientMessages'[MessageOnUTC]
+			    )
+			VAR _Threshold = _MaxDate - 30
+			RETURN
+			    CALCULATE(
+			        COUNTROWS('Care PatientMessages'),
+			        'Care PatientMessages'[MessageOnUTC] >= _Threshold
+			    )
+		formatString: 0
+		isHidden
+		displayFolder: Counts
+		lineageTag: 1b0a4590-06fa-4061-8db5-2ddabd5972e3
+
+		changedProperty = IsHidden
+
+	measure _MedianMessagesPerPerson =
+			
+			MEDIANX(
+			    VALUES('Care Patients'[Id]),
+			    CALCULATE(COUNTROWS('Care PatientMessages'))
+			)+0
+		formatString: 0.0
+		isHidden
+		displayFolder: Counts
+		lineageTag: 174f35ee-87bb-4190-bfdd-ab006917b096
+
+		changedProperty = IsHidden
+
+	measure _CountHealthy =
+			CALCULATE(
+			    [_CountDiagnosed],
+			    NOT ('Care Patients'[Id]) IN VALUES('Care PatientDiagnoses'[PatientId])
+			) + 0
+		formatString: 0
+		isHidden
+		displayFolder: Counts
+		lineageTag: 5cd650bf-46ee-41ed-8434-466f7339e5b5
+
+		changedProperty = IsHidden
+
+	measure _diagnosedprogress = [_CountDiagnosed]/3600
+		formatString: 0.00%;-0.00%;0.00%
+		isHidden
+		displayFolder: Dummy
+		lineageTag: b717857b-254f-4652-8aac-ac5e01df1c10
+
+		changedProperty = IsHidden
+
+	measure _RegistrationProgress = [_CountRegistered]/18000
+		formatString: 0.00%;-0.00%;0.00%
+		isHidden
+		displayFolder: Dummy
+		lineageTag: 3a735ca1-78d7-4f7b-9905-211f2b8e69be
+
+		changedProperty = IsHidden
+
+	measure _diagnosedprogressMen = ```
+			
+			 var x = CALCULATE([_CountDiagnosed], 'Care Patients'[Gender] = "Masculino")
+			 RETURN x/3600
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		isHidden
+		displayFolder: Dummy
+		lineageTag: 0c9f6486-e019-43c9-a2e6-624e81728fee
+
+		changedProperty = IsHidden
+
+	measure _diagnosedprogressWomen = ```
+			
+			 var x = CALCULATE([_CountDiagnosed], 'Care Patients'[Gender] = "Femenina")
+			 RETURN x/3600 + 0
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		isHidden
+		displayFolder: Dummy
+		lineageTag: 7cb1a8bf-c721-4d0e-801e-9d9a4c4a8519
+
+		changedProperty = IsHidden
+
+	measure _diagnosedCountWomen = CALCULATE([_CountDiagnosed], 'Care Patients'[Gender] = "Femenina") + 0.
+		formatString: 0
+		isHidden
+		displayFolder: Dummy
+		lineageTag: 59cf36dc-7b01-4c9e-a9db-1794d8eb4f36
+
+		changedProperty = IsHidden
+
+	measure _diagnosedCountsMen = CALCULATE([_CountDiagnosed], 'Care Patients'[Gender] = "Masculino")
+		formatString: 0
+		isHidden
+		displayFolder: Dummy
+		lineageTag: 79db72fd-15d1-448c-9853-5ed2f7c9a419
+
+		changedProperty = IsHidden
+
+	measure _tasksProgress = [_CountTasks]/1000 + 0
+		formatString: 0.00%;-0.00%;0.00%
+		isHidden
+		displayFolder: Dummy
+		lineageTag: 129afa3e-2e13-42bd-8762-8bd54b37ebb7
+
+		changedProperty = IsHidden
+
+	measure _CountAddedTwoLabTests =
+			
+			CALCULATE(
+			    [_CountRegistered],
+			    FILTER(
+			        VALUES('Care Patients'[Email]),
+			        COUNTROWS(RELATEDTABLE('Care PatientLabTests')) >= 2
+			    )
+			) + 0
+		formatString: 0
+		isHidden
+		displayFolder: Counts
+		lineageTag: 9b8ad228-e99f-4734-956f-c4149df8caf2
+
+		changedProperty = IsHidden
+
+	measure _ShareTwoLabTests = [_CountAddedTwoLabTests]/600 + 0
+		formatString: 0.00%;-0.00%;0.00%
+		isHidden
+		displayFolder: Counts
+		lineageTag: 47175498-1f2b-4562-993c-faf54a47a9de
+
+		changedProperty = IsHidden
+
+	measure _avgGlucoseInitial =
+			
+			AVERAGEX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    RETURN
+			        CALCULATE(AVERAGE('Care PatientLabTests'[glucose]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Glucose
+		lineageTag: 7a2584f1-b96a-4962-9e30-d6f22402cde5
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure _avgHba1cInitial =
+			
+			VAR _valor =
+			    AVERAGEX(
+			        VALUES('Care PatientLabTests'[PatientId]),
+			        VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			        RETURN
+			            CALCULATE(AVERAGE('Care PatientLabTests'[Hba1c]),'Care PatientLabTests'[LabTestDate]=_minDate)
+			    )
+			RETURN
+			IF(ISBLANK(_valor),"---",FORMAT(_valor,"0.0"))
+		isHidden
+		displayFolder: LabTests/Hba1c
+		lineageTag: c7ee4be7-f046-41c1-88cb-44522d64aa4b
+
+		changedProperty = IsHidden
+
+	measure _avgCholesterolInitial =
+			
+			AVERAGEX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    RETURN
+			        CALCULATE(AVERAGE('Care PatientLabTests'[cholesterol_total]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Cholesterol
+		lineageTag: 3b1b9961-5f69-4423-baf9-8a73838520d7
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure _avgCholesterolHDLInitial =
+			
+			VAR _valor =
+			    AVERAGEX(
+			        VALUES('Care PatientLabTests'[PatientId]),
+			        VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			        RETURN
+			            CALCULATE(AVERAGE('Care PatientLabTests'[cholesterol_hdl]),'Care PatientLabTests'[LabTestDate]=_minDate)
+			    )
+			RETURN
+			IF(ISBLANK(_valor),"---",FORMAT(_valor,"0"))
+		isHidden
+		displayFolder: LabTests/HDL
+		lineageTag: d82c0837-c68c-4745-95f2-f0dfd8dc276a
+
+		changedProperty = IsHidden
+
+	measure _avgCholesterolLDLInitial =
+			
+			VAR _valor =
+			    AVERAGEX(
+			        VALUES('Care PatientLabTests'[PatientId]),
+			        VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			        RETURN
+			            CALCULATE(AVERAGE('Care PatientLabTests'[cholesterol_ldl]),'Care PatientLabTests'[LabTestDate]=_minDate)
+			    )
+			RETURN
+			IF(ISBLANK(_valor),"---",FORMAT(_valor,"0"))
+		isHidden
+		displayFolder: LabTests/LDL
+		lineageTag: 218d5589-fc30-43f3-b73c-aedc867b11c5
+
+		changedProperty = IsHidden
+
+	measure _avgTriglyceridesInitial =
+			
+			AVERAGEX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    RETURN
+			        CALCULATE(AVERAGE('Care PatientLabTests'[triglycerides]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Triglycerides
+		lineageTag: 5bfefd6e-9df3-4240-9f77-f8b884f9d045
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure _avgCreatininaInitial =
+			
+			AVERAGEX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    RETURN
+			        CALCULATE(AVERAGE('Care PatientLabTests'[creatinine]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			)
+		formatString: 0.0
+		isHidden
+		displayFolder: LabTests/Creatinina
+		lineageTag: e6160869-7984-4b2e-b09b-90422fb15763
+
+		changedProperty = IsHidden
+
+	measure _avgBilirrubinaTotalInitial =
+			
+			AVERAGEX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    RETURN
+			        CALCULATE(AVERAGE('Care PatientLabTests'[bilirubin_total]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			)
+		formatString: 0.00
+		isHidden
+		displayFolder: LabTests/Bilirrubina
+		lineageTag: f9c3fd45-7749-4b61-b131-502dde38b162
+
+		changedProperty = IsHidden
+
+	measure _avgBilirrubinaDirectaInitial =
+			
+			AVERAGEX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    RETURN
+			        CALCULATE(AVERAGE('Care PatientLabTests'[bilirubin_direct]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			)
+		formatString: 0.00
+		isHidden
+		displayFolder: LabTests/Bilirrubina
+		lineageTag: 562d7c62-5cb6-4fb7-82fa-2ede81098672
+
+		changedProperty = IsHidden
+
+	measure _avgFosfotasaInitial =
+			
+			AVERAGEX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    RETURN
+			        CALCULATE(AVERAGE('Care PatientLabTests'[alkaline_phosphatase]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Fosfotasa
+		lineageTag: 2a8baea8-8e17-489a-9f0e-150a944609cb
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure _avgASTInitial =
+			
+			AVERAGEX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    RETURN
+			        CALCULATE(AVERAGE('Care PatientLabTests'[ast]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/AST
+		lineageTag: 9c2e44d3-f2ec-43f0-9c7b-29fa7a931922
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure _avgALTInitial =
+			
+			AVERAGEX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    RETURN
+			        CALCULATE(AVERAGE('Care PatientLabTests'[alt]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/ALT
+		lineageTag: 4a3d0800-e7da-4b3a-96a9-3286cd19f83d
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure _avgHba1clatest =
+			
+			AVERAGEX(
+			    FILTER(
+			        VALUES('Care PatientLabTests'[PatientId]),
+			        CALCULATE(DISTINCTCOUNT('Care PatientLabTests'[LabTestDate])) >= 2
+			    ),
+			    VAR _maxDate = CALCULATE(MAX('Care PatientLabTests'[LabTestDate]))
+			    RETURN
+			        CALCULATE(AVERAGE('Care PatientLabTests'[Hba1c]), 'Care PatientLabTests'[LabTestDate] = _maxDate)
+			)
+		isHidden
+		displayFolder: LabTests/Hba1c
+		lineageTag: 3db2ee44-bf12-40a5-bf64-ffc9b6805877
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _medianHba1c = MEDIAN('Care PatientLabTests'[Hba1c])
+		isHidden
+		displayFolder: LabTests/Hba1c
+		lineageTag: 313b6631-7ef0-406d-b8dd-c0f9490a87ec
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _CountRegisteredLast7Days =
+			
+			VAR _today = TODAY()
+			VAR _start = _today - 6
+			RETURN
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Email]),
+			        'Care Patients'[InitialLogin] >= _start,
+			        'Care Patients'[InitialLogin] <= _today
+			    )
+		formatString: 0
+		isHidden
+		displayFolder: Weekly
+		lineageTag: a9656eaf-54d7-4100-8e7d-70a82b1e1700
+
+		changedProperty = IsHidden
+
+	measure _CountInitialLabTestLast7Days =
+			
+			VAR _today = TODAY()
+			VAR _start = _today - 6
+			RETURN
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Email]),
+			        'Care Patients'[InitialLabTest] >= _start,
+			        'Care Patients'[InitialLabTest] <= _today
+			    )
+		formatString: 0
+		isHidden
+		displayFolder: Weekly
+		lineageTag: 31de6404-9845-493e-8aaa-292e06993282
+
+		changedProperty = IsHidden
+
+	measure _CountDiagnosesLast7Days =
+			
+			VAR _today = TODAY()
+			VAR _start = _today - 6
+			RETURN
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientDiagnoses'[PatientId]),
+			        'Care PatientDiagnoses'[ModifiedOnUTC] >= _start,
+			        'Care PatientDiagnoses'[ModifiedOnUTC] <= _today + 1,
+			        'Care PatientDiagnoses'[StatusCode] = 0
+			    )
+		formatString: 0
+		isHidden
+		displayFolder: Weekly
+		lineageTag: 60c4d7e8-f076-4848-b783-d2fc6918eb15
+
+		changedProperty = IsHidden
+
+	measure _CountDiabetesIILast7Days =
+			
+			VAR _today = TODAY()
+			VAR _start = _today - 6
+			RETURN
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientDiagnoses'[PatientId]),
+			        ICD11[Diabetes] = "II",
+			        'Care PatientDiagnoses'[StatusCode] = 0,
+			        'Care PatientDiagnoses'[ModifiedOnUTC] >= _start,
+			        'Care PatientDiagnoses'[ModifiedOnUTC] <= _today
+			    ) + 0
+		formatString: 0
+		isHidden
+		displayFolder: Weekly
+		lineageTag: 7ff1e04e-a1ca-4da9-b447-6bba0a655477
+
+		changedProperty = IsHidden
+
+	measure _Initial&Classified = [_CountAddedInitialLabTest]/[_CountDiagnosed]
+		isHidden
+		displayFolder: Counts
+		lineageTag: d32c9427-b96e-4b80-921f-39e5e7a1e9ca
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _CountPrescriptionsLast7Days =
+			
+			VAR _today = TODAY()
+			VAR _start = _today - 6
+			RETURN
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientPrescriptions'[PatientId]),
+			        'Care PatientPrescriptions'[PrescribedOnUTC] >= _start,
+			        'Care PatientPrescriptions'[PrescribedOnUTC] <= _today
+			    )
+		formatString: 0
+		isHidden
+		displayFolder: Weekly
+		lineageTag: 71b4dae5-87e7-41dd-b959-9c31b0dd8733
+
+		changedProperty = IsHidden
+
+	measure _CountDiagnosesLast7DaysAwaiting =
+			
+			VAR _today = TODAY()
+			VAR _start = _today - 6
+			RETURN
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientDiagnoses'[PatientId]),
+			        'Care PatientDiagnoses'[ModifiedOnUTC] >= _start,
+			        'Care PatientDiagnoses'[ModifiedOnUTC] <= _today + 1,
+			        'Care PatientDiagnoses'[StatusCode] = 2
+			    )
+		formatString: 0
+		isHidden
+		displayFolder: Weekly
+		lineageTag: f56a26fe-7219-402d-82b8-f097de438acc
+
+		changedProperty = IsHidden
+
+	measure _CountAtRiskLast7Days =
+			
+			VAR _today = TODAY()
+			VAR _start = _today - 6
+			VAR _withII =
+			    CALCULATETABLE(
+			        VALUES('Care PatientDiagnoses'[PatientId]),
+			        ICD11[Diabetes] = "II",
+			        'Care PatientDiagnoses'[StatusCode] = 0
+			    )
+			RETURN
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientDiagnoses'[PatientId]),
+			        EXCEPT(
+			            CALCULATETABLE(
+			                VALUES('Care PatientDiagnoses'[PatientId]),
+			                'Care PatientDiagnoses'[StatusCode] = 0,
+			                'Care PatientDiagnoses'[ModifiedOnUTC] >= _start,
+			                'Care PatientDiagnoses'[ModifiedOnUTC] <= _today
+			            ),
+			            _withII
+			        )
+			    ) + 0
+		formatString: 0
+		isHidden
+		displayFolder: Weekly
+		lineageTag: 3922cfa9-3002-4b0d-8360-5453a18d1e3b
+
+		changedProperty = IsHidden
+
+	measure _CountHealthyLast7Days =
+			
+			VAR _today = TODAY()
+			VAR _start = _today - 6
+			RETURN
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientDiagnoses'[PatientId]),
+			        'Care PatientDiagnoses'[StatusCode] = 1,
+			        'Care PatientDiagnoses'[ModifiedOnUTC] >= _start,
+			        'Care PatientDiagnoses'[ModifiedOnUTC] <= _today
+			    ) + 0
+		formatString: 0
+		isHidden
+		displayFolder: Weekly
+		lineageTag: fa46a826-f885-45f0-b6f9-b1abc4a4788f
+
+		changedProperty = IsHidden
+
+	measure _avgDaysLoginToLabTest =
+			
+			AVERAGEX(
+			    FILTER('Care Patients', NOT ISBLANK('Care Patients'[InitialLogin])),
+			    VAR _end = COALESCE('Care Patients'[InitialLabTest], TODAY())
+			    RETURN DATEDIFF('Care Patients'[InitialLogin], _end, DAY)
+			)
+		isHidden
+		displayFolder: Weekly
+		lineageTag: b3dd573c-d9d9-4f16-930b-bcf65fe66a92
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _avgDaysLabTestToDiagnose =
+			
+			AVERAGEX(
+			    FILTER('Care Patients', NOT ISBLANK('Care Patients'[InitialLabTest])),
+			    VAR _diag = CALCULATE(MIN('Care PatientDiagnoses'[ModifiedOnUTC]), 'Care PatientDiagnoses'[StatusCode] = 0)
+			    VAR _end = COALESCE(_diag, TODAY())
+			    RETURN DATEDIFF('Care Patients'[InitialLabTest], _end, DAY)
+			)
+		isHidden
+		displayFolder: Weekly
+		lineageTag: 3137dad8-395c-4406-8e57-1ec13cb33030
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _avgDaysLoginToDiagnose =
+			
+			AVERAGEX(
+			    FILTER('Care Patients', NOT ISBLANK('Care Patients'[InitialLogin])),
+			    VAR _diag = CALCULATE(MIN('Care PatientDiagnoses'[ModifiedOnUTC]), 'Care PatientDiagnoses'[StatusCode] = 0)
+			    VAR _end = COALESCE(_diag, TODAY())
+			    RETURN DATEDIFF('Care Patients'[InitialLogin], _end, DAY)
+			)
+		isHidden
+		displayFolder: Weekly
+		lineageTag: a7079f6f-ae5e-423a-959a-c175c46d57e9
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _CountDiabetesIIYesterday =
+			
+			VAR _yesterday = TODAY() - 1
+			RETURN
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientDiagnoses'[PatientId]),
+			        ICD11[Diabetes] = "II",
+			        'Care PatientDiagnoses'[StatusCode] = 0,
+			        'Care PatientDiagnoses'[ModifiedOnUTC] >= _yesterday,
+			        'Care PatientDiagnoses'[ModifiedOnUTC] < TODAY()
+			    ) + 0
+		formatString: 0
+		isHidden
+		displayFolder: Weekly
+		lineageTag: 30f48b3b-2c76-41a0-96e6-de356b4edc9c
+
+		changedProperty = IsHidden
+
+	measure _CountInitialLabTestYesterday =
+			
+			VAR _yesterday = TODAY() - 1
+			RETURN
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Email]),
+			        'Care Patients'[InitialLabTest] = _yesterday
+			    )
+		formatString: 0
+		isHidden
+		displayFolder: Weekly
+		lineageTag: e1170e3d-6c41-49e8-98b6-ecc202aefcf1
+
+		changedProperty = IsHidden
+
+	measure _avgHba1cInNorm =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _hba1c = CALCULATE(AVERAGE('Care PatientLabTests'[Hba1c]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_hba1c < 5.7 && NOT ISBLANK(_hba1c), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Hba1c
+		lineageTag: 6951141e-f86d-419a-a380-4e9d9973237d
+
+		changedProperty = IsHidden
+
+	measure _avgHba1cAtRisk =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _hba1c = CALCULATE(AVERAGE('Care PatientLabTests'[Hba1c]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_hba1c >= 5.7 && _hba1c <= 6.4, 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Hba1c
+		lineageTag: f02378e2-e171-4464-93f5-2b56a755ed4b
+
+		changedProperty = IsHidden
+
+	measure _avgHba1cOutOfNorm =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _hba1c = CALCULATE(AVERAGE('Care PatientLabTests'[Hba1c]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_hba1c >= 5.7, 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Hba1c
+		lineageTag: 7bf1dae5-eb70-4938-af74-0b7a12ae28e2
+
+		changedProperty = IsHidden
+
+	measure _hba1cTotalWithResult =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _hba1c = CALCULATE(AVERAGE('Care PatientLabTests'[Hba1c]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(NOT ISBLANK(_hba1c), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Hba1c
+		lineageTag: 25cd148c-3a59-4757-bb60-f88e84d6a769
+
+		changedProperty = IsHidden
+
+	measure _hba1cPctFueraRango =
+			
+			VAR _valor =
+			    DIVIDE([_avgHba1cOutOfNorm],[_hba1cTotalWithResult])
+			RETURN
+			IF(ISBLANK(_valor),"---",FORMAT(_valor,"0%"))
+		isHidden
+		displayFolder: LabTests/Hba1c
+		lineageTag: 7e4202cb-33e9-4b12-b774-551acc92a313
+
+		changedProperty = IsHidden
+
+	measure _avgGlucoseAtRisk =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[glucose]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(((_labtest >= 100 && _labtest <= 125) || _labtest < 70) && NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Glucose
+		lineageTag: a638c938-778e-48bb-84e2-f04bbef9c5e8
+
+		changedProperty = IsHidden
+
+	measure _avgGlucoseInNorm =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[glucose]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest < 100 && _labtest >= 70, 1, 0)
+			)+0
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Glucose
+		lineageTag: ef2176bf-d2be-43a7-93fd-7a634cbe073d
+
+		changedProperty = IsHidden
+
+	measure _avgGlucoseOutOfRange =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[glucose]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(NOT ISBLANK(_labtest) && (_labtest >= 100 || _labtest < 70), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Glucose
+		lineageTag: 0cc8e2c5-1ac3-4f70-bbbb-83fab5955d91
+
+		changedProperty = IsHidden
+
+	measure _GlucoseTotalWithResult =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[glucose]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Glucose
+		lineageTag: 82399bdb-460d-482a-a9e4-a9a40d1a4535
+
+		changedProperty = IsHidden
+
+	measure _GlucosePctFueraRango =
+			
+			DIVIDE([_avgGlucoseOutOfRange], [_GlucoseTotalWithResult]) + 0
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: LabTests/Glucose
+		lineageTag: 6c32f257-de0e-421e-a8e5-1855b6dfe900
+
+		changedProperty = IsHidden
+
+	measure _avgCholesterolAtRisk =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[cholesterol_total]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest >= 200 && _labtest <= 239, 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Cholesterol
+		lineageTag: c7083bc5-0ba2-49d4-a4a5-9c23598f5e15
+
+		changedProperty = IsHidden
+
+	measure _avgCholesterolInNorm =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[cholesterol_total]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest < 200 && not ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Cholesterol
+		lineageTag: 9f61b149-91be-4312-895d-0b40dad31d3a
+
+		changedProperty = IsHidden
+
+	measure _avgCholesterolOutOfRange =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[cholesterol_total]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest >= 200, 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Cholesterol
+		lineageTag: 940b28e9-e91a-4cb2-b843-2c932bf15127
+
+		changedProperty = IsHidden
+
+	measure _CholesterolTotalWithResult =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[cholesterol_total]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Cholesterol
+		lineageTag: 5b095d99-9a60-4856-a7bc-6d340b3971c6
+
+		changedProperty = IsHidden
+
+	measure _CholesterolPctFueraRango =
+			
+			DIVIDE([_avgCholesterolOutOfRange], [_CholesterolTotalWithResult]) + 0
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: LabTests/Cholesterol
+		lineageTag: 6758dbd1-2f36-49bf-8475-0e40c9468762
+
+		changedProperty = IsHidden
+
+	measure _avgCholesterolHDLInNorm =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[cholesterol_hdl]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    VAR _sex = CALCULATE(SELECTEDVALUE('Care Patients'[Gender]))
+			    VAR _inNorm =
+			        SWITCH(
+			            _sex,
+			            "Masculino", _labtest >= 40 && _labtest <= 80,
+			            "Femenina", _labtest >= 50 && _labtest <= 80,
+			            FALSE
+			        )
+			    RETURN
+			        IF(_inNorm && NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/HDL
+		lineageTag: e4c02c6f-2a80-418d-b782-3ab47940315f
+
+		changedProperty = IsHidden
+
+	measure _avgCholesterolHDLAtRisk =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[cholesterol_hdl]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    VAR _sex = CALCULATE(SELECTEDVALUE('Care Patients'[Gender]))
+			    VAR _atRisk =
+			        SWITCH(
+			            _sex,
+			            "Masculino", _labtest < 40,
+			            "Femenina", _labtest < 50,
+			            FALSE
+			        )
+			    RETURN
+			        IF(_atRisk && NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/HDL
+		lineageTag: 7d3044a4-0863-4db5-bcac-7e2114370d21
+
+		changedProperty = IsHidden
+
+	measure _avgCholesterolHDLOutOfRange =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[cholesterol_hdl]),'Care PatientLabTests'[LabTestDate]=_minDate)
+			    RETURN
+			        IF(NOT ISBLANK(_labtest) && (_labtest < 40 || _labtest > 80),1,0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/HDL
+		lineageTag: bd4c54eb-136f-4b13-94c1-032b3180f6f6
+
+		changedProperty = IsHidden
+
+	measure _CholesterolHDLTotalWithResult =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[cholesterol_hdl]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/HDL
+		lineageTag: a8bab300-6324-4e70-bb51-7f6ac3e123cd
+
+		changedProperty = IsHidden
+
+	measure 00_CholesterolHDLPctFueraRango =
+			
+			DIVIDE([_avgCholesterolHDLOutOfRange], [_CholesterolHDLTotalWithResult]) + 0
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: LabTests/HDL
+		lineageTag: abf604ef-6a82-477a-bf22-70f9ba2166a4
+
+		changedProperty = IsHidden
+
+	measure _avgCholesterolLDLInNorm =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[cholesterol_ldl]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest < 100 && NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/LDL
+		lineageTag: 06271c0f-4e53-4e49-8f6d-fdd1411b85c5
+
+		changedProperty = IsHidden
+
+	measure _avgCholesterolLDLAtRisk =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[cholesterol_ldl]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest >= 100 && _labtest <= 159, 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/LDL
+		lineageTag: 39262459-8902-44f6-b052-6900b6d0a3e1
+
+		changedProperty = IsHidden
+
+	measure _avgCholesterolLDLTooHigh =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[cholesterol_ldl]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest >= 100 && NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/LDL
+		lineageTag: bd7fec1e-7ebd-41e0-9f76-f270c24a7949
+
+		changedProperty = IsHidden
+
+	measure _avgCholesterolLDLTotalWithResult =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[cholesterol_ldl]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/LDL
+		lineageTag: a83a1e09-5882-4cf4-8405-50b98cefe273
+
+		changedProperty = IsHidden
+
+	measure _CholesterolLDLPctFueraDeRango = DIVIDE([_avgCholesterolLDLTooHigh], [_avgCholesterolLDLTotalWithResult]) + 0
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: LabTests/LDL
+		lineageTag: a1c19da9-cdc2-4e9c-9f9c-8d2d2ebc2050
+
+		changedProperty = IsHidden
+
+	measure _avgTriglyceridesInNorm =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[triglycerides]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest < 150 && NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Triglycerides
+		lineageTag: 323372fa-fb2b-45bf-8a4f-f69d0caef680
+
+		changedProperty = IsHidden
+
+	measure _avgTriglyceridesAtRisk =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[triglycerides]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest >= 150 && _labtest <= 199, 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Triglycerides
+		lineageTag: 363fb044-2c37-4fb7-91fd-90abd6280976
+
+		changedProperty = IsHidden
+
+	measure _avgTriglyceridesTooHigh =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[triglycerides]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest >= 150 && NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Triglycerides
+		lineageTag: 483feada-0d7a-4688-9c1f-3e94811d813e
+
+		changedProperty = IsHidden
+
+	measure _avgTriglyceridesTotalWithResult =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[triglycerides]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Triglycerides
+		lineageTag: f4866957-fa19-4468-bdc8-3a4ddb9c2cf0
+
+		changedProperty = IsHidden
+
+	measure _triglyceridesPctFueraDeRango = DIVIDE([_avgTriglyceridesTooHigh], [_avgTriglyceridesTotalWithResult]) + 0
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: LabTests/Triglycerides
+		lineageTag: d8ccbcb4-7092-4778-b217-d6c27ae88db9
+
+		changedProperty = IsHidden
+
+	measure _avgAltInNorm =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[alt]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest >= 8 && _labtest <= 50 && NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/ALT
+		lineageTag: 64814ce0-7540-4d18-aa1a-80a949d6688b
+
+		changedProperty = IsHidden
+
+	measure _avgaltOutOfRange =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[alt]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest >= 50 && NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/ALT
+		lineageTag: 4c8fb80b-6cfe-4a4f-a0b0-f4950a84eadb
+
+		changedProperty = IsHidden
+
+	measure _avgAltTotalWithResult =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[alt]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/ALT
+		lineageTag: 5d64844c-993f-4cd3-9a61-569d8bbe102d
+
+		changedProperty = IsHidden
+
+	measure _avgAltPctOutOfRange =
+			
+			VAR _valor =
+			    DIVIDE([_avgaltOutOfRange],[_avgAltTotalWithResult])
+			RETURN
+			IF(ISBLANK(_valor),"---",FORMAT(_valor,"0%"))
+		isHidden
+		displayFolder: LabTests/ALT
+		lineageTag: 58d68904-9eb0-4cc1-866e-8006971f62be
+
+		changedProperty = IsHidden
+
+	measure _avgAstInNorm =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[ast]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest >= 8 && _labtest < 50 && NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/AST
+		lineageTag: 95923139-c707-4561-83e5-9b57a30a9ad0
+
+		changedProperty = IsHidden
+
+	measure _avgAstOutOfRange =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[ast]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest >= 50 && NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/AST
+		lineageTag: 2986a56b-f05a-4fc7-8b66-304530726ab8
+
+		changedProperty = IsHidden
+
+	measure _avgAstTotalWithResult =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[ast]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/AST
+		lineageTag: 5d011e21-b1b8-4cb2-939c-97e62703278a
+
+		changedProperty = IsHidden
+
+	measure _avgAstPctOutOfRange =
+			
+			DIVIDE([_avgAstOutOfRange], [_avgAstTotalWithResult])
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: LabTests/AST
+		lineageTag: e920f3ba-85bc-46c6-b11d-38679880c803
+
+		changedProperty = IsHidden
+
+	measure _avgAlkalinePhosphataseInNorm =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[alkaline_phosphatase]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest >= 45 && _labtest <= 115, 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Fosfotasa
+		lineageTag: 4ff1f695-56bf-4a7e-9198-e12fc3e7eeb6
+
+		changedProperty = IsHidden
+
+	measure _avgAlkalinePhosphataseOutOfRange =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[alkaline_phosphatase]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF((_labtest < 45 || _labtest > 115) && NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Fosfotasa
+		lineageTag: 93cf6258-085a-42f4-810e-d78881442e3f
+
+		changedProperty = IsHidden
+
+	measure _avgAlkalinePhosphataseTotalWithResult =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[alkaline_phosphatase]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Fosfotasa
+		lineageTag: 6068c457-0466-40f5-a647-a83aa9ba20ca
+
+		changedProperty = IsHidden
+
+	measure _avgAlkalinePhosphatasePctOutOfRange =
+			
+			DIVIDE([_avgAlkalinePhosphataseOutOfRange],[_avgAlkalinePhosphataseTotalWithResult])
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: LabTests/Fosfotasa
+		lineageTag: 01e7418d-451e-4e48-98ab-e3c960ee92bb
+
+		changedProperty = IsHidden
+
+	measure _avgBilirubinDirectInNorm =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[bilirubin_direct]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest >= 0 && _labtest < 0.3, 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Bilirrubina
+		lineageTag: 4116a06d-98bb-4ae3-a6c4-ad7c0d855145
+
+		changedProperty = IsHidden
+
+	measure _avgBilirubinDirectOutOfRange =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[bilirubin_direct]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest >= 0.3 && NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Bilirrubina
+		lineageTag: af1b8b75-e686-420b-a07f-ccabeb4091aa
+
+		changedProperty = IsHidden
+
+	measure _avgBilirubinDirectTotalWithResult =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[bilirubin_direct]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Bilirrubina
+		lineageTag: b14bafa2-4430-4519-873a-bc5893594e2b
+
+		changedProperty = IsHidden
+
+	measure _avgBilirubinDirectPctOutOfRange =
+			
+			DIVIDE([_avgBilirubinDirectOutOfRange],[_avgBilirubinDirectTotalWithResult])
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: LabTests/Bilirrubina
+		lineageTag: 342a719e-0499-4eff-a42e-f749fda5c253
+
+		changedProperty = IsHidden
+
+	measure _avgBilirubinTotalInNorm =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[bilirubin_total]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest < 1 && NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Bilirrubina
+		lineageTag: ed94241a-97b5-494b-be99-9b40f6c4d04f
+
+		changedProperty = IsHidden
+
+	measure _avgBilirubinTotalOutOfRange =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[bilirubin_total]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF((_labtest >= 1) && NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Bilirrubina
+		lineageTag: 483f4ebe-4104-4171-a8d3-ceab676caeae
+
+		changedProperty = IsHidden
+
+	measure _avgBilirubinTotalTotalWithResult =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[bilirubin_total]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Bilirrubina
+		lineageTag: 551d7f51-11d9-4596-bb29-19ce247b48c4
+
+		changedProperty = IsHidden
+
+	measure _avgBilirubinTotalPctOutOfRange =
+			
+			DIVIDE([_avgBilirubinTotalOutOfRange],[_avgBilirubinTotalTotalWithResult])
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: LabTests/Bilirrubina
+		lineageTag: fe6d7d86-195e-41d8-bd6e-8b4d18431043
+
+		changedProperty = IsHidden
+
+	measure _avgCreatinineInNorm =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[creatinine]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest < 1.2 && NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Creatinina
+		lineageTag: 31ad8133-270a-4c45-b422-b598e62b577e
+
+		changedProperty = IsHidden
+
+	measure _avgCreatinineOutOfRange =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[creatinine]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest >= 1.2 && NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Creatinina
+		lineageTag: 594a8bc5-2593-4a1e-8d68-b2d3ec74260a
+
+		changedProperty = IsHidden
+
+	measure _avgCreatinineTotalWithResult =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[creatinine]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/Creatinina
+		lineageTag: eb743e3e-ab39-40e3-bf11-c41afc26c5a4
+
+		changedProperty = IsHidden
+
+	measure _avgCreatininePctOutOfRange =
+			
+			DIVIDE([_avgCreatinineOutOfRange],[_avgCreatinineTotalWithResult])
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: LabTests/Creatinina
+		lineageTag: c6889b18-72a0-4185-98a0-bda106e05d8d
+
+		changedProperty = IsHidden
+
+	measure _avgVldlInNorm =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[vldl]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(_labtest >= 2 && _labtest <= 30, 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/vldl
+		lineageTag: 435c48cb-31ac-4fb5-aac9-1dd6c2a7d855
+
+		changedProperty = IsHidden
+
+	measure _avgVldlOutOfRange =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[vldl]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF((_labtest < 2 || _labtest > 30) && NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/vldl
+		lineageTag: dda7f10a-4f5a-4611-bf96-1e3916c1510c
+
+		changedProperty = IsHidden
+
+	measure _avgVldlTotalWithResult =
+			
+			SUMX(
+			    VALUES('Care PatientLabTests'[PatientId]),
+			    VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			    VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[vldl]), 'Care PatientLabTests'[LabTestDate] = _minDate)
+			    RETURN
+			        IF(NOT ISBLANK(_labtest), 1, 0)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: LabTests/vldl
+		lineageTag: 22a79cd9-4763-41a8-809d-9d4ec82c46a8
+
+		changedProperty = IsHidden
+
+	measure _avgVldlPctOutOfRange =
+			
+			DIVIDE([_avgVldlOutOfRange],[_avgVldlTotalWithResult])
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: LabTests/vldl
+		lineageTag: dbae7e27-83b3-41fe-bb69-e6e382ed2797
+
+		changedProperty = IsHidden
+
+	measure _avgVldlInitial =
+			
+			VAR _valor =
+			    AVERAGEX(
+			        VALUES('Care PatientLabTests'[PatientId]),
+			        VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			        RETURN
+			            CALCULATE(AVERAGE('Care PatientLabTests'[vldl]),'Care PatientLabTests'[LabTestDate]=_minDate)
+			    )
+			RETURN
+			IF(ISBLANK(_valor),"---",FORMAT(_valor,"0"))
+		isHidden
+		displayFolder: LabTests/vldl
+		lineageTag: 1771d41c-f75c-45de-9611-27bb1761002c
+
+		changedProperty = IsHidden
+
+	measure _WaitingforLabTest =
+			
+			CALCULATE(
+			    DISTINCTCOUNT('Care Patients'[Id]),
+			    FILTER(
+			        'Care Patients',
+			        ISBLANK('Care Patients'[InitialLabTest])
+			            && NOT ISBLANK(
+			                CALCULATE(COUNTROWS('Care PatientPrescriptions'))
+			            )
+			    )
+			)
+		formatString: 0
+		isHidden
+		displayFolder: Counts
+		lineageTag: 7d4f1f4e-a6f1-43fb-8ff2-25a76d7c2965
+
+		changedProperty = IsHidden
+
+	measure _WaitingforPrescription =
+			
+			CALCULATE(
+			    DISTINCTCOUNT('Care Patients'[Id]),
+			    FILTER(
+			        'Care Patients',
+			        ISBLANK('Care Patients'[InitialLabTest])
+			            && ISBLANK(
+			                CALCULATE(COUNTROWS('Care PatientPrescriptions'))
+			            )
+			    )
+			)
+		formatString: 0
+		isHidden
+		displayFolder: Counts
+		lineageTag: 9a0f2a45-3976-4991-95c8-0924e9a910ec
+
+		changedProperty = IsHidden
+
+	measure _StatusCountFunnel =
+			
+			SWITCH(
+			    SELECTEDVALUE('_StatusTable'[StatusOrder]),
+			    1,[_CountRegistered],
+			    2,[_WaitingforPrescription],
+			    3,[_WaitingforLabTest] + [_CountAddedInitialLabTest],
+			    4,[_CountAddedInitialLabTest],
+			    5,[_CountDiabetes-II],
+			    BLANK()
+			)
+		formatString: 0
+		isHidden
+		displayFolder: Counts
+		lineageTag: 91a3580e-6155-41e7-a876-d62ec71e0252
+
+		changedProperty = IsHidden
+
+	measure _StatusPctFunnel =
+			
+			VAR _current =[_StatusCountFunnel]
+			VAR _base =[_CountRegistered]
+			RETURN
+			DIVIDE(_current,_base)
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Counts
+		lineageTag: 55ab8f71-585e-41c1-b010-7e3a0e0f77b0
+
+		changedProperty = IsHidden
+
+	measure _pctNormaGlucose =
+			
+			VAR _norma = ABS([_avgGlucoseInNorm])
+			VAR _fuera = [_avgGlucoseOutOfRange]
+			RETURN -1*DIVIDE(_norma,_norma+_fuera)
+		isHidden
+		displayFolder: LabTests/Glucose
+		lineageTag: 63677d0f-75a2-4bb0-97ad-441e6ffb3c86
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _pctFueraGlucose =
+			
+			VAR _norma = ABS([_avgGlucoseInNorm])
+			VAR _fuera = [_avgGlucoseOutOfRange]
+			RETURN DIVIDE(_fuera,_norma+_fuera)
+		isHidden
+		displayFolder: LabTests/Glucose
+		lineageTag: 88204411-21d6-485a-8499-1a9239575cef
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _pctAltNorma =
+			
+			VAR _norma=ABS([_avgAltInNorm])
+			VAR _fuera=ABS([_avgaltOutOfRange])
+			RETURN -1*DIVIDE(_norma,_norma+_fuera)
+		isHidden
+		displayFolder: LabTests/ALT
+		lineageTag: 446e0fe4-aebf-4f02-a3a0-953aa08d8709
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _pctAltFuera =
+			
+			VAR _norma=ABS([_avgAltInNorm])
+			VAR _fuera=ABS([_avgaltOutOfRange])
+			RETURN DIVIDE(_fuera,_norma+_fuera)
+		isHidden
+		displayFolder: LabTests/ALT
+		lineageTag: 136d24be-9956-42e5-bd4a-471e4bbd1982
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _pctAstNorma =
+			
+			VAR _norma=ABS([_avgAstInNorm])
+			VAR _fuera=ABS([_avgAstOutOfRange])
+			RETURN -1*DIVIDE(_norma,_norma+_fuera)
+		isHidden
+		displayFolder: LabTests/AST
+		lineageTag: 684a36f7-18e5-46bd-9347-086d6e0049ec
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _pctAstFuera =
+			
+			VAR _norma=ABS([_avgAstInNorm])
+			VAR _fuera=ABS([_avgAstOutOfRange])
+			RETURN DIVIDE(_fuera,_norma+_fuera)
+		isHidden
+		displayFolder: LabTests/AST
+		lineageTag: 3887bb43-4c9e-490c-84d7-2e3e4bd446d4
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _pctAlkalinePhosphataseNorma =
+			
+			VAR _norma=ABS([_avgAlkalinePhosphataseInNorm])
+			VAR _fuera=ABS([_avgAlkalinePhosphataseOutOfRange])
+			RETURN -1*DIVIDE(_norma,_norma+_fuera)
+		isHidden
+		displayFolder: LabTests/Fosfotasa
+		lineageTag: a6242635-e5e4-4cae-abea-dbda3cfb06a6
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _pctAlkalinePhosphataseFuera =
+			
+			VAR _norma=ABS([_avgAlkalinePhosphataseInNorm])
+			VAR _fuera=ABS([_avgAlkalinePhosphataseOutOfRange])
+			RETURN DIVIDE(_fuera,_norma+_fuera)
+		isHidden
+		displayFolder: LabTests/Fosfotasa
+		lineageTag: 649d0a1b-1c1a-47e1-9977-bbdcf69ae19a
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _pctBilirubinTotalNorma =
+			
+			VAR _norma=ABS([_avgBilirubinTotalInNorm])
+			VAR _fuera=ABS([_avgBilirubinTotalOutOfRange])
+			RETURN -1*DIVIDE(_norma,_norma+_fuera)
+		isHidden
+		displayFolder: LabTests/Bilirrubina
+		lineageTag: 8a80e029-6356-4e72-ab90-9d7cd4d72494
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _pctBilirubinTotalFuera =
+			
+			VAR _norma=ABS([_avgBilirubinTotalInNorm])
+			VAR _fuera=ABS([_avgBilirubinTotalOutOfRange])
+			RETURN DIVIDE(_fuera,_norma+_fuera)
+		isHidden
+		displayFolder: LabTests/Bilirrubina
+		lineageTag: 3559d413-e7f5-4af5-a8ee-634309ddd46d
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _pctBilirubinDirectNorma =
+			
+			VAR _norma=ABS([_avgBilirubinDirectInNorm])
+			VAR _fuera=ABS([_avgBilirubinDirectOutOfRange])
+			RETURN -1*DIVIDE(_norma,_norma+_fuera)
+		isHidden
+		displayFolder: LabTests/Bilirrubina
+		lineageTag: 4fefebc9-7a1c-40cb-944a-b04cc64c47c1
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _pctBilirubinDirectFuera =
+			
+			VAR _norma=ABS([_avgBilirubinDirectInNorm])
+			VAR _fuera=ABS([_avgBilirubinDirectOutOfRange])
+			RETURN DIVIDE(_fuera,_norma+_fuera)
+		isHidden
+		displayFolder: LabTests/Bilirrubina
+		lineageTag: f6c13fae-30f5-4a5a-b7f7-ebdd95652edb
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _pctCholesterolNorma =
+			
+			VAR _norma=ABS([_avgCholesterolInNorm])
+			VAR _fuera=ABS([_avgCholesterolOutOfRange])
+			RETURN -1*DIVIDE(_norma,_norma+_fuera)
+		isHidden
+		displayFolder: LabTests/Cholesterol
+		lineageTag: 9e5986ec-a222-4730-987b-cb0276c5ae3f
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _pctCholesterolFuera =
+			
+			VAR _norma=ABS([_avgCholesterolInNorm])
+			VAR _fuera=ABS([_avgCholesterolOutOfRange])
+			RETURN DIVIDE(_fuera,_norma+_fuera)
+		isHidden
+		displayFolder: LabTests/Cholesterol
+		lineageTag: 325ff816-967a-43b7-ac80-bce0f9e40c36
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _pctTriglyceridesNorma =
+			
+			VAR _norma=ABS([_avgTriglyceridesInNorm])
+			VAR _fuera=ABS([_avgTriglyceridesTooHigh])
+			RETURN -1*DIVIDE(_norma,_norma+_fuera)
+		isHidden
+		displayFolder: LabTests/Triglycerides
+		lineageTag: 2f82a253-ee1e-47f6-8e62-56dbe729b834
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _pctTriglyceridesFuera =
+			
+			VAR _norma=ABS([_avgTriglyceridesInNorm])
+			VAR _fuera=ABS([_avgTriglyceridesTooHigh])
+			RETURN DIVIDE(_fuera,_norma+_fuera)
+		isHidden
+		displayFolder: LabTests/Triglycerides
+		lineageTag: b036df4a-2a15-4b65-9ec5-10d3c5539522
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _pctCreatinineNorma =
+			
+			VAR _norma=ABS([_avgCreatinineInNorm])
+			VAR _fuera=ABS([_avgCreatinineOutOfRange])
+			RETURN -1*DIVIDE(_norma,_norma+_fuera)
+		isHidden
+		displayFolder: LabTests/Creatinina
+		lineageTag: c569788b-5c1b-45d8-9517-6595327d5ccd
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _pctCreatinineFuera =
+			
+			VAR _norma=ABS([_avgCreatinineInNorm])
+			VAR _fuera=ABS([_avgCreatinineOutOfRange])
+			RETURN DIVIDE(_fuera,_norma+_fuera)
+		isHidden
+		displayFolder: LabTests/Creatinina
+		lineageTag: 00bddd64-f62b-411f-a5a5-fa01421908d2
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _CountTeleconsultations = COUNTROWS('Care PatientLogs')
+		formatString: 0
+		isHidden
+		displayFolder: Counts
+		lineageTag: b179875e-c67d-4fd3-b556-049c2a4f3c61
+
+		changedProperty = IsHidden
+
+	measure _MedianTeleconsulattionsPerPerson =
+			
+			MEDIANX(
+			    FILTER(
+			        VALUES('Care Patients'[Id]),
+			        CALCULATE(COUNTROWS('Care PatientLogs')) > 0
+			    ),
+			    CALCULATE(COUNTROWS('Care PatientLogs'))
+			) + 0
+		isHidden
+		displayFolder: Counts
+		lineageTag: 4b54e6f4-8822-4c45-a8aa-5264b2279c6b
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _debug =
+			
+			VAR _minDate = CALCULATE(MIN('Care PatientLabTests'[LabTestDate]))
+			VAR _labtest = CALCULATE(AVERAGE('Care PatientLabTests'[bilirubin_total]),'Care PatientLabTests'[LabTestDate]=_minDate)
+			RETURN _minDate & " | " & _labtest
+		isHidden
+		displayFolder: LabTests/Bilirrubina
+		lineageTag: 4d4d51f4-f800-42c7-a815-8e2e98c55489
+
+		changedProperty = IsHidden
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: 7012090b-f61a-4316-b583-f212a3e2eeee
+		summarizeBy: none
+		sourceColumn: Column1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,98 @@
+table 'Care PatientMoods'
+	isHidden
+	lineageTag: f37faab2-c1c0-4934-adc0-12b733c1b840
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: c81d3956-0dea-434f-b70e-8081630a3238
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CreatedOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 49b4dcea-79e2-4d37-a17c-12006f4508e7
+		summarizeBy: none
+		sourceColumn: CreatedOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: 1638aec4-54e3-43a3-a2e0-ef890eef1507
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mood
+		dataType: string
+		isHidden
+		lineageTag: 0a838ca2-c12d-4cfe-b44b-d2d60378d20c
+		summarizeBy: none
+		sourceColumn: Mood
+		sortByColumn: MoodSort
+
+		changedProperty = SortByColumn
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MoodMonth = FORMAT('Care PatientMoods'[CreatedOnUTC], "YYYY-MM")
+		isHidden
+		lineageTag: 6972637b-7a42-4dab-9086-32b9dcb0f5b2
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MoodSort
+		dataType: string
+		isHidden
+		lineageTag: 4330ec26-3e60-40b4-91cf-078a9381bf99
+		summarizeBy: none
+		sourceColumn: MoodSort
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientMoods' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientMoods = Source{[Schema="Care",Item="PatientMoods"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientMoods,{"Notes", "StatusCode", "TenantId"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Columns", {"MoodId"}, #"Care Moods", {"Id"}, "Care Moods", JoinKind.LeftOuter),
+				    #"Expanded Care Moods" = Table.ExpandTableColumn(#"Merged Queries", "Care Moods", {"Name"}, {"Care Moods.Name"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Expanded Care Moods",{{"Care Moods.Name", "Mood"}}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Renamed Columns",{"MoodId"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Columns1",{{"CreatedOnUTC", type date}}),
+				    #"Added Conditional Column" = Table.AddColumn(#"Changed Type", "MoodSort", each if [Mood] = "Malo" then 1 else if [Mood] = "Promedio" then 2 else if [Mood] = "Bueno" then 3 else null)
+				in
+				    #"Added Conditional Column"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

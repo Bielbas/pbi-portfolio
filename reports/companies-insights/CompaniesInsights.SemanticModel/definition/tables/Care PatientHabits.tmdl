@@ -1,0 +1,172 @@
+table 'Care PatientHabits'
+	isHidden
+	lineageTag: 4014bc8a-e8f7-44b3-a43b-0314c98ce3d7
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 82b7bd84-fc55-408e-b4ff-3019bb1e371d
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: 4a9a6ddd-ccd2-457b-918b-9dee00223aca
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		isHidden
+		lineageTag: 470cfdfe-2251-4354-a3d3-3c0eac746ef7
+		summarizeBy: none
+		sourceColumn: Name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column HasHabit
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8211ca26-9538-4e15-96ba-81e18d4f705d
+		summarizeBy: none
+		sourceColumn: HasHabit
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column OldHasHabit = ```
+			
+			VAR HabitId = 'Care PatientHabits'[Id]
+			
+			VAR Logs =
+			    FILTER(
+			        'Core ChangeLog',
+			        'Core ChangeLog'[RegardingEntityId] = HabitId
+			    )
+			
+			VAR FirstModifiedTime =
+			    CALCULATE(
+			        MIN('Core ChangeLog'[CreatedOnUTC]),
+			        Logs,
+			        'Core ChangeLog'[Action] = "Modified"
+			    )
+			
+			VAR ModifiedLogId =
+			    CALCULATE(
+			        SELECTEDVALUE('Core ChangeLog'[Id]),
+			        Logs,
+			        'Core ChangeLog'[Action] = "Modified",
+			        'Core ChangeLog'[CreatedOnUTC] = FirstModifiedTime
+			    )
+			
+			VAR ModifiedOldValue =
+			    CALCULATE(
+			        SELECTEDVALUE('Core ChangeLogDetails'[OldValue]),
+			        'Core ChangeLogDetails'[ChangeLogId] = ModifiedLogId
+			    )
+			
+			VAR FirstAddedTime =
+			    CALCULATE(
+			        MIN('Core ChangeLog'[CreatedOnUTC]),
+			        Logs,
+			        'Core ChangeLog'[Action] = "Added"
+			    )
+			
+			VAR AddedLogId =
+			    CALCULATE(
+			        SELECTEDVALUE('Core ChangeLog'[Id]),
+			        Logs,
+			        'Core ChangeLog'[Action] = "Added",
+			        'Core ChangeLog'[CreatedOnUTC] = FirstAddedTime
+			    )
+			VAR AddedNewValue =
+			    CALCULATE(
+			        SELECTEDVALUE('Core ChangeLogDetails'[NewValue]),
+			        'Core ChangeLogDetails'[ChangeLogId] = AddedLogId
+			    )
+			
+			RETURN
+			IF(
+			    NOT ISBLANK(ModifiedOldValue),
+			    ModifiedOldValue,
+			    AddedNewValue
+			)
+			
+			```
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ddde0f72-6a44-46bc-a9e9-e3549841e18a
+		summarizeBy: none
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ChangeLogDetailsCount = ```
+			
+			VAR Ids =
+			    'Care PatientHabits'[Id]
+			
+			VAR Logs =
+			    FILTER(
+			        'Core ChangeLog',
+			        'Core ChangeLog'[RegardingEntityId] = Ids
+			    )
+			
+			RETURN
+			CALCULATE(
+			    COUNTROWS('Core ChangeLogDetails'),
+			    FILTER(
+			        'Core ChangeLogDetails',
+			        'Core ChangeLogDetails'[ChangeLogId]
+			            IN SELECTCOLUMNS(Logs, "Id", 'Core ChangeLog'[Id])
+			    )
+			)
+			
+			```
+		isHidden
+		formatString: 0
+		lineageTag: 31da2323-9a47-4911-bddc-7efab2f32ad9
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientHabits' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientHabits = Source{[Schema="Care",Item="PatientHabits"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientHabits,{"CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Removed Columns", each ([HealthHabitTypeId] = "B7C3D915-4E62-4A08-9F1D-2A6E8C0B5D73" or [HealthHabitTypeId] = "D1F8A264-9B37-4C5E-8A20-6E3B7F9C1D48")),
+				    #"Replaced Value" = Table.ReplaceValue(#"Filtered Rows","B7C3D915-4E62-4A08-9F1D-2A6E8C0B5D73","smokes",Replacer.ReplaceText,{"HealthHabitTypeId"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","D1F8A264-9B37-4C5E-8A20-6E3B7F9C1D48","drinks",Replacer.ReplaceText,{"HealthHabitTypeId"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Replaced Value1",{{"HealthHabitTypeId", "Name"}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Renamed Columns",{"Id", "PatientId", "Name", "HasHabit"})
+				in
+				    #"Reordered Columns"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

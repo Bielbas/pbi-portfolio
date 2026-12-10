@@ -1,0 +1,156 @@
+table 'Care DeviceReadings'
+	isHidden
+	lineageTag: d1c606d4-8544-439e-9779-5168f289ad81
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 6f14c1dc-4bfe-444c-a869-ebc6ebd5d8bd
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientDeviceId
+		dataType: string
+		isHidden
+		lineageTag: 923ea6f7-a1d7-4b6c-8848-6687b21255ed
+		summarizeBy: none
+		sourceColumn: PatientDeviceId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MeasureDate
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 64b16e84-0f4f-41fc-a2e2-e25793c63048
+		summarizeBy: none
+		sourceColumn: MeasureDate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Measure
+		dataType: double
+		isHidden
+		lineageTag: 0946bc09-aa25-42f4-aa94-95ce0f6a44f9
+		summarizeBy: sum
+		sourceColumn: Measure
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column GlucoseFSLRanges = ```
+			
+			VAR MeasureValue = 'Care DeviceReadings'[Measure]
+			
+			RETURN 
+			    SWITCH(
+			        TRUE(),
+			        MeasureValue < 54, "Very Low",
+			        MeasureValue >= 54 && MeasureValue < 70, "Low",
+			        MeasureValue >= 70 && MeasureValue < 180, "Optimal",
+			        MeasureValue >= 180 && MeasureValue < 250, "High",
+			        MeasureValue >= 250, "Very High",
+			        "Unknown"
+			    )
+			```
+		isHidden
+		lineageTag: a0a993c4-4317-4fa6-b98e-b242fad6c339
+		summarizeBy: none
+		sortByColumn: FSLRanges
+
+		changedProperty = SortByColumn
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column FSLRanges = ```
+			
+			SWITCH(
+			    TRUE(),
+			    'Care DeviceReadings'[Measure] < 54, 1,         
+			    'Care DeviceReadings'[Measure]  >= 54 && 'Care DeviceReadings'[Measure]  < 70, 2, 
+			    'Care DeviceReadings'[Measure]  >= 70 && 'Care DeviceReadings'[Measure]  < 180, 3,
+			    'Care DeviceReadings'[Measure]  >= 180 && 'Care DeviceReadings'[Measure]  < 250, 4,
+			    'Care DeviceReadings'[Measure]  >= 250, 5,         
+			    99 
+			)
+			```
+		isHidden
+		formatString: 0
+		lineageTag: fa309b47-51e6-41a7-b172-4a105b598457
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MeasureMonthYear = FORMAT('Care DeviceReadings'[MeasureDate], "YYYY-MM")
+		isHidden
+		lineageTag: 92a775db-40c4-4e35-9584-d106326b811b
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column GlucoseFSLRanges_ES = ```
+			
+			VAR MeasureValue = 'Care DeviceReadings'[Measure]
+			
+			RETURN 
+			    SWITCH(
+			        TRUE(),
+			        MeasureValue < 54, "Muy bajo",
+			        MeasureValue >= 54 && MeasureValue < 70, "Bajo",
+			        MeasureValue >= 70 && MeasureValue < 180, "Objetivo",
+			        MeasureValue >= 180 && MeasureValue < 250, "Alto",
+			        MeasureValue >= 250, "Muy alto",
+			        "Desconocido"
+			    )
+			```
+		isHidden
+		lineageTag: 454456ff-3196-4440-baa9-d6f106dcbe51
+		summarizeBy: none
+		sortByColumn: FSLRanges
+
+		changedProperty = SortByColumn
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care DeviceReadings' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_DeviceReadings = Source{[Schema="Care",Item="DeviceReadings"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_DeviceReadings,{"TenantId"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Columns",{{"MeasureDate", type date}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([StatusCode] = 0)),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"StatusCode"})
+				in
+				    #"Removed Columns1"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

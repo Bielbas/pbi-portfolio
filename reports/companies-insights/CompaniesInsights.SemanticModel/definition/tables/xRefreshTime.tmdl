@@ -1,0 +1,32 @@
+table xRefreshTime
+	isHidden
+	lineageTag: eae56a8e-4993-4f9c-aea5-84de1f3e534a
+
+	column xRefreshTime
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy HH:mm
+		lineageTag: ca77f4da-9f0c-43b5-bacc-3d49fb0b1cfe
+		summarizeBy: none
+		sourceColumn: xRefreshTime
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	partition xRefreshTime = m
+		mode: import
+		source =
+				let
+				    RefreshTime = DateTime.LocalNow()
+				in
+				    RefreshTime
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = DateTime
+

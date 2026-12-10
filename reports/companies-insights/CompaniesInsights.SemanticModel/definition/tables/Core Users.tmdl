@@ -1,0 +1,112 @@
+table 'Core Users'
+	isHidden
+	lineageTag: 3a7f78e4-dc5d-46e5-9352-7fb3f36589f9
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: dafffa73-56c5-47d8-abd6-cbdea6f7312d
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PersonId
+		dataType: string
+		isHidden
+		lineageTag: 936b9454-e9ca-44ef-928e-82130a689ddd
+		summarizeBy: none
+		sourceColumn: PersonId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column LastLoginOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 4090657a-e141-4cc1-a713-a7710fd55fe9
+		summarizeBy: none
+		sourceColumn: LastLoginOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsPatientNotTester =
+			
+			IF (
+			    CALCULATE (
+			        COUNTROWS('Core UserRoles'),
+			        'Core UserRoles'[RoleId] = "5E0B7C1A-2D94-4F6B-8A31-C7E90D4B6F12" -- patient
+			    ) > 0
+			    &&
+			    CALCULATE (
+			        COUNTROWS('Core UserRoles'),
+			        'Core UserRoles'[RoleId] = "A93F2D60-7B18-4C5E-9D02-1F6E8B3A4C75" -- tester
+			    ) = 0,
+			    "Yes",
+			    "No"
+			)
+		isHidden
+		lineageTag: df8cfbec-d2eb-4bef-aa7d-089c1e3f48ba
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column FirstEverLogin
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: df194cc1-591c-4095-a135-580df968c847
+		summarizeBy: none
+		sourceColumn: FirstEverLogin
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Name
+		dataType: string
+		isHidden
+		lineageTag: a79adb9f-0a98-4d20-a321-cf6ceae68691
+		summarizeBy: none
+		sourceColumn: Name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Core Users' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Core_Users = Source{[Schema="Core",Item="Users"]}[Data],
+				    FirstLogin_WithDates = Table.TransformColumnTypes(#"Core ChangeLogFirstLogin", {{"NewValue", type nullable datetime}}),
+				    FirstLogin_Cleaned = Table.ReplaceErrorValues(FirstLogin_WithDates, {{"NewValue", null}}),
+				    FirstLogin_Grouped = Table.Group(FirstLogin_Cleaned, {"RegardingEntityId"}, {
+				        {"FirstEverLogin", each List.Min([NewValue]), type nullable datetime}
+				    }),
+				    #"Removed Columns" = Table.RemoveColumns(Core_Users,{"IsActive", "LanguageCode", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Columns", {"Id"}, FirstLogin_Grouped, {"RegardingEntityId"}, "FirstLogin", JoinKind.LeftOuter),
+				    #"Expanded FirstLogin" = Table.ExpandTableColumn(#"Merged Queries", "FirstLogin", {"FirstEverLogin"}),
+				    #"Sorted Rows" = Table.Sort(#"Expanded FirstLogin",{{"LastLoginOnUTC", Order.Descending}})
+				in
+				    #"Sorted Rows"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,167 @@
+table 'Care PatientPlanTerms'
+	isHidden
+	lineageTag: 605d4a5a-d372-491c-9e14-0d5c8bb2c383
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 3c9db1fb-3c30-4c4b-aca4-333e9b2c9865
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: dca6c82b-8bdb-47d5-a224-edbafbea3646
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column DueOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: d1c4472f-022e-47a2-9dd5-29e9b97ade0f
+		summarizeBy: none
+		sourceColumn: DueOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column StartsOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 94e68703-3b53-4a1c-b795-2b840b018817
+		summarizeBy: none
+		sourceColumn: StartsOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column StateCode
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 24e43f13-0f3b-4e01-ba42-417797d56132
+		summarizeBy: count
+		sourceColumn: StateCode
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column StatusCode
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ee2a4892-6ffd-4492-bc5a-b53704a4baa0
+		summarizeBy: count
+		sourceColumn: StatusCode
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PlanName
+		dataType: string
+		isHidden
+		lineageTag: d6fce254-912f-4217-a6fe-64d9628c8d98
+		summarizeBy: none
+		sourceColumn: PlanName
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PlanMethod
+		dataType: string
+		isHidden
+		lineageTag: 56bd3753-8d02-4e01-b005-9e57d362026d
+		summarizeBy: none
+		sourceColumn: PlanMethod
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PlanType
+		dataType: string
+		isHidden
+		lineageTag: d35b0634-2a44-4018-b32f-ec29d4bcc638
+		summarizeBy: none
+		sourceColumn: PlanType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		isHidden
+		lineageTag: d7e64a49-bac7-4d60-8388-8838869e9431
+		summarizeBy: none
+		sourceColumn: Status
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientPlanTerms' = m
+		mode: import
+		queryGroup: Used
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientPlanTerms = Source{[Schema="Care",Item="PatientPlanTerms"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientPlanTerms,{"TenantId"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Id", "PatientId", "PlanTermId", "DueOnUTC", "StartsOnUTC", "TotalAmount", "MonthAmount", "Name", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode"}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns",{"TotalAmount", "MonthAmount", "Name", "CreatedOnUTC", "ModifiedOnUTC"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Columns1", {"PlanTermId"}, #"xxCare PlanTerms", {"Id"}, "Care PlanTerms", JoinKind.LeftOuter),
+				    #"Expanded Care PlanTerms" = Table.ExpandTableColumn(#"Merged Queries", "Care PlanTerms", {"PlanName", "PlanMethod", "PlanType"}, {"PlanName", "PlanMethod", "PlanType"}),
+				    #"Removed Columns2" = Table.RemoveColumns(#"Expanded Care PlanTerms",{"PlanTermId"}),
+				    Today = Date.From(DateTime.LocalNow()),
+				    #"Added IsCandidate" = Table.AddColumn(#"Removed Columns2", "IsCandidate",
+				        each Date.From([StartsOnUTC]) <= Today and Date.From([DueOnUTC]) >= Today, type logical),
+				    #"Added PriorityRank" = Table.AddColumn(#"Added IsCandidate", "PriorityRank",
+				        each if [StatusCode] = 1 and [StateCode] = 0 then 0 else 1, Int64.Type),
+				    #"Grouped Selection" = Table.Group(#"Added PriorityRank", {"PatientId"}, {
+				        {"SelectedActiveId", each
+				            let
+				                candidates = Table.SelectRows(_, each [IsCandidate]),
+				                sorted = Table.Sort(candidates, {{"PriorityRank", Order.Ascending}, {"DueOnUTC", Order.Descending}})
+				            in
+				                if Table.IsEmpty(sorted) then null else sorted{0}[Id]
+				        }
+				    }),
+				    #"Merged Selection" = Table.NestedJoin(#"Added PriorityRank", {"PatientId"}, #"Grouped Selection", {"PatientId"}, "SelectionInfo", JoinKind.LeftOuter),
+				    #"Expanded Selection" = Table.ExpandTableColumn(#"Merged Selection", "SelectionInfo", {"SelectedActiveId"}, {"SelectedActiveId"}),
+				    #"Added Status" = Table.AddColumn(#"Expanded Selection", "Status",
+				        each
+				            if [StatusCode] = 2 and [StateCode] = 1 then "Deactivated"
+				            else if [StatusCode] = 3 and [StateCode] = 1 then "Violation"
+				            else if [StatusCode] = 4 and [StateCode] = 1 then "Former"
+				            else if [Id] = [SelectedActiveId] then "Active"
+				            else if Date.From([DueOnUTC]) < Today then "Finished"
+				            else null,
+				        type text),
+				    #"Removed Helper Columns" = Table.RemoveColumns(#"Added Status", {"IsCandidate", "PriorityRank", "SelectedActiveId"}),
+				    #"Sorted Rows" = Table.Sort(#"Removed Helper Columns",{{"Status", Order.Ascending}})
+				in
+				    #"Sorted Rows"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

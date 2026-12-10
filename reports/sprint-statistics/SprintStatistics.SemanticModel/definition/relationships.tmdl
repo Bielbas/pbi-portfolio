@@ -1,0 +1,26 @@
+relationship e9076a15-eb38-f982-a624-86f5404c83c9
+	fromColumn: Comments.Key
+	toColumn: BugsSupport.Key
+
+relationship 105b754d-d2a8-d8d2-d611-2ed4233091d4
+	fromColumn: BugsSupport.CreatedDate
+	toColumn: Calendar.Date
+
+relationship 96e2a96c-10c1-611d-826f-a7fdd3c3d93f
+	isActive: false
+	fromColumn: BugsSupport.DoneDate
+	toColumn: Calendar.Date
+
+relationship 18e2878b-07a8-a88c-28a6-75ee98e74334
+	isActive: false
+	fromColumn: BugsSupport.WontDoDate
+	toColumn: Calendar.Date
+
+relationship caac3594-cb34-84d9-5071-5c15e995f422
+	fromColumn: Comments.Author
+	toColumn: People.Name
+
+relationship AutoDetected_9cf5d918-92c7-4f47-8fb6-4fc817533f41
+	fromColumn: Tasks.SprintNumber
+	toColumn: Sprints.SprintNumber
+

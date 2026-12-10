@@ -1,0 +1,458 @@
+table 'Localized Labels'
+	isHidden
+	lineageTag: 4841dcad-4f20-44c2-a4a0-1997110439e2
+
+	measure 'Gender distribution' = 0
+		isHidden
+		lineageTag: 497491d9-54f0-4285-901b-6fc23bcfef98
+
+	measure 'Distribution by age group' = 0
+		isHidden
+		lineageTag: 0b5f0db3-ece9-4bbb-9bd2-f74d8b860702
+
+	measure 'Users share by plan' = 0
+		isHidden
+		lineageTag: 8cea39e9-20cf-4770-8575-83098f96d95b
+
+	measure 'Stages progression' = 0
+		isHidden
+		lineageTag: e323b89c-abb9-405d-a654-565799ec40c0
+
+	measure Deactivated = 0
+		isHidden
+		lineageTag: 47834d51-f9d2-4c9e-a984-1e0360a2ef85
+
+	measure Onboarded = 0
+		isHidden
+		lineageTag: 6ec98b2e-1ce9-4fc2-83b6-b14552b80bec
+
+	measure 'updated at' = 0
+		isHidden
+		lineageTag: e0e95312-a6c4-4370-9b86-ea5736948e22
+
+	measure 'Latest data refresh' = 0
+		isHidden
+		lineageTag: 7c024c98-3099-4bfc-a5e2-6d189da5608d
+
+	measure 'Data is refreshed once every two hours time above is UTC time' = 0
+		isHidden
+		lineageTag: a002fb97-0c4b-4f4a-89c2-95b3dc837434
+
+	measure testers = 0
+		isHidden
+		lineageTag: 03de6cb2-e009-49df-abbc-e30801cf2df2
+
+	measure active = 0
+		isHidden
+		lineageTag: bc5dae25-171d-4a25-9ddd-1d1c28f372bf
+
+	measure total = 0
+		isHidden
+		lineageTag: 1a96e316-fec2-466b-9944-a003eecbaea4
+
+	measure Companies = 0
+		isHidden
+		lineageTag: d2e13d61-209e-44bc-8d23-ba49e7870967
+
+	measure 'Login activity' = 0
+		isHidden
+		lineageTag: 761e92a9-54d5-4d60-9d8c-3231429186d3
+
+	measure Weekly = 0
+		isHidden
+		lineageTag: f182c7e3-8ba7-4257-b077-796d2875c3f0
+
+	measure Monthly = 0
+		isHidden
+		lineageTag: 7bc033e1-d093-469e-8599-2ba3a008949a
+
+	measure 'users went to' = 0
+		isHidden
+		lineageTag: 25f4a1d8-63dc-4d0f-baa6-26e6c47adef2
+
+	measure 'and registered' = 0
+		isHidden
+		lineageTag: ebfdf390-a8f7-4923-a652-f00b0e20940f
+
+	measure 'Stage progression' = 0
+		isHidden
+		lineageTag: 1b3c63da-afc6-4e43-80b9-4236162b27d1
+
+	measure 'share of active users' = 0
+		isHidden
+		lineageTag: cbf95768-1892-41cb-90df-707a254a1d9d
+
+	measure 'coming soon' = 0
+		isHidden
+		lineageTag: d1e1fbb1-c0b9-4ea6-ab94-6f00ede06ba9
+
+	measure '30-days average steps' = 0
+		isHidden
+		lineageTag: e3e2d9c7-af08-42a0-94a5-e1f9dd011125
+
+	measure 'Food photos' = 0
+		isHidden
+		lineageTag: 553b2a50-1162-4b9a-9eb6-3ad636516f57
+
+	measure 'Weight measurements' = 0
+		isHidden
+		lineageTag: 59b57db7-cb0c-4209-93f4-4d558636e526
+
+	measure 'Mood records' = 0
+		isHidden
+		lineageTag: 658cd3d0-3828-4c29-a782-06cd7c51342c
+
+	measure 'Weight change' = 0
+		isHidden
+		lineageTag: 0431f583-68ed-424e-a250-1754ec73294b
+
+	measure 'Mood distribution' = 0
+		isHidden
+		lineageTag: 77bc0101-5b31-420e-8719-4108719888d3
+
+	measure 'avg monthly food photos uploaded' = 0
+		isHidden
+		lineageTag: 3d59d9ee-f588-4a77-8fc6-91ba08fa5658
+
+	measure 'based on active users' = 0
+		isHidden
+		lineageTag: cbfde507-0718-4833-97a2-a7fba9ef0de9
+
+	measure 'based on all activated users' = 0
+		isHidden
+		lineageTag: 460dcd15-7902-491b-ba89-5b395a36f501
+
+	measure 'of users declare smoking' = 0
+		isHidden
+		lineageTag: c8ae8ed9-7215-46ed-a83c-aa1036287608
+
+	measure 'of users declare drinking' = 0
+		isHidden
+		lineageTag: 137dd382-df4a-4201-8a5d-4de7aa4ee94a
+
+	measure 'users have elevated cholesterol' = 0
+		isHidden
+		lineageTag: 2624eb2d-c487-491b-b5a0-8a30dcdc6f34
+
+	measure 'users with BP in norm' = 0
+		isHidden
+		lineageTag: ba0231eb-97ff-4857-a9ad-8478f8bcabf1
+
+	measure 'avg Hba1c change during program' = 0
+		isHidden
+		lineageTag: 514211bd-129a-46b3-8a26-b81ff09ad425
+
+	measure 'for all filtered users' = 0
+		isHidden
+		lineageTag: 84c21a0e-b915-4ac7-97dd-3591f0b244a3
+
+	measure 'first Hba1c' = 0
+		isHidden
+		lineageTag: ae297737-57de-47de-8014-6d305dd8bc3c
+
+	measure currentHba1c = 0
+		isHidden
+		lineageTag: 7d573230-a5aa-4494-b1a9-cd63447cbc92
+
+	measure 'first BP' = 0
+		isHidden
+		lineageTag: e6213296-4890-4879-9933-eb95bdf7b265
+
+	measure 'current BP' = 0
+		isHidden
+		lineageTag: 973dbcd0-9798-4f74-aa53-e6729de0a619
+
+	measure 'Lab tests added' = 0
+		isHidden
+		lineageTag: 73bdc74f-e620-4c3d-a56e-dcf8963bb09a
+
+	measure Gender: = 0
+		isHidden
+		lineageTag: c1ddc8e8-24e1-46a5-b84b-40ca28821941
+
+	measure Age: = 0
+		isHidden
+		lineageTag: fad5caf0-231d-4ffe-85be-a021ef9ff9f4
+
+	measure Plan: = 0
+		isHidden
+		lineageTag: b0995e3f-7873-41fb-bade-b9ea15294857
+
+	measure Stage: = 0
+		isHidden
+		lineageTag: a08a3c5b-68e6-4dc9-b958-54dfd623ec58
+
+	measure 'Average lipid results {mg/dL}' = 0
+		isHidden
+		lineageTag: 5c878f8c-2533-43f7-b08b-e83d4749cf18
+
+	measure 'share of total {%}' = 0
+		isHidden
+		lineageTag: 42dc5cd5-9a54-4d47-95c3-9ca8a597de85
+
+	measure 'BMI share' = 0
+		isHidden
+		lineageTag: 869f1b6c-bc8b-49e3-bcc8-c7c3a2f09045
+
+	measure 'with overweight' = 0
+		isHidden
+		lineageTag: 54af18a0-93d1-4442-b9e7-3f5867ebf681
+
+	measure 'with obesity' = 0
+		isHidden
+		lineageTag: 71b56b11-459c-4e3f-8ca4-7f355b635ed3
+
+	measure 'BMI change during program' = 0
+		isHidden
+		lineageTag: e96c3e63-8a29-451d-9d59-4029c9cda1c6
+
+	measure 'by weekday' = 0
+		isHidden
+		lineageTag: 25c5326d-e91f-456c-a7c5-3023cd2a9d01
+
+	measure 'first BMI' = 0
+		isHidden
+		lineageTag: e2e76488-bf5f-4924-9cb1-89f2bd98495b
+
+	measure 'current BMI' = 0
+		isHidden
+		lineageTag: cce906f6-29b7-4a05-8977-da22c299a077
+
+	measure 'Share of users with BMI in norm' = 0
+		isHidden
+		lineageTag: 86e30b6d-4846-4ad1-a916-43b6885dc9f6
+
+	measure 'FSL sensors' = 0
+		isHidden
+		lineageTag: 1d0911ce-91c7-4a5d-8bfe-8e5d2fb81cf5
+
+	measure Sensors = 0
+		isHidden
+		lineageTag: ce5e1ef6-d48a-45c6-b5d2-559d69616cd9
+
+	measure 'Selected period' = 0
+		isHidden
+		lineageTag: 4b8a3cb0-f938-4430-aea5-6e92ac5d0349
+
+	measure 'Manual avg glucose over time' = 0
+		isHidden
+		lineageTag: 5fcd2720-932a-4b74-9fa2-ca11215c7b51
+
+	measure 'last 12 months' = 0
+		isHidden
+		lineageTag: a96e908d-3e7e-4396-85ca-1db3a306ff44
+
+	measure 'Time in Ranges {FSL}' = 0
+		isHidden
+		lineageTag: 15d329e1-00e2-48ee-82d3-ad7760124605
+
+	measure 'average FSL glucose' = 0
+		isHidden
+		lineageTag: 5901a6b3-5232-4b69-a809-635633b64459
+
+	measure 'average capillary glucose' = 0
+		isHidden
+		lineageTag: 31685d7d-1de1-4087-8a06-695f334ba11f
+
+	measure 'users with diagnosed diabetes ( of total)' = 0
+		isHidden
+		lineageTag: e899556c-8ca0-4164-8712-4f900e128cd0
+
+	measure 'potentially with diabetes' = 0
+		isHidden
+		lineageTag: 6fc2b2c3-6752-4a08-85c3-98dc629ab0f5
+
+	measure 'users declared to have diabetes ( of total)' = 0
+		isHidden
+		lineageTag: c8a0c20f-882e-4b58-9b8a-c9f6a61d4b45
+
+	measure 'of them were diagnosed' = 0
+		isHidden
+		lineageTag: 1a4e1156-1cd2-4ca4-b9d0-fc74f6179837
+
+	measure 'Diagnosed diabetes' = 0
+		isHidden
+		lineageTag: afa3cb7a-88be-42db-b102-3be1a7d53010
+
+	measure 'Declared diabetes' = 0
+		isHidden
+		lineageTag: 86be8a28-d6bc-410c-9b96-2d95aa992e08
+
+	measure 'average latest results for diagnosed diabetes' = 0
+		isHidden
+		lineageTag: 16aaf2f5-d276-4532-9e23-c96a5adb0219
+
+	measure 'average latest result for declared diabetes' = 0
+		isHidden
+		lineageTag: 7bfa3f71-6921-4103-b654-a0aa598a76b3
+
+	measure 'capillary glucose' = 0
+		isHidden
+		lineageTag: 60c704c6-4c37-44cc-ba37-57d70b896768
+
+	measure 'Medora diagnosis' = 0
+		isHidden
+		lineageTag: 07c305ca-72b3-46aa-b8d1-b141deeedf6a
+
+	measure 'Self diagnosis' = 0
+		isHidden
+		lineageTag: b4bc3845-94f1-4f52-bda3-11fadef20090
+
+	measure 'of total)' = 0
+		isHidden
+		lineageTag: edad00ce-d161-438a-8668-4b0f07522c6c
+
+	measure 'with diagnosed diabetes type II' = 0
+		isHidden
+		lineageTag: fb23398f-e997-44c2-9a08-21faa412ca0f
+
+	measure 'diabetes added' = 0
+		isHidden
+		lineageTag: b1c18391-7dd7-4f71-944d-ca1ddac6156c
+
+	measure 'total records' = 0
+		isHidden
+		lineageTag: 8f65a4b8-7f93-442d-86ba-38233f237077
+
+	measure 'last 6 months' = 0
+		isHidden
+		lineageTag: 1c67fb38-2a27-46bd-a185-ab029a139357
+
+	measure 'for users with two Hba1c measures' = 0
+		isHidden
+		lineageTag: cfd42fad-1876-49b5-95bf-7dcc6395bb44
+
+	measure 'with at least one Hba1c' = 0
+		isHidden
+		lineageTag: a9b772d6-8273-4139-8332-58f6086870cd
+
+	measure 'avg Hba1c (latest measures)' = 0
+		isHidden
+		lineageTag: 8a545290-5367-4ecf-aaa5-f67ddf14b96a
+
+	measure 'Pending licenses' = 0
+		isHidden
+		lineageTag: f8c904c6-14ba-4be6-b8ec-9ff3bee2dbdf
+
+	measure 'users awaiting first interaction with the app' = 0
+		isHidden
+		lineageTag: 44de3c7d-5ec0-4330-affd-730cf836e30f
+
+	measure 'average users steps' = 0
+		isHidden
+		lineageTag: 54b6b68c-a378-4101-b6d1-f4faddadb511
+
+	measure 'based only on users that allowed to share their steps from health related apps' = 0
+		isHidden
+		lineageTag: 652acba1-9ab5-4294-abff-e35e0e98848b
+
+	measure 'Percentage change' = 0
+		isHidden
+		lineageTag: b180fba1-5950-4bf9-a95f-85f3af6798e0
+
+	measure 'showing the percentage change of average steps vs previous month' = 0
+		isHidden
+		lineageTag: e903b7fc-f750-40e4-80db-cf56827efa54
+
+	measure 'users shared their steps' = 0
+		isHidden
+		lineageTag: d132e93c-d4d8-4911-971d-5a469746e0b9
+
+	measure 'users had steps in last 30-days' = 0
+		isHidden
+		lineageTag: 7a5627d0-a76b-4ea2-b3a6-d708eb8847b8
+
+	measure 'Blood pressure norm is set to 120/80 mmHg' = 0
+		isHidden
+		lineageTag: 61a0becf-60d7-4795-b5d4-0398f4e4d8ad
+
+	measure 'Only users with at least 2 blood pressure measurements are counted' = 0
+		isHidden
+		lineageTag: 2e17c1a8-9d07-4ab0-8e87-c20aded4eb09
+
+	measure 'users with at least two blood pressures' = 0
+		isHidden
+		lineageTag: 157fcc13-d4c3-46a9-bf7f-74d6fb649c95
+
+	measure 'Habits - calculated based on people that declared to have or do not have the habit vs all filtered users' = 0
+		isHidden
+		lineageTag: 34ba4564-bca0-4828-8908-7a790c6a9bb4
+
+	measure 'users responded to smoking' = 0
+		isHidden
+		lineageTag: c5a1a621-5b69-4e5b-b6c8-b366f1493092
+
+	measure 'users responded to drinking' = 0
+		isHidden
+		lineageTag: 2d790e56-3f1e-4c88-81c0-70a38679e13f
+
+	measure 'BMI changes - are based on users with at least 2 weight records' = 0
+		isHidden
+		lineageTag: 768c812d-c48f-4084-94e8-de3c132a4220
+
+	measure 'Hba1c change during program - based only on users that have a minimum of two hba1c records' = 0
+		isHidden
+		lineageTag: 8901ed9e-f848-4bb4-98ad-7681ebc20486
+
+	measure 'Diagnosed diabetes - users that were diagnosed with ICD-11 diabetes codes:' = 0
+		isHidden
+		lineageTag: b2643133-c9b2-4e12-95b2-e1017ba106d1
+
+	measure 'Declared diabetes - users that declared to have either type I or type II of diabetes ' = 0
+		isHidden
+		lineageTag: 2e8f3599-08de-40a7-b3f4-75cb3128d550
+
+	measure 'Average capillary glucose - based on users that added glucose manually either via gluGo or manually' = 0
+		isHidden
+		lineageTag: 6a74a447-6627-4f3b-833d-76be55923375
+
+	measure 'Average FSL glucose - based on users that added glucose records via FSL device' = 0
+		isHidden
+		lineageTag: 6789a16c-4677-4aa7-b02c-6b5d70377044
+
+	measure 'Hypertension declare- it is a share of users that declared to have hypertension ' = 0
+		isHidden
+		lineageTag: f18bc0a0-ee43-46c0-aaae-79395a36837a
+
+	measure 'Hypertension diagnosed - it is a share of users with diagnosed hypertension by medical team according to ICD-11 coding' = 0
+		isHidden
+		lineageTag: abb274be-93a5-4345-887e-a379adc44c6c
+
+	measure 'BMI share - calculated based on all users in selected company' = 0
+		isHidden
+		lineageTag: 836e52bd-b4f9-43a8-a77e-47c08ca09b0d
+
+	measure 'users added Cholesterol Total' = 0
+		isHidden
+		lineageTag: 1beb70b4-cf8f-4c5d-9c00-09e40c0fefb0
+
+	measure 'users added HDL' = 0
+		isHidden
+		lineageTag: d7ef4a2a-bfd1-4103-ae04-e29228c547c6
+
+	measure 'users added triglycerides' = 0
+		isHidden
+		lineageTag: 2d698feb-681f-4287-84ff-523d783d8539
+
+	measure 'Potential diabetes - user is being qualified as potential diabetes if was not diagnosed and have a latest hba1c over 6.5%' = 0
+		isHidden
+		lineageTag: 9e756f76-ea7d-4869-8ea6-efba0c16cd48
+
+	measure 'change {pp} - change in habits during program in percent point' = 0
+		isHidden
+		lineageTag: 6af1d915-6323-4297-a089-0baa04bd454c
+
+	measure 'change {pp} - it''s a share change of users in BMI groups in percent points' = 0
+		isHidden
+		lineageTag: 9981b696-8381-4706-b7df-e55d1ee41a4f
+
+	column unused
+		isHidden
+		displayFolder: unused
+		lineageTag: 3d7a1026-4d35-408a-967e-3478bbebc7fa
+		isNameInferred
+		sourceColumn: [unused]
+
+	partition Partition = calculated
+		source = DATATABLE("unused", STRING, {{"This is a table automatically generated by Translations Builder"}})
+

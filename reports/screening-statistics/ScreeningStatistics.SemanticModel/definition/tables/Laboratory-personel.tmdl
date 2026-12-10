@@ -1,0 +1,68 @@
+table Laboratory-personel
+	isHidden
+	lineageTag: 1fdd7386-687f-4c22-9b2c-f71bd2953ebd
+
+	column '  N°'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8b75921d-0d04-4d79-b260-6ca63783d500
+		summarizeBy: sum
+		sourceColumn: No
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column EESS
+		dataType: string
+		isHidden
+		lineageTag: f56c8b8d-aac6-4bd4-9c7c-2388e88981e8
+		summarizeBy: none
+		sourceColumn: EESS
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Email
+		dataType: string
+		isHidden
+		lineageTag: 7662978f-e33d-4d2b-b10e-d8cf43f9b4ae
+		summarizeBy: none
+		sourceColumn: Email
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dashboard account'
+		dataType: string
+		isHidden
+		lineageTag: 133e4cff-fd1c-496f-826c-9ba2a3ca844d
+		summarizeBy: none
+		sourceColumn: Dashboard account
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Laboratory-personel = m
+		mode: import
+		queryGroup: Used
+		source =
+				let
+				    // In the original setup this list is an Excel workbook on SharePoint; here it is one more synthetic file
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    #"Laboratory-personel_Sheet" = Source{[Schema="Lists",Item="LaboratoryPersonnel"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(#"Laboratory-personel_Sheet",{"Name", "Ocupation"}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Removed Columns", each ([Dashboard account] = "active"))
+				in
+				    #"Filtered Rows1"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

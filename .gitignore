@@ -1,0 +1,16 @@
+# Originals with real data - never commit
+_private/
+*.pbix
+
+# Power BI local files (cache may hold imported data)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Misc
+__pycache__/
+*.pyc
+.DS_Store
+~$*
+
+# Report copies bound to a live workspace (hold tenant and dataset ids)
+ready/*.rdl

@@ -1,0 +1,59 @@
+table xxLangAgeBins
+	isHidden
+	lineageTag: 56a71668-e3df-4724-8d45-3b4884124f0a
+
+	column xxLangAgeBins
+		isHidden
+		lineageTag: d5b99fd8-9c1d-4fb4-b274-ec16dc7e1eee
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'xxLangAgeBins Order'
+
+		relatedColumnDetails
+			groupByColumn: 'xxLangAgeBins Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'xxLangAgeBins Fields'
+		isHidden
+		lineageTag: 089e67fa-76e6-40af-83a7-2652dcb802c0
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'xxLangAgeBins Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'xxLangAgeBins Order'
+		isHidden
+		formatString: 0
+		lineageTag: 1d4c961b-53ba-40f7-b258-29f071a0525c
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value4
+		isHidden
+		lineageTag: fa5214b4-a06c-4fa2-989f-014238b507bb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value4]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition xxLangAgeBins = calculated
+		mode: import
+		source =
+				{
+				    ("AgeBins", NAMEOF('Directory Persons'[AgeBins]), 0, "en"),
+				    ("AgeBins_Es", NAMEOF('Directory Persons'[AgeBins_Es]), 1, "es")
+				}
+
+	annotation PBI_Id = 55c65bd64224423d9dfa85e4ed12b9f0
+

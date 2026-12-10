@@ -1,0 +1,134 @@
+table 'Care PatientMeals'
+	isHidden
+	lineageTag: 28726144-585c-4a7d-b5c7-9f49c8e6a8f7
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 1e0055e1-89c1-429f-aa4b-bca64dbcf970
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: 31bdc2d6-9d00-44d8-a72e-59dd4d5c58ab
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column FoodDate
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 641f6f90-d6f9-43d8-94e7-2f04c65a0997
+		summarizeBy: none
+		sourceColumn: FoodDate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column TotalCalories
+		dataType: double
+		isHidden
+		lineageTag: 02737a0b-af8a-4678-8dd5-699aa3aa14b2
+		summarizeBy: sum
+		sourceColumn: TotalCalories
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Carbohydrate
+		dataType: double
+		isHidden
+		lineageTag: 72c45067-1689-4ca6-b4a4-1e8509c659fd
+		summarizeBy: sum
+		sourceColumn: Carbohydrate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Fat
+		dataType: double
+		isHidden
+		lineageTag: bb512085-751d-4709-bff4-a9fe789fc428
+		summarizeBy: sum
+		sourceColumn: Fat
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Fiber
+		dataType: double
+		isHidden
+		lineageTag: 091e202d-a999-4f31-ab36-6b07ee72b20d
+		summarizeBy: sum
+		sourceColumn: Fiber
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Protein
+		dataType: double
+		isHidden
+		lineageTag: e8d1a7ce-448a-4408-adcc-bf7adf3f5135
+		summarizeBy: sum
+		sourceColumn: Protein
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column FoodMonth = FORMAT('Care PatientMeals'[FoodDate], "YYYY-MM")
+		isHidden
+		lineageTag: d6f46060-bf5e-4ff0-98a4-2804bd38463a
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientMeals' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientMeals = Source{[Schema="Care",Item="PatientMeals"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientMeals,{"MealType", "TenantId"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Id", "PatientId", "FoodDate", "TotalCalories", "Carbohydrate", "Fat", "Fiber", "Protein"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns",{{"FoodDate", type date}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([StatusCode] = 0)),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"StatusCode"})
+				in
+				    #"Removed Columns1"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,60 @@
+table xxLangFSL
+	isHidden
+	lineageTag: 3f220310-ed79-4bae-bc85-15db31b5f6fd
+
+	column xxLangFSL
+		isHidden
+		lineageTag: 8f2d243e-e375-4ea6-8909-188d25d4f316
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'xxLangFSL Order'
+
+		relatedColumnDetails
+			groupByColumn: 'xxLangFSL Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'xxLangFSL Fields'
+		isHidden
+		lineageTag: 8be7b7b6-b918-40fb-9232-7e1110afc885
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'xxLangFSL Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'xxLangFSL Order'
+		isHidden
+		formatString: 0
+		lineageTag: 56e84d1f-cb33-4a1b-bbb8-ec46e7068f60
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value4
+		isHidden
+		lineageTag: 18c6bb2a-bd50-47a4-92c5-8a85e0dfed74
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value4]
+		sortByColumn: 'xxLangFSL Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition xxLangFSL = calculated
+		mode: import
+		source =
+				{
+				    ("GlucoseFSLRanges", NAMEOF('Care DeviceReadings'[GlucoseFSLRanges]), 0, "en"),
+				    ("GlucoseFSLRanges_ES", NAMEOF('Care DeviceReadings'[GlucoseFSLRanges_ES]), 1, "es")
+				}
+
+	annotation PBI_Id = b3226d40640b43159c410a50b6e23c36
+

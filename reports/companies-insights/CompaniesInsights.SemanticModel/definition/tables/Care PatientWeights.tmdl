@@ -1,0 +1,150 @@
+table 'Care PatientWeights'
+	isHidden
+	lineageTag: d8317761-ed1e-4a5f-8b7d-6260205b6468
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: bb721473-cea8-40e8-bea3-6c72ee769df3
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: 46a0197b-6c4b-4745-b8cb-4cb64c65abec
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeightOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: eaddab69-5462-4485-9c5b-b5757af1669b
+		summarizeBy: none
+		sourceColumn: WeightOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Weight
+		dataType: double
+		isHidden
+		lineageTag: 085d51dc-3abc-41bb-a46e-90c739b0fbe2
+		summarizeBy: sum
+		sourceColumn: Weight
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Impedance
+		dataType: double
+		isHidden
+		lineageTag: 7832bffe-f35b-4083-a79f-1474a3b6cbc4
+		summarizeBy: sum
+		sourceColumn: Impedance
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column WeightIsLatest = 'Care PatientWeights'[WeightOnUTC] = CALCULATE(MAX('Care PatientWeights'[WeightOnUTC]), ALLEXCEPT('Care PatientWeights', 'Care PatientWeights'[PatientId]))
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c69ac20b-16ed-44b3-a03f-39e0bb08f946
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeightIsFirst = 'Care PatientWeights'[WeightOnUTC] = CALCULATE(MIN('Care PatientWeights'[WeightOnUTC]), ALLEXCEPT('Care PatientWeights', 'Care PatientWeights'[PatientId]))
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f53a78b0-9370-4f1b-8d35-f08eb1bf6b96
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeightMonth = FORMAT('Care PatientWeights'[WeightOnUTC], "YYYY-MM")
+		isHidden
+		lineageTag: 74603ba5-08b7-4db6-b921-6507487412be
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeightWeekDay = ```
+			
+			SWITCH(
+			    WEEKDAY('Care PatientWeights'[WeightOnUTC], 2),
+			    1, "Monday",
+			    2, "Tuesday",
+			    3, "Wednesday",
+			    4, "Thursday",
+			    5, "Friday",
+			    6, "Saturday",
+			    7, "Sunday"
+			)
+			
+			```
+		isHidden
+		lineageTag: 37f3b3d0-3cad-4265-aa9a-10818de40e85
+		summarizeBy: none
+		sortByColumn: WeekDaySort
+
+		changedProperty = IsHidden
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekDaySort = WEEKDAY('Care PatientWeights'[WeightOnUTC],2)
+		isHidden
+		formatString: 0
+		lineageTag: b4a7aa63-07d8-4aa2-9f62-633e18de12ef
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientWeights' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientWeights = Source{[Schema="Care",Item="PatientWeights"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientWeights,{"Source", "StatusCode", "TenantId"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Id", "PatientId", "WeightOnUTC", "Weight", "Impedance"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns",{{"WeightOnUTC", type date}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

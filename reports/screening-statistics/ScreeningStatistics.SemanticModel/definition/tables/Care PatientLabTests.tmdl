@@ -1,0 +1,267 @@
+table 'Care PatientLabTests'
+	isHidden
+	lineageTag: 31ad5901-5863-4f6a-89ba-781e3892fdc2
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: f54b6568-9606-419d-be97-062ef139cf6c
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: f0cd4ab2-0660-4266-8db3-6717e45a90c0
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column LabTestDate
+		dataType: string
+		isHidden
+		lineageTag: be220f78-7cde-4e1d-9c62-801f8c32b065
+		summarizeBy: none
+		sourceColumn: LabTestDate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hba1c
+		dataType: double
+		isHidden
+		lineageTag: 3e18c7f9-b62c-4b81-acc1-8787a0b7b10f
+		summarizeBy: sum
+		sourceColumn: Hba1c
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cholesterol_total
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6f45fcac-53f0-4fd1-9186-f886b7ee55f7
+		summarizeBy: sum
+		sourceColumn: cholesterol_total
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column cholesterol_hdl
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9cd0cde9-a545-421b-8bc8-45e9a9302567
+		summarizeBy: sum
+		sourceColumn: cholesterol_hdl
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column glucose
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9fe79a15-4580-4215-b337-52ecfdb08a6f
+		summarizeBy: sum
+		sourceColumn: glucose
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column cholesterol_ldl
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 91bf3007-7c14-4f45-a219-54744315c7bc
+		summarizeBy: sum
+		sourceColumn: cholesterol_ldl
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column triglycerides
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9d2a9e66-6943-4a63-a27d-771666c388fe
+		summarizeBy: sum
+		sourceColumn: triglycerides
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column alt
+		dataType: double
+		isHidden
+		formatString: 0.0
+		lineageTag: 324ce1bb-a33e-473f-803e-6f025d3c7b78
+		summarizeBy: sum
+		sourceColumn: alt
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column creatinine
+		dataType: double
+		isHidden
+		lineageTag: 5a95273e-56b4-4011-9224-5381cb3962d0
+		summarizeBy: sum
+		sourceColumn: creatinine
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column alkaline_phosphatase
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 338e46e0-ebbf-4991-a7db-e67d16a62cb2
+		summarizeBy: sum
+		sourceColumn: alkaline_phosphatase
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column bilirubin_direct
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 9e73db99-7478-45a5-8b8d-91fe0d491f33
+		summarizeBy: none
+		sourceColumn: bilirubin_direct
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column ast
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a2ee4e4a-4d66-47aa-9e60-28860eaa3e48
+		summarizeBy: sum
+		sourceColumn: ast
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column bilirubin_total
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 559f4954-182e-465a-b4b6-ce10abe988fe
+		summarizeBy: none
+		sourceColumn: bilirubin_total
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column vldl
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 03385a00-bdb6-4bba-8d3e-1937ad1cc52d
+		summarizeBy: sum
+		sourceColumn: vldl
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientLabTests' = m
+		mode: import
+		queryGroup: Used
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientLabTests = Source{[Schema="Care",Item="PatientLabTests"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientLabTests,{"LabName", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Id", "PatientId", "LabTestDate", "ResultValue"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Reordered Columns",{{"ResultValue", "Hba1c"}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Renamed Columns", {"PatientId"}, #"Care Patients", {"Id"}, "Care Patients", JoinKind.Inner),
+				    #"Expanded Care Patients" = Table.ExpandTableColumn(#"Merged Queries", "Care Patients", {"Role"}, {"Care Patients.Role"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Expanded Care Patients", each true),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"Care Patients.Role"}),
+				    #"Merged Queries1" = Table.NestedJoin(#"Removed Columns1", {"Id"}, #"xxDocs LabReport", {"PatientLabTestId"}, "LabTestData", JoinKind.LeftOuter),
+				    #"Expanded Docs LabReport" = Table.ExpandTableColumn(#"Merged Queries1", "LabTestData", {"cholesterol_total", "cholesterol_hdl", "glucose", "cholesterol_ldl", "triglycerides", "alt", "creatinine", "alkaline_phosphatase", "bilirubin_direct", "ast", "bilirubin_total", "vldl"}, {"cholesterol_total", "cholesterol_hdl", "glucose", "cholesterol_ldl", "triglycerides", "alt", "creatinine", "alkaline_phosphatase", "bilirubin_direct", "ast", "bilirubin_total", "vldl"}),
+				    #"Added LabDate" = Table.AddColumn(#"Expanded Docs LabReport", "_labDate", each Date.From([LabTestDate]), type date),
+				    #"Added NullCount" = Table.AddColumn(#"Added LabDate", "_nullCount", each List.Count(List.Select({[cholesterol_total], [cholesterol_hdl], [glucose], [cholesterol_ldl], [triglycerides], [alt], [creatinine], [alkaline_phosphatase], [bilirubin_direct], [ast], [bilirubin_total], [vldl]}, each _ = null)), Int64.Type),
+				    #"Grouped Rows" = Table.Group(#"Added NullCount", {"PatientId", "_labDate"}, {
+				        {"_merged", each
+				            let
+				                _grp = _,
+				                _hba = List.Max(List.RemoveNulls(_grp[Hba1c])),
+				                _nullRows = Table.SelectRows(_grp, each [Hba1c] = null),
+				                _pool = if Table.RowCount(_nullRows) > 0 then _nullRows else _grp,
+				                _sorted = Table.Sort(_pool, {{"_nullCount", Order.Ascending}, {"LabTestDate", Order.Descending}}),
+				                _best = _sorted{0},
+				                _result = _best & [Hba1c = _hba]
+				            in
+				                _result,
+				        type record}
+				    }),
+				    #"Expanded Merged" = Table.ExpandRecordColumn(#"Grouped Rows", "_merged", {"Id", "LabTestDate", "Hba1c", "cholesterol_total", "cholesterol_hdl", "glucose", "cholesterol_ldl", "triglycerides", "alt", "creatinine", "alkaline_phosphatase", "bilirubin_direct", "ast", "bilirubin_total", "vldl"}, {"Id", "LabTestDate", "Hba1c", "cholesterol_total", "cholesterol_hdl", "glucose", "cholesterol_ldl", "triglycerides", "alt", "creatinine", "alkaline_phosphatase", "bilirubin_direct", "ast", "bilirubin_total", "vldl"}),
+				    #"Removed LabDate" = Table.RemoveColumns(#"Expanded Merged",{"_labDate"}),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Removed LabDate", {"Id", "PatientId", "LabTestDate", "Hba1c", "cholesterol_total", "cholesterol_hdl", "glucose", "cholesterol_ldl", "triglycerides", "alt", "creatinine", "alkaline_phosphatase", "bilirubin_direct", "ast", "bilirubin_total", "vldl"}),
+				    #"Formatted LabTestDate" = Table.TransformColumns(#"Reordered Columns1", {{"LabTestDate", each if _ = null then null else DateTime.ToText(_, "yyyy-MM-dd HH:mm:ss"), type text}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Formatted LabTestDate", {{"Id", type text}, {"Hba1c", type number}, {"cholesterol_total", Int64.Type}, {"cholesterol_hdl", Int64.Type}, {"glucose", Int64.Type}, {"cholesterol_ldl", Int64.Type}, {"triglycerides", Int64.Type}, {"alt", type number}, {"creatinine", type number}, {"alkaline_phosphatase", Int64.Type}, {"bilirubin_direct", type number}, {"ast", Int64.Type}, {"bilirubin_total", type number}, {"vldl", Int64.Type}}, "en-US")
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

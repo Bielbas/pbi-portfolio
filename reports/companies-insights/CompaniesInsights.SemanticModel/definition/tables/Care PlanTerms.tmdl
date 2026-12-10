@@ -1,0 +1,130 @@
+table 'Care PlanTerms'
+	isHidden
+	lineageTag: 65c9e91b-c1da-4d5d-b2d0-87e0bdaae132
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 0d5b3fa6-306a-401e-9fd6-7c155df814a4
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column TermId
+		dataType: string
+		isHidden
+		lineageTag: 2961a8ad-fc12-47ac-880d-28b11abb3978
+		summarizeBy: none
+		sourceColumn: TermId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PlanId
+		dataType: string
+		isHidden
+		lineageTag: 4cf3dc25-317b-483f-9629-d1ed401416c3
+		summarizeBy: none
+		sourceColumn: PlanId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PlanName
+		dataType: string
+		isHidden
+		lineageTag: 99c2333d-3c70-45bc-bfc9-d89b13b9a627
+		summarizeBy: none
+		sourceColumn: PlanName
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PlanNameClean
+		dataType: string
+		isHidden
+		lineageTag: d3a50321-2c3e-4c30-be6c-12ed3fe198d8
+		summarizeBy: none
+		sourceColumn: PlanNameClean
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PlanType
+		dataType: string
+		isHidden
+		lineageTag: 86bd1393-bb0a-4e3e-ab6f-e6177bd63b7b
+		summarizeBy: none
+		sourceColumn: PlanType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PlanType_ES =
+			
+			SWITCH(
+			    'Care PlanTerms'[PlanType],
+			    "prevention", "prevención",
+			    "full", "completo",
+			    "coastal pilot", "Piloto costero",
+			    "weight loss", "pérdida de peso",
+			    "cardiovascular", "cardiovascular",
+			    "diabetes", "diabetes",
+			    "basic", "básico",
+			    'Care PlanTerms'[PlanType]
+			)
+		isHidden
+		lineageTag: 4a007566-0237-4dd6-bf39-e86b3f4a0900
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PlanTerms' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PlanTerms = Source{[Schema="Care",Item="PlanTerms"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PlanTerms,{"DurationMonths", "Price", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Columns", {"PlanId"}, #"Care Plans", {"Id"}, "Care Plans", JoinKind.LeftOuter),
+				    #"Expanded Care Plans" = Table.ExpandTableColumn(#"Merged Queries", "Care Plans", {"Name"}, {"Care Plans.Name"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Expanded Care Plans",{{"Care Plans.Name", "PlanName"}}),
+				    #"Added Custom" = Table.AddColumn(#"Renamed Columns", "PlanNameClean", each if Text.Contains([PlanName], "Asynchronous", Comparer.OrdinalIgnoreCase) then "async"
+				        else "sync"),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "PlanType", each if Text.Contains([PlanName], "weight", Comparer.OrdinalIgnoreCase)
+				            or Text.Contains([PlanName], "perdida", Comparer.OrdinalIgnoreCase)
+				        then "weight loss"
+				        else if Text.Contains([PlanName], "cardiovascular", Comparer.OrdinalIgnoreCase)
+				        then "cardiovascular"
+				        else if Text.Contains([PlanName], "diabetes", Comparer.OrdinalIgnoreCase)
+				        then "diabetes"
+				        else if Text.Contains([PlanName], "prevention", Comparer.OrdinalIgnoreCase)
+				        then "prevention"
+				        else if Text.Contains([PlanName], "full", Comparer.OrdinalIgnoreCase)
+				        then "full"
+				        else if Text.Contains([PlanName], "FSL", Comparer.OrdinalIgnoreCase)
+				        then "FSL"
+				        else if Text.Contains([PlanName], "Básico", Comparer.OrdinalIgnoreCase)
+				        then "basic"
+				        else if Text.Contains([PlanName], "MEDISUR", Comparer.OrdinalIgnoreCase)
+				        then "MEDISUR"
+				        else "Coastal pilot")
+				in
+				    #"Added Custom1"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

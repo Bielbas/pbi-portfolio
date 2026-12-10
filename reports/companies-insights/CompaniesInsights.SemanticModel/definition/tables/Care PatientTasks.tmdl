@@ -1,0 +1,95 @@
+table 'Care PatientTasks'
+	isHidden
+	lineageTag: 9c5a1803-cfe0-42ad-ab00-1d83d716ac81
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 66f8db9c-03c1-4503-8349-6ca5520f57ba
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: a9550323-3841-43c3-8546-1b093e6d888c
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column StartsOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 0ecf4e60-b7ae-4f16-a0c2-51623d5e4d8b
+		summarizeBy: none
+		sourceColumn: StartsOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DueOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: d9fec69b-03de-4eea-a4e2-4b8c07ce3704
+		summarizeBy: none
+		sourceColumn: DueOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column TaskType
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 196cfe07-f8ff-49cf-b15b-dc8b0d7370dc
+		summarizeBy: sum
+		sourceColumn: TaskType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column StatusCode
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0132c9ba-8699-43ee-a639-ccbc7219ad25
+		summarizeBy: count
+		sourceColumn: StatusCode
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientTasks' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientTasks = Source{[Schema="Care",Item="PatientTasks"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientTasks,{"Subject", "StateCode", "TenantId"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Columns",{{"DueOnUTC", type date}, {"StartsOnUTC", type date}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

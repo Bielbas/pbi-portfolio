@@ -1,0 +1,885 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 1282.8454492193232,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 626.78195710143052,
+            "y": 1971.3171695257142
+          },
+          "nodeIndex": "Core Companies",
+          "nodeLineageTag": "b5c2bdfa-3438-4283-9125-4860e228f786",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 613.03914591894227,
+            "y": 2441.9277908376789
+          },
+          "nodeIndex": "Core UserRoles",
+          "nodeLineageTag": "f4ddab50-bce4-418b-a995-091d80dbeecb",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 340.077495099654,
+            "y": 1736.9734174550713
+          },
+          "nodeIndex": "Core Users",
+          "nodeLineageTag": "3a7f78e4-dc5d-46e5-9352-7fb3f36589f9",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 916.71150989749265,
+            "y": 1615.4996670581386
+          },
+          "nodeIndex": "Directory Persons",
+          "nodeLineageTag": "2fa7e471-f4b8-4e79-99d6-2d096453ef15",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 2182.2366775734477,
+            "y": 2014.8000685009511
+          },
+          "nodeIndex": "Care PatientPlanTerms",
+          "nodeLineageTag": "55d0b06f-1a79-43c1-826a-2ea099ef3efe",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 1637.1647594092767,
+            "y": 1852.8427619485781
+          },
+          "nodeIndex": "Care Patients",
+          "nodeLineageTag": "bf6177bd-05d7-4224-afaf-36ea42437f54",
+          "size": {
+            "height": 300,
+            "width": 299
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 1114.4102175040302,
+            "y": 769.6817163713722
+          },
+          "nodeIndex": "Calendar",
+          "nodeLineageTag": "f27fc509-f445-43b4-8d87-22092e8ffcbe",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 11
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "AllMeasures",
+          "nodeLineageTag": "951e6075-a093-423b-9840-50ea6c30fff6",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 12,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 1465.4230037436585,
+            "y": 610.10855499164154
+          },
+          "nodeIndex": "Care PatientDevice",
+          "nodeLineageTag": "d4bb1754-358c-44e1-8279-64c9b882cac5",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 13
+        },
+        {
+          "location": {
+            "x": 1436.2071125793473,
+            "y": 1198.8658927984673
+          },
+          "nodeIndex": "Care PatientMeals",
+          "nodeLineageTag": "28726144-585c-4a7d-b5c7-9f49c8e6a8f7",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 14
+        },
+        {
+          "location": {
+            "x": 1638.9920872277003,
+            "y": 1551.1813030206665
+          },
+          "nodeIndex": "Care PatientBloodPressure",
+          "nodeLineageTag": "003d3b74-beed-4554-843f-be00d82a2c1e",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 15
+        },
+        {
+          "location": {
+            "x": 824.604678713943,
+            "y": 1107.3276429959842
+          },
+          "nodeIndex": "Care PatientProgramStages",
+          "nodeLineageTag": "e33b3621-dff6-4f81-b806-707091b13769",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 16
+        },
+        {
+          "location": {
+            "x": 1978.5733535272461,
+            "y": 1018.9706158558248
+          },
+          "nodeIndex": "Care PatientLabTests",
+          "nodeLineageTag": "35d84713-10d3-459f-b71a-d26c65d10f44",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 17
+        },
+        {
+          "location": {
+            "x": 1429.0394430081221,
+            "y": 2424.8298407266661
+          },
+          "nodeIndex": "Care PatientTasks",
+          "nodeLineageTag": "9c5a1803-cfe0-42ad-ab00-1d83d716ac81",
+          "size": {
+            "height": 224,
+            "width": 272.09523809523807
+          },
+          "zIndex": 18
+        },
+        {
+          "location": {
+            "x": 1444.297946019572,
+            "y": 841.75380048347688
+          },
+          "nodeIndex": "Care PatientWeights",
+          "nodeLineageTag": "d8317761-ed1e-4a5f-8b7d-6260205b6468",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 19
+        },
+        {
+          "location": {
+            "x": 1178.6915838720543,
+            "y": 385.20832662202974
+          },
+          "nodeIndex": "Care DeviceReadings",
+          "nodeLineageTag": "d1c606d4-8544-439e-9779-5168f289ad81",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 20
+        },
+        {
+          "location": {
+            "x": 1435.6797636912929,
+            "y": 202.17623707801522
+          },
+          "nodeIndex": "Care DeviceType",
+          "nodeLineageTag": "c0a2b2d6-2d35-4601-8299-c36d1ea1b1f1",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 21
+        },
+        {
+          "location": {
+            "x": 442.81154943145941,
+            "y": 1125.5069404034375
+          },
+          "nodeIndex": "Care ProgramStages",
+          "nodeLineageTag": "a418662b-0397-4cda-8607-6da081da003e",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 22
+        },
+        {
+          "location": {
+            "x": 2473.5307281335413,
+            "y": 2159.9060082529522
+          },
+          "nodeIndex": "Care PlanTerms",
+          "nodeLineageTag": "65c9e91b-c1da-4d5d-b2d0-87e0bdaae132",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 23
+        },
+        {
+          "location": {
+            "x": 2412.7808524267311,
+            "y": 2478.9189446139912
+          },
+          "nodeIndex": "Care Plans",
+          "nodeLineageTag": "9f7e065f-5b7a-464c-a5d0-923722158c96",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 24
+        },
+        {
+          "location": {
+            "x": 1111.0409198289285,
+            "y": 1345.1450707007098
+          },
+          "nodeIndex": "Care PatientActivities",
+          "nodeLineageTag": "be3d3fea-a962-4215-aff0-485917182169",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 25
+        },
+        {
+          "location": {
+            "x": 1228.7265393131829,
+            "y": 1551.2038884108588
+          },
+          "nodeIndex": "Care PatientMoods",
+          "nodeLineageTag": "f37faab2-c1c0-4934-adc0-12b733c1b840",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 26
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 111.5247157945563
+          },
+          "nodeIndex": "Care Moods",
+          "nodeLineageTag": "d6be6b65-423b-40ef-9622-9fdee3cf7a78",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 27,
+          "expandedHeight": 128
+        },
+        {
+          "location": {
+            "x": 1838.6048659209912,
+            "y": 2572.1963992633714
+          },
+          "nodeIndex": "Care PatientHabits",
+          "nodeLineageTag": "4014bc8a-e8f7-44b3-a43b-0314c98ce3d7",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 28
+        },
+        {
+          "location": {
+            "x": 2135.0614380875204,
+            "y": 2651.6334016910337
+          },
+          "nodeIndex": "Core ChangeLog",
+          "nodeLineageTag": "1f87d412-dc60-49ce-9648-fc3637072ba6",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 29
+        },
+        {
+          "location": {
+            "x": 1561.6090858637749,
+            "y": 2787.2673666860956
+          },
+          "nodeIndex": "Core ChangeLogDetails",
+          "nodeLineageTag": "38b8fba3-2bb4-4b8f-a84c-218636edac73",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 30
+        },
+        {
+          "location": {
+            "x": 1901.4243559112147,
+            "y": 2253.6724884502528
+          },
+          "nodeIndex": "Care PatientTaskParticipants",
+          "nodeLineageTag": "4f451b9a-8db0-4f36-9510-dc6ba01dbf33",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 31
+        },
+        {
+          "location": {
+            "x": 1875.8668975279456,
+            "y": 205.085680397357
+          },
+          "nodeIndex": "Docs LabReport",
+          "nodeLineageTag": "f1ef2d02-46ce-4e31-ac89-9ad16fe71796",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 32
+        },
+        {
+          "location": {
+            "x": 1725.8583188189318,
+            "y": -50
+          },
+          "nodeIndex": "Docs LabReportItem",
+          "nodeLineageTag": "7114114f-891f-42d4-b71d-2a1f75ac6695",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 33
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 223.69829190806792
+          },
+          "nodeIndex": "Docs LabReportValues",
+          "nodeLineageTag": "2fcda62b-2f93-459a-b933-100508a8d004",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 34,
+          "expandedHeight": 152
+        },
+        {
+          "location": {
+            "x": 630.05120768717416,
+            "y": 1386.1047669039981
+          },
+          "nodeIndex": "Core UserEvents",
+          "nodeLineageTag": "860fda69-cfb6-4730-9097-8f345d462ceb",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 35
+        },
+        {
+          "location": {
+            "x": 921.06580047877253,
+            "y": 2145.8401726208153
+          },
+          "nodeIndex": "Support EnrollmentRequests",
+          "nodeLineageTag": "8be41dd3-d719-4cbf-9532-4cc96372c111",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 36
+        },
+        {
+          "location": {
+            "x": 1446.4821594378343,
+            "y": 2183.93285268499
+          },
+          "nodeIndex": "Care PatientDiagnoses",
+          "nodeLineageTag": "979898ef-a452-40ff-8b43-2cc74d80d657",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 37
+        },
+        {
+          "location": {
+            "x": 1928.7876899211462,
+            "y": 1829.7822291114162
+          },
+          "nodeIndex": "Care PatientMessages",
+          "nodeLineageTag": "dfc85a6f-0814-4b93-90b5-676e888d88b3",
+          "size": {
+            "height": 152,
+            "width": 243.52380952380963
+          },
+          "zIndex": 38
+        },
+        {
+          "location": {
+            "x": 1928.812733459808,
+            "y": 1612.721950179754
+          },
+          "nodeIndex": "Care PatientDiabetes",
+          "nodeLineageTag": "e5885fac-32f8-46a1-8d15-40106cdd5c9a",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 39
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 315.26724007694878
+          },
+          "nodeIndex": "Core UserEventTypes",
+          "nodeLineageTag": "60fbcd8a-b3c0-4c2a-87c3-2c765802dd87",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 40,
+          "expandedHeight": 128
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 416.23775182739905
+          },
+          "nodeIndex": "xRefreshTime",
+          "nodeLineageTag": "eae56a8e-4993-4f9c-aea5-84de1f3e534a",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 42,
+          "expandedHeight": 104
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 519.83750062708793
+          },
+          "nodeIndex": "xSlopeChartOXAxis",
+          "nodeLineageTag": "f33c7485-c76c-4b12-a375-afc43e29e1fa",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 41,
+          "expandedHeight": 128
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 632.8464739159997
+          },
+          "nodeIndex": "xRLS",
+          "nodeLineageTag": "3860fc96-4da8-4a5f-9900-5f0d983dbf34",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 1,
+          "expandedHeight": 128
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 736.0723640018274
+          },
+          "nodeIndex": "Core ChangeLogDetailsFirstLogin",
+          "nodeLineageTag": "c9ba161b-fc4b-4ce5-ad4d-1cd55d5de36a",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 43,
+          "expandedHeight": 147.86000628000761
+        },
+        {
+          "location": {
+            "x": 348.10621823831173,
+            "y": 2122.4414251224575
+          },
+          "nodeIndex": "Core ChangeLogFirstLogin",
+          "nodeLineageTag": "881c4bf8-55a6-4649-ae10-1a3681cbd794",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 1928.731797952024,
+            "y": 1406.7757571689983
+          },
+          "nodeIndex": "Care PatientConditions",
+          "nodeLineageTag": "257bbfa8-566e-4118-9fc4-4d06050f680e",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 844.52136241076994
+          },
+          "nodeIndex": "Care Conditions",
+          "nodeLineageTag": "c2415cb1-ffc6-4b67-8fb5-1a3e4d221796",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 4,
+          "expandedHeight": 128
+        },
+        {
+          "location": {
+            "x": 3001.1856093746705,
+            "y": 243.65165884484287
+          },
+          "nodeIndex": "xLanguages",
+          "nodeLineageTag": "699946e8-7b0f-48b6-a477-69ed88ddfb1b",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2757.5307281335413,
+            "y": 282.6985354182342
+          },
+          "nodeIndex": "xxLangAgeBins",
+          "nodeLineageTag": "56a71668-e3df-4724-8d45-3b4884124f0a",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3244.8413503249149,
+            "y": 204.63316323449544
+          },
+          "nodeIndex": "xxLangGender",
+          "nodeLineageTag": "a6b8be98-0e3a-477e-a57e-0f0af35ba597",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3040.2052156160844,
+            "y": 487.31069145906787
+          },
+          "nodeIndex": "xxLangPlanType",
+          "nodeLineageTag": "8a5addaf-93b6-450b-89a6-33af29ee86f6",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4019.8454492193237,
+            "y": 183.65534572953393
+          },
+          "nodeIndex": "Localized Labels",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2962.1403455994368,
+            "y": 0
+          },
+          "nodeIndex": "xxLangMonth",
+          "nodeLineageTag": "86e11a9d-4e1f-49a6-a427-02df8f1495cb",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4303.8454492193232,
+            "y": 0
+          },
+          "nodeIndex": "xxLangWeekday",
+          "nodeLineageTag": "fcdb86e2-7b9a-4354-8e07-6d11c44bb739",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "xxLangFSL",
+          "nodeLineageTag": "3f220310-ed79-4bae-bc85-15db31b5f6fd",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2950.768551298107,
+            "y": 678.86587204532339
+          },
+          "nodeIndex": "xxGenderTranslations",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "Translated Localized Labels",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "xxLangICDName",
+          "nodeLineageTag": "9a642c68-28c7-4126-a0c5-58d55816633b",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "xxLangDiabetesDiagnosisId",
+          "nodeLineageTag": "27fbc8d8-6d6a-4811-b6ce-d3060cab56a6",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "Care Insurers",
+          "nodeLineageTag": "d8f29500-c22a-4f32-8ffc-2523bf3b9b61",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 40,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 1,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 0,
+            "y": 275
+          },
+          "nodeIndex": "xLanguages",
+          "nodeLineageTag": "699946e8-7b0f-48b6-a477-69ed88ddfb1b",
+          "size": {
+            "height": 178,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 360,
+            "y": 3
+          },
+          "nodeIndex": "xxLangAgeBins",
+          "nodeLineageTag": "56a71668-e3df-4724-8d45-3b4884124f0a",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 354,
+            "y": 186
+          },
+          "nodeIndex": "xxLangGender",
+          "nodeLineageTag": "a6b8be98-0e3a-477e-a57e-0f0af35ba597",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 345,
+            "y": 379
+          },
+          "nodeIndex": "xxLangPlanType",
+          "nodeLineageTag": "8a5addaf-93b6-450b-89a6-33af29ee86f6",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 932,
+            "y": 0
+          },
+          "nodeIndex": "Localized Labels",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 349,
+            "y": 555
+          },
+          "nodeIndex": "xxLangMonth",
+          "nodeLineageTag": "86e11a9d-4e1f-49a6-a427-02df8f1495cb",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 346,
+            "y": 751
+          },
+          "nodeIndex": "xxLangWeekday",
+          "nodeLineageTag": "fcdb86e2-7b9a-4354-8e07-6d11c44bb739",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 344,
+            "y": 927
+          },
+          "nodeIndex": "xxLangFSL",
+          "nodeLineageTag": "3f220310-ed79-4bae-bc85-15db31b5f6fd",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 343,
+            "y": 1128
+          },
+          "nodeIndex": "xxLangICDName",
+          "nodeLineageTag": "9a642c68-28c7-4126-a0c5-58d55816633b",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 337,
+            "y": 1324
+          },
+          "nodeIndex": "xxLangDiabetesDiagnosisId",
+          "nodeLineageTag": "27fbc8d8-6d6a-4811-b6ce-d3060cab56a6",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Languages",
+      "zoomValue": 48.545454545454547,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Languages",
+  "defaultDiagram": "All tables"
+}

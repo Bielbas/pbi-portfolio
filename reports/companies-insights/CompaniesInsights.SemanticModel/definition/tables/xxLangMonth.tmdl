@@ -1,0 +1,60 @@
+table xxLangMonth
+	isHidden
+	lineageTag: 86e11a9d-4e1f-49a6-a427-02df8f1495cb
+
+	column xxLangMonth
+		isHidden
+		lineageTag: 77f35e9f-15a6-4429-a366-3d2de44e1139
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'xxLangMonth Order'
+
+		relatedColumnDetails
+			groupByColumn: 'xxLangMonth Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'xxLangMonth Fields'
+		isHidden
+		lineageTag: 57473185-e1bd-45c3-b1e1-86a2c5553997
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'xxLangMonth Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'xxLangMonth Order'
+		isHidden
+		formatString: 0
+		lineageTag: b143f37b-1cb7-4827-9a8b-e58bdc30226b
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value4
+		isHidden
+		lineageTag: 2382ba88-831f-410d-9db5-7eabd351c70d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value4]
+		sortByColumn: 'xxLangMonth Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition xxLangMonth = calculated
+		mode: import
+		source =
+				{
+				    ("MonthShort", NAMEOF('Calendar'[MonthShort]), 0, "en"),
+				    ("MonthShort_ES", NAMEOF('Calendar'[MonthShort_ES]), 1, "es")
+				}
+
+	annotation PBI_Id = b5153bca78eb41758afa05ce62f71339
+

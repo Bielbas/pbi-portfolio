@@ -1,0 +1,45 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "7abff3ae1122d358530a",
+      "displayName": "Toggle (Support)",
+      "children": [
+        "cab07b750602c0a137ca"
+      ]
+    },
+    {
+      "name": "17aaa692b3aed727d017"
+    },
+    {
+      "name": "1e22bfe2a3457d6c0085",
+      "displayName": "Weekly (Support)",
+      "children": [
+        "7ea877c5a4c180b5e9e0"
+      ]
+    },
+    {
+      "name": "72dca4f7b0a0de543a10"
+    },
+    {
+      "name": "60b9aaf6ece66213b0a6",
+      "displayName": "Unresolved (Support)",
+      "children": [
+        "40c5c3ce20a2072b05c8"
+      ]
+    },
+    {
+      "name": "745e63af57413267055a"
+    },
+    {
+      "name": "d0035ac8953fd67c80fa",
+      "displayName": "Developers",
+      "children": [
+        "1436a4b4c5d8a33c747e"
+      ]
+    },
+    {
+      "name": "c8d79d137443fc688aa6"
+    }
+  ]
+}

@@ -1,0 +1,891 @@
+table _Measures
+	lineageTag: 4e0525b2-2b61-49b9-8cec-852f34538708
+
+	measure TicketCount = DISTINCTCOUNT(BugsSupport[Key])
+		formatString: 0
+		displayFolder: BugsSupport
+		lineageTag: 07669d72-9cc1-4e7f-a9d3-3708e8e140c8
+
+	measure AgeAvg = AVERAGE(BugsSupport[Age])
+		displayFolder: BugsSupport
+		lineageTag: 9559f369-d23e-47e5-8f25-1aaefea8c921
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure ResponseAssigneeAvgFormatted = ```
+			
+			VAR _hours = 
+			    AVERAGEX(
+			        FILTER(
+			            BugsSupport,
+			            BugsSupport[IsSelfTicket] = FALSE
+			        ),
+			        BugsSupport[AssigneeResponseTime]
+			    )
+			VAR _ticketCount = [TicketCount]
+			RETURN
+			IF(
+			    SELECTEDVALUE(BugsSupport[IsSelfTicket]) = TRUE,
+			    "self ticket",
+			    IF(
+			        ISBLANK(_ticketCount),
+			        BLANK(),
+			        IF(
+			            ISBLANK(_hours),
+			            "no response",
+			            IF(
+			                _hours <= 48,
+			                FORMAT(_hours, "0") & " hours",
+			                FORMAT(_hours / 24, "0") & " days"
+			            )
+			        )
+			    )
+			)
+			```
+		displayFolder: BugsSupport
+		lineageTag: 3c41a4cd-053c-45dc-9a98-fa4bd1356510
+
+	measure ResponseCommentAvg =
+			
+			VAR _hours = AVERAGE(Comments[ResponseTime])
+			RETURN
+			IF(
+			    ISBLANK(_hours),
+			    BLANK(),
+			    IF(
+			        _hours <= 48,
+			        FORMAT(_hours, "0") & " hours",
+			        FORMAT(_hours / 24, "0") & " days"
+			    )
+			)
+		displayFolder: BugsSupport
+		lineageTag: db10d85e-e90c-4cf5-9fef-70fbf40c92fd
+
+	measure ResolvedSelectedWeek = ```
+			
+			VAR _doneTable = 
+			    CALCULATETABLE(
+			        'BugsSupport',
+			        USERELATIONSHIP('calendar'[date], 'BugsSupport'[DoneDate]),
+			        NOT ISBLANK('BugsSupport'[Done])
+			    )
+			VAR _wontDoTable = 
+			    CALCULATETABLE(
+			        'BugsSupport',
+			        USERELATIONSHIP('calendar'[date], 'BugsSupport'[WontDoDate]),
+			        NOT ISBLANK('BugsSupport'[Won't do])
+			    )
+			VAR CombinedTable = DISTINCT(UNION(_doneTable, _wontDoTable))
+			RETURN
+			COUNTROWS(CombinedTable)
+			```
+		formatString: 0
+		displayFolder: BugsSupport
+		lineageTag: 3ef19517-9ef0-4863-bec3-4d41d78306dd
+
+	measure TicketsCreatedandResolvedSameWeek =
+			
+			VAR _selectedWeekDates = VALUES('calendar'[date])
+			RETURN
+			CALCULATE(
+			    COUNTROWS('BugsSupport'),
+			    'BugsSupport'[DoneDate] IN _selectedWeekDates || 'BugsSupport'[WontDoDate] IN _selectedWeekDates
+			)
+		formatString: 0
+		displayFolder: BugsSupport
+		lineageTag: 1565265d-f850-4cb0-8c39-7e00683812b5
+
+	measure TicketsResolvedFromPast = ```
+			
+			VAR _selectedDates = VALUES('calendar'[date])
+			VAR _result = 
+			    CALCULATE(
+			        COUNTROWS('BugsSupport'),
+			        REMOVEFILTERS('calendar'),
+			        ('BugsSupport'[DoneDate] IN _selectedDates || 'BugsSupport'[WontDoDate] IN _selectedDates),
+			        NOT('BugsSupport'[CreatedDate] IN _selectedDates)
+			    )
+			RETURN
+			_result
+			```
+		formatString: 0
+		displayFolder: BugsSupport
+		lineageTag: 9b9731d2-c65e-48b6-ae63-9900a8aab88d
+
+	measure SolutionTimeTicketsAvg = ```
+			
+			VAR _selectedDates = VALUES('calendar'[date])
+			VAR _result = 
+			    CALCULATE(
+			        AVERAGE('BugsSupport'[SolutionTime]),
+			        REMOVEFILTERS('calendar'),
+			        'BugsSupport'[DoneDate] IN _selectedDates || 'BugsSupport'[WontDoDate] IN _selectedDates
+			    )
+			RETURN
+			_result
+			```
+		displayFolder: BugsSupport
+		lineageTag: eeee863f-6add-4efc-b0a4-f9f9f20faf9f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure ResponseTimeAssigneeAvgSelectedWeek = ```
+			
+			VAR _selectedDates = VALUES('calendar'[date])
+			VAR _result = 
+			    CALCULATE(
+			        AVERAGE('BugsSupport'[AssigneeResponseTime]),
+			        REMOVEFILTERS('calendar'),
+			        'BugsSupport'[DoneDate] IN _selectedDates || 'BugsSupport'[WontDoDate] IN _selectedDates
+			    )
+			RETURN
+			_result
+			```
+		displayFolder: BugsSupport
+		lineageTag: 540da175-b470-4fc6-905b-8bed3e3601f4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure ResponseTimeCommentsAvgSelectedWeek = ```
+			
+			VAR _selectedDates = VALUES('calendar'[date])
+			VAR _result = 
+			    CALCULATE(
+			        AVERAGE('Comments'[ResponseTime]),
+			        REMOVEFILTERS('calendar'),
+			        'BugsSupport'[DoneDate] IN _selectedDates || 'BugsSupport'[WontDoDate] IN _selectedDates
+			    )
+			RETURN
+			_result
+			```
+		displayFolder: BugsSupport
+		lineageTag: bdb233fd-4c84-4174-8b41-5c263732ae57
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure IssueTypeWeekText = ```
+			
+			VAR _selectedIssueType = SELECTEDVALUE('BugsSupport'[Issue Type], "Issues")
+			VAR _selectedWeek = SELECTEDVALUE('Calendar'[WeekDate], "Multiple Weeks")
+			RETURN 
+			    _selectedIssueType & "s (" & _selectedWeek & ")"
+			```
+		displayFolder: BugsSupport
+		lineageTag: d19931e0-39e9-4600-930e-030d8abb9758
+
+	measure UnresolvedText = ```
+			
+			VAR _selectedIssueType = SELECTEDVALUE('BugsSupport'[Issue Type], "Issue")
+			RETURN 
+			    IF(_selectedIssueType = "Support", _selectedIssueType, _selectedIssueType & "s")
+			```
+		displayFolder: BugsSupport
+		lineageTag: 2841b94c-f055-4042-8679-f33bc6e99f2b
+
+	measure TimeAwaitingReply = ```
+			
+			VAR _CurrentKey = SELECTEDVALUE('Comments'[Key])
+			VAR _Now = NOW()
+			
+			VAR _LastMentionRow = 
+			    TOPN(
+			        1,
+			        FILTER(
+			            ALL('Comments'),
+			            'Comments'[Key] = _CurrentKey &&
+			            MAXX(ALL('People'), IF(CONTAINSSTRING('Comments'[Text], "@" & 'People'[Name]), 1, 0)) = 1
+			        ),
+			        'Comments'[Created], DESC
+			    )
+			
+			VAR _LastMentionDate = MAXX(_LastMentionRow, 'Comments'[Created])
+			VAR _LastMentionText = MAXX(_LastMentionRow, 'Comments'[Text])
+			
+			VAR _MentionedPerson = 
+			    MAXX(
+			        FILTER(
+			            ALL('People'),
+			            CONTAINSSTRING(_LastMentionText, "@" & 'People'[Name])
+			        ),
+			        'People'[Name]
+			    )
+			
+			VAR _HasReplied = 
+			    COUNTROWS(
+			        FILTER(
+			            ALL('Comments'),
+			            'Comments'[Key] = _CurrentKey &&
+			            'Comments'[Author] = _MentionedPerson &&
+			            'Comments'[Created] > _LastMentionDate
+			        )
+			    )
+			
+			VAR _DiffHours = DATEDIFF(_LastMentionDate, _Now, HOUR)
+			
+			VAR _ResultMention = 
+			    IF(
+			        NOT ISBLANK(_MentionedPerson) && ISBLANK(_HasReplied),
+			        IF(
+			            _DiffHours > 48,
+			            QUOTIENT(_DiffHours, 24) & " days",
+			            _DiffHours & " hours"
+			        )
+			    )
+			
+			VAR _AssigneeResponseTime = SELECTEDVALUE('BugsSupport'[AssigneeResponseTime])
+			VAR _Age = SELECTEDVALUE('BugsSupport'[Age])
+			
+			RETURN
+			    IF(
+			        NOT ISBLANK(_ResultMention),
+			        _ResultMention,
+			        IF(
+			            ISBLANK(_AssigneeResponseTime),
+			            _Age & " days",
+			            BLANK()
+			        )
+			    )
+			```
+		displayFolder: BugsSupport
+		lineageTag: 909ccc19-cbef-4022-9a00-4d4dc68656ca
+
+	measure WhoIsAwaiting = ```
+			
+			VAR _CurrentKey = SELECTEDVALUE('Comments'[Key])
+			VAR _AssigneeName = SELECTEDVALUE('BugsSupport'[Assignee])
+			VAR _AssigneeResponseTime = SELECTEDVALUE('BugsSupport'[AssigneeResponseTime])
+			
+			VAR _LastMentionRow = 
+			    TOPN(
+			        1,
+			        FILTER(
+			            ALL('Comments'),
+			            'Comments'[Key] = _CurrentKey &&
+			            MAXX(ALL('People'), IF(CONTAINSSTRING('Comments'[Text], "@" & 'People'[Name]), 1, 0)) = 1
+			        ),
+			        'Comments'[Created], DESC
+			    )
+			
+			VAR _LastMentionDate = MAXX(_LastMentionRow, 'Comments'[Created])
+			VAR _LastMentionText = MAXX(_LastMentionRow, 'Comments'[Text])
+			
+			VAR _MentionedPerson = 
+			    MAXX(
+			        FILTER(
+			            ALL('People'),
+			            CONTAINSSTRING(_LastMentionText, "@" & 'People'[Name])
+			        ),
+			        'People'[Name]
+			    )
+			
+			VAR _HasReplied = 
+			    COUNTROWS(
+			        FILTER(
+			            ALL('Comments'),
+			            'Comments'[Key] = _CurrentKey &&
+			            'Comments'[Author] = _MentionedPerson &&
+			            'Comments'[Created] > _LastMentionDate
+			        )
+			    )
+			
+			VAR _ResultMention = 
+			    IF(
+			        NOT ISBLANK(_MentionedPerson) && ISBLANK(_HasReplied),
+			        _MentionedPerson
+			    )
+			
+			RETURN
+			    IF(
+			        NOT ISBLANK(_ResultMention),
+			        _ResultMention,
+			        IF(
+			            ISBLANK(_AssigneeResponseTime),
+			            _AssigneeName,
+			            BLANK()
+			        )
+			    )
+			```
+		displayFolder: BugsSupport
+		lineageTag: 7c68574b-331b-48d9-ac30-d8636aabc0ab
+
+	measure TicketSolutionColor = ```
+			
+			VAR _IsLateFlag = SELECTEDVALUE('BugsSupport'[TooLateSolution])
+			VAR _Priority = SELECTEDVALUE('BugsSupport'[Priority])
+			VAR _IssueType = SELECTEDVALUE('BugsSupport'[Issue Type])
+			VAR _Age = SELECTEDVALUE('BugsSupport'[Age], 0)
+			
+			VAR _AllowedDays = 
+			    SWITCH( _IssueType,
+			        "Bug", SWITCH( _Priority, 
+			            "Highest", 0, 
+			            "High", 3, 
+			            "Medium", 7, 
+			            "Low", 14, 
+			            "Lowest", 14
+			        ),
+			        "Support", SWITCH( _Priority, 
+			            "Highest", 0, 
+			            "High", 7, 
+			            "Medium", 14, 
+			            "Low", 30, 
+			            "Lowest", 30
+			        )
+			    )
+			
+			VAR _DaysRemaining = _AllowedDays - _Age
+			
+			RETURN
+			    SWITCH( TRUE(),
+			        _IsLateFlag = "Too late Solution" || _DaysRemaining < 0, "#ff0029",
+			        _DaysRemaining = 0, "#F2A104",
+			        "#004E60"
+			    )
+			```
+		displayFolder: BugsSupport
+		lineageTag: 466232ff-f218-4a18-9fe6-5638e2373139
+
+	measure TicketResponseColor = ```
+			
+			VAR _IsLateFlag = SELECTEDVALUE('BugsSupport'[TooLateRespond])
+			VAR _ResponseTime = SELECTEDVALUE('BugsSupport'[AssigneeResponseTime])
+			VAR _Priority = SELECTEDVALUE('BugsSupport'[Priority])
+			VAR _IssueType = SELECTEDVALUE('BugsSupport'[Issue Type])
+			
+			VAR _Limit = 
+			    SWITCH( _IssueType,
+			        "Bug", SWITCH( _Priority, 
+			            "Highest", 2, 
+			            "High", 8, 
+			            "Medium", 24, 
+			            "Low", 48, 
+			            "Lowest", 48
+			        ),
+			        "Support", SWITCH( _Priority, 
+			            "Highest", 8, 
+			            "High", 16, 
+			            "Medium", 24, 
+			            "Low", 48, 
+			            "Lowest", 72
+			        )
+			    )
+			
+			RETURN
+			    SWITCH( TRUE(),
+			        _IsLateFlag = "Too Late Response" || _ResponseTime > _Limit, "#ff0029",
+			        ISBLANK(_ResponseTime), "#000000",
+			        "#004E60"
+			    )
+			```
+		displayFolder: BugsSupport
+		lineageTag: c659a21a-b4ef-4dfa-963d-570f61b807ec
+
+	measure TicketSolutionColorChoice =
+			
+			VAR _Age = AVERAGE('BugsSupport'[Age])
+			VAR _Priority = SELECTEDVALUE('BugsSupport'[Priority], "Default")
+			VAR _IssueType = SELECTEDVALUE('BugsSupport'[Issue Type])
+			VAR _IsLateFlag = SELECTEDVALUE('BugsSupport'[TooLateSolution])
+			
+			VAR _AllowedDays =
+			    SWITCH(
+			        _IssueType,
+			        "Bug",
+			            SWITCH(
+			                _Priority,
+			                "Highest", 0,
+			                "High", 3,
+			                "Medium", 7,
+			                "Low", 14,
+			                "Lowest", 14,
+			                30
+			            ),
+			        "Support",
+			            SWITCH(
+			                _Priority,
+			                "Highest", 0,
+			                "High", 7,
+			                "Medium", 14,
+			                "Low", 30,
+			                "Lowest", 30,
+			                30
+			            ),
+			        30
+			    )
+			
+			VAR _DaysRemaining = _AllowedDays - _Age
+			
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    _IsLateFlag = "Too late Solution" || _DaysRemaining < 0, "#ff0029",
+			    _DaysRemaining = 0, "#F2A104",
+			    "#004E60"
+			)
+		displayFolder: BugsSupport
+		lineageTag: 71e7ffd2-1077-4628-9504-d769bddbc22e
+
+	measure TicketResponseColorChoice =
+			
+			VAR _ResponseTime = AVERAGE('BugsSupport'[AssigneeResponseTime])
+			VAR _Priority = SELECTEDVALUE('BugsSupport'[Priority], "Default")
+			VAR _IssueType = SELECTEDVALUE('BugsSupport'[Issue Type])
+			
+			VAR _Limit =
+			    SWITCH( _IssueType,
+			        "Bug", SWITCH( _Priority,
+			            "Highest", 2,
+			            "High", 8,
+			            "Medium", 24,
+			            "Low", 48,
+			            "Lowest", 48,
+			            48
+			        ),
+			        "Support", SWITCH( _Priority,
+			            "Highest", 8,
+			            "High", 16,
+			            "Medium", 24,
+			            "Low", 48,
+			            "Lowest", 72,
+			            48
+			        ),
+			        48
+			    )
+			
+			VAR _timeRemaining = _Limit - _ResponseTime
+			
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        _timeRemaining < 0, "#ff0029",
+			        _timeRemaining = 0, "#F2A104",
+			        ISBLANK(_ResponseTime), "#ff0029",
+			        "#004E60"
+			    )
+		displayFolder: BugsSupport
+		lineageTag: 55d3d87c-695c-4807-a688-93eb5ba0aa5c
+
+	measure TicketSolutionColorChoice_solved =
+			
+			VAR _HasSinglePriority = HASONEVALUE('BugsSupport'[Priority])
+			
+			VAR _Age = AVERAGE('BugsSupport'[SolutionTime])
+			VAR _Priority = SELECTEDVALUE('BugsSupport'[Priority])
+			VAR _IssueType = SELECTEDVALUE('BugsSupport'[Issue Type])
+			VAR _IsLateFlag = SELECTEDVALUE('BugsSupport'[TooLateSolution])
+			
+			VAR _AllowedDays =
+			    SWITCH(
+			        _IssueType,
+			        "Bug",
+			            SWITCH(
+			                _Priority,
+			                "Highest", 0,
+			                "High", 3,
+			                "Medium", 7,
+			                "Low", 14,
+			                "Lowest", 14
+			            ),
+			        "Support",
+			            SWITCH(
+			                _Priority,
+			                "Highest", 0,
+			                "High", 7,
+			                "Medium", 14,
+			                "Low", 30,
+			                "Lowest", 30
+			            )
+			    )
+			
+			VAR _DaysRemaining = _AllowedDays - _Age
+			
+			VAR _ColorLogic =
+			    SWITCH(
+			        TRUE(),
+			        _IsLateFlag = "Too late Solution" || _DaysRemaining < 0, "#ff0029",
+			        _DaysRemaining = 0, "#F2A104",
+			        "#004E60"
+			    )
+			
+			RETURN
+			IF(
+			    NOT _HasSinglePriority,
+			    "#000000",
+			    _ColorLogic
+			)
+		displayFolder: BugsSupport
+		lineageTag: 03681816-515b-4b4e-ba3e-d03f3ab954db
+
+	measure SprintText = "Sprint " & MAX(Tasks[SprintNumber])
+		displayFolder: Tasks
+		lineageTag: bb43ab26-17fb-495e-835f-ba2214b19b33
+
+	measure CountOfTasks = DISTINCTCOUNT(Tasks[Key])
+		formatString: 0
+		displayFolder: Tasks
+		lineageTag: f8c5994b-9c42-4234-b890-dc180bf8e061
+
+	measure ShareOfDone =
+			
+			var _tasks = [CountOfTasks]
+			
+			var _done = CALCULATE(DISTINCTCOUNT(Tasks[Key]), Tasks[Finished] = Tasks[SprintNumber])
+			
+			RETURN _done/_tasks
+		formatString: 0%;-0%;0%
+		displayFolder: Tasks
+		lineageTag: 2ed39dfb-5363-4f9c-827f-11b695206ecf
+
+	measure ShareOfDeployment =
+			
+			var _task = [CountOfTasks]
+			
+			var _done = CALCULATE(DISTINCTCOUNT(Tasks[Key]), Tasks[InDeploymentSprint] = Tasks[SprintNumber] && Tasks[Finished] <> Tasks[SprintNumber])
+			
+			RETURN _done/_task
+		formatString: 0%;-0%;0%
+		displayFolder: Tasks
+		lineageTag: c7ed8e0c-9816-4ecb-82b2-e9686752ebab
+
+	measure ChangeOfDoneBetweenSprints =
+			
+			VAR _previous =
+			    CALCULATE([ShareOfDone],Tasks[IsPreviousSprint]="Yes")
+			
+			VAR _current =
+			    CALCULATE([ShareOfDone],Tasks[IsCurrentSprint]="Yes")
+			
+			VAR _calc =
+			    DIVIDE(_previous-_current,_previous)
+			
+			RETURN
+			    IF(
+			        ISBLANK(_calc),
+			        "the same",
+			        IF(
+			            _calc<0,
+			            FORMAT(ABS(_calc),"0%")&" higher",
+			            FORMAT(_calc,"0%")&" lower"
+			        )
+			    )
+		displayFolder: Tasks
+		lineageTag: f9ed1580-ee3d-4eed-947d-45ac0af9e283
+
+	measure CountOfTasksInCategory = ```
+			
+			VAR TotalInSprint = 
+			    CALCULATE(
+			        DISTINCTCOUNT(Tasks[Key]),
+			        ALLSELECTED(Tasks[Origin])
+			    )
+			RETURN
+			    DIVIDE(
+			        DISTINCTCOUNT(Tasks[Key]),
+			        TotalInSprint
+			    )
+			```
+		formatString: 0%;-0%;0%
+		displayFolder: Tasks
+		lineageTag: 742201a0-5e1d-42b6-b39f-c79103119010
+
+	measure OriginTasksChange = ```
+			
+			VAR _CurrentOldCount = 
+			    CALCULATE(
+			        DISTINCTCOUNT(Tasks[Key]),
+			        Tasks[Origin] = "Old",
+			        Tasks[iscurrentsprint] = "Yes",
+			        REMOVEFILTERS(Tasks[Origin], Tasks[iscurrentsprint], Tasks[isprevioussprint], Tasks[SprintFormatted])
+			    )
+			VAR _CurrentTotalCount = 
+			    CALCULATE(
+			        DISTINCTCOUNT(Tasks[Key]),
+			        Tasks[iscurrentsprint] = "Yes",
+			        REMOVEFILTERS(Tasks[Origin], Tasks[iscurrentsprint], Tasks[isprevioussprint], Tasks[SprintFormatted])
+			    )
+			VAR _PreviousOldCount = 
+			    CALCULATE(
+			        DISTINCTCOUNT(Tasks[Key]),
+			        Tasks[Origin] = "Old",
+			        Tasks[isprevioussprint] = "Yes",
+			        REMOVEFILTERS(Tasks[Origin], Tasks[iscurrentsprint], Tasks[isprevioussprint], Tasks[SprintFormatted])
+			    )
+			VAR _PreviousTotalCount = 
+			    CALCULATE(
+			        DISTINCTCOUNT(Tasks[Key]),
+			        Tasks[isprevioussprint] = "Yes",
+			        REMOVEFILTERS(Tasks[Origin], Tasks[iscurrentsprint], Tasks[isprevioussprint], Tasks[SprintFormatted])
+			    )
+			
+			VAR _CurrentPct = DIVIDE(_CurrentOldCount, _CurrentTotalCount)
+			VAR _PreviousPct = DIVIDE(_PreviousOldCount, _PreviousTotalCount)
+			
+			
+			var _calc = DIVIDE(_CurrentPct - _PreviousPct, _PreviousPct)
+			
+			RETURN
+			 IF(
+			        ISBLANK(_calc),
+			        "the same",
+			        IF(
+			            _calc<0,
+			            FORMAT(ABS(_calc),"0%")&" less",
+			            FORMAT(_calc,"0%")&" more"
+			        )
+			    )
+			```
+		displayFolder: Tasks
+		lineageTag: 0d311fe9-a2dc-4052-8f04-6cc1fb8fa1dd
+
+	measure TasksAssignedChange =
+			
+			var _previous = CALCULATE([CountOfTasks], Tasks[IsPreviousSprint] = "Yes")
+			
+			var _current = CALCULATE([CountOfTasks], Tasks[IsCurrentSprint] = "Yes")
+			
+			VAR _calc =
+			    DIVIDE(_previous-_current,_previous)
+			
+			RETURN
+			    IF(
+			        ISBLANK(_calc),
+			        "the same",
+			        IF(
+			            _calc<0,
+			            FORMAT(ABS(_calc),"0%")&" more",
+			            FORMAT(_calc,"0%")&" less"
+			        )
+			    )
+		displayFolder: Tasks
+		lineageTag: a76a74c3-ef71-41e4-9062-3c3efd1c2eb7
+
+	measure SprintComparisionText =
+			
+			var _max = "Sprint " & MAX(Tasks[SprintNumber])
+			
+			var _prev = CALCULATE(MAX(Tasks[SprintNumber]), Tasks[IsPreviousSprint] = "Yes")
+			
+			RETURN "Sprint " & _prev & " vs " & _max
+		displayFolder: Tasks
+		lineageTag: 5953887c-9ae4-4e75-bd66-68766b29e8df
+
+	measure TasksAssignedChangeColor =
+			
+			VAR _Value = [TasksAssignedChange]
+			RETURN
+			    SWITCH( TRUE(),
+			        CONTAINSSTRING(_Value, "more"), "#337180",
+			        CONTAINSSTRING(_Value, "less"), "#BF001F",
+			        "Black"
+			    )
+		displayFolder: Tasks\Color
+		lineageTag: 3db07078-9531-4a77-8d92-0293201b9511
+
+	measure ChangeOfDoneBetweenSprintColor =
+			
+			VAR _Value = [ChangeOfDoneBetweenSprints]
+			RETURN
+			    SWITCH( TRUE(),
+			        CONTAINSSTRING(_Value, "higher"), "#337180",
+			        CONTAINSSTRING(_Value, "lower"), "#BF001F",
+			        "Black"
+			    )
+		displayFolder: Tasks\Color
+		lineageTag: 7dee8350-356e-4f90-9d86-baa754eba221
+
+	measure OriginTasksChangeColor =
+			
+			VAR _Value = [OriginTasksChange]
+			RETURN
+			    SWITCH( TRUE(),
+			        CONTAINSSTRING(_Value, "less"), "#337180",
+			        CONTAINSSTRING(_Value, "more"), "#BF001F",
+			        "Black"
+			    )
+		displayFolder: Tasks\Color
+		lineageTag: 5034dbd5-3bee-497b-9146-d50e3c3edcb5
+
+	measure BugsInProgressCurrentSprint =
+			
+			var _maxsprint = MAX(Tasks[SprintNumber])
+			var _count = CALCULATE(DISTINCTCOUNT(BugsSupport[Key]), BugsSupport[InProgressSprint] = _maxsprint, BugsSupport[Issue Type] = "Bug")
+			
+			RETURN _count
+		formatString: 0
+		displayFolder: BugsSupport\new
+		lineageTag: c88657d3-41a9-4ab8-bc72-d6a5a8accb0c
+
+	measure BugsInDoneCurrentSprint =
+			
+			var _maxsprint = MAX(Tasks[SprintNumber])
+			
+			var _count = CALCULATE(DISTINCTCOUNT(BugsSupport[Key]), BugsSupport[DoneSprint] = _maxsprint || BugsSupport[WontDoSprint] = _maxsprint, BugsSupport[Issue Type] = "Bug")
+			
+			RETURN _count
+		formatString: 0
+		displayFolder: BugsSupport\new
+		lineageTag: 6f7dd6cb-dc37-48a3-8616-851a7b978891
+
+	measure SupportInDoneCurrentSprint =
+			
+			var _maxsprint = MAX(Tasks[SprintNumber])
+			
+			var _count = CALCULATE(DISTINCTCOUNT(BugsSupport[Key]), BugsSupport[DoneSprint] = _maxsprint || BugsSupport[WontDoSprint] = _maxsprint, BugsSupport[Issue Type] = "Support")
+			
+			RETURN _count
+		formatString: 0
+		displayFolder: BugsSupport\new
+		lineageTag: b88c4550-9938-45b6-8220-431985a3ca3f
+
+	measure SupportInProgressCurrentSprint =
+			
+			var _maxsprint = MAX(Tasks[SprintNumber])
+			var _count = CALCULATE(DISTINCTCOUNT(BugsSupport[Key]), BugsSupport[InProgressSprint] = _maxsprint, BugsSupport[Issue Type] = "Support")
+			
+			RETURN _count
+		formatString: 0
+		displayFolder: BugsSupport\new
+		lineageTag: bcfc4dd3-6eca-4785-b7b2-bb5ce019f9f7
+
+	measure BugsInDoneLastSprint =
+			
+			var _maxsprint = MAX(Tasks[SprintNumber]) - 1
+			
+			var _count = CALCULATE(DISTINCTCOUNT(BugsSupport[Key]), BugsSupport[DoneSprint] = _maxsprint || BugsSupport[WontDoSprint] = _maxsprint, BugsSupport[Issue Type] = "Bug")
+			
+			RETURN _count
+		formatString: 0
+		displayFolder: BugsSupport\new
+		lineageTag: 726ecd3a-cf61-4be2-bbc8-1ec5150d2ddb
+
+	measure BugsInProgressLastSprint =
+			
+			var _maxsprint = MAX(Tasks[SprintNumber])-1
+			var _count = CALCULATE(DISTINCTCOUNT(BugsSupport[Key]), BugsSupport[InProgressSprint] = _maxsprint, BugsSupport[Issue Type] = "Bug")
+			
+			RETURN _count
+		formatString: 0
+		displayFolder: BugsSupport\new
+		lineageTag: 01aafbc8-e3ea-4740-8b67-5282f6fcc4ec
+
+	measure SupportInDoneLastSprint =
+			
+			var _maxsprint = MAX(Tasks[SprintNumber]) - 1
+			
+			var _count = CALCULATE(DISTINCTCOUNT(BugsSupport[Key]), BugsSupport[DoneSprint] = _maxsprint || BugsSupport[WontDoSprint] = _maxsprint, BugsSupport[Issue Type] = "Support")
+			
+			RETURN _count
+		formatString: 0
+		displayFolder: BugsSupport\new
+		lineageTag: 3721d41c-8fee-40ad-adef-9f7c6e2c88a3
+
+	measure SupportInProgressLastSprint =
+			
+			var _maxsprint = MAX(Tasks[SprintNumber]) - 1
+			var _count = CALCULATE(DISTINCTCOUNT(BugsSupport[Key]), BugsSupport[InProgressSprint] = _maxsprint, BugsSupport[Issue Type] = "Support")
+			
+			RETURN _count
+		formatString: 0
+		displayFolder: BugsSupport\new
+		lineageTag: 28a2f3f9-36b4-44f6-aa7f-cb54749048b9
+
+	measure BugsReportedChange =
+			
+			
+			var _this = CALCULATE(DISTINCTCOUNT(BugsSupport[Key]), BugsSupport[CreatedCurrentSprint] = "New")
+			
+			var _lastSprint = MAX(Tasks[SprintNumber]) - 1
+			var _last = CALCULATE(DISTINCTCOUNT(BugsSupport[Key]), BugsSupport[CreatedSprint] = _lastSprint)
+			
+			var _result = DIVIDE(_this - _last, _last,0)
+			
+			RETURN
+			IF (
+			    ISBLANK ( _last ),
+			    "-",
+			    IF (
+			        _result >= 0,
+			        FORMAT ( ABS ( _result ), "0%" ) & " more",
+			        FORMAT ( ABS ( _result ), "0%" ) & " less"
+			    )
+			)
+		displayFolder: BugsSupport\new
+		lineageTag: c87fcebe-3f87-499a-8f5c-12e96b49afcf
+
+	measure AssigneResponseTimeFormatted =
+			
+			VAR _value = [AssigneeResponseDays]
+			RETURN
+			IF(
+			    _value < 1,
+			    FORMAT(_value*24, "0") & " h",
+			    FORMAT(_value, "0") & " d"
+			)
+		displayFolder: BugsSupport\new
+		lineageTag: 81acd773-18ac-47d5-93c5-732b10c9373a
+
+	measure ResponseTimesOYAxis =
+			
+			var _responsetimes = MAX(BugsSupport[AssigneeResponseTime])/24
+			
+			VAR _bugage = max(BugsSupport[Age])
+			
+			var _max = MAX(_responsetimes, _bugage)
+			
+			RETURN _max
+		displayFolder: BugsSupport\new
+		lineageTag: c77e7906-ca2f-443f-8b74-d81d324f83bf
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure AssigneeResponseDays = DIVIDE(AVERAGE(BugsSupport[AssigneeResponseTime]),24)
+		displayFolder: BugsSupport\new
+		lineageTag: 99b8eaea-81a4-4204-9018-5dd557b33e92
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure TicketNoResponseCount = CALCULATE([TicketCount], ISBLANK(BugsSupport[AssigneeResponseTime]))
+		formatString: 0
+		displayFolder: BugsSupport\new
+		lineageTag: d1b4328e-348a-4984-addf-041c00ca5ef0
+
+	measure SprintColor =
+			
+			var _sprint = SELECTEDVALUE(Tasks[SprintFormatted])
+			
+			var _current = "Sprint " & CALCULATE(MAX(Tasks[SprintNumber]), Tasks[IsCurrentSprint] = "Yes")
+			
+			var _previous = "Sprint " & CALCULATE(MAX(Tasks[SprintNumber]), Tasks[IsPreviousSprint] = "Yes")
+			
+			RETURN
+			    SWITCH(
+			        _sprint,
+			        _current, "#6B8DB8",
+			        _previous, "#6695A0",
+			        "#CCCCCC"
+			    )
+		displayFolder: Tasks\Color
+		lineageTag: 1fe2575d-f329-47c8-b813-9a5585e45d52
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: 3e36763e-75f2-4383-a6da-68cf3037dff4
+		summarizeBy: none
+		sourceColumn: Column1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

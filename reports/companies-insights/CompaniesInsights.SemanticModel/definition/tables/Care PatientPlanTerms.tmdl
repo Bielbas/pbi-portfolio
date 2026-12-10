@@ -1,0 +1,176 @@
+table 'Care PatientPlanTerms'
+	isHidden
+	lineageTag: 55d0b06f-1a79-43c1-826a-2ea099ef3efe
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 88ee3255-b55c-4dd7-ab8c-e93cddb44614
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column DueOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 24c39784-98c0-4f30-a4d3-71c358f443bb
+		summarizeBy: none
+		sourceColumn: DueOnUTC
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column StartsOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: abb28968-f55a-4335-9284-8856335550a2
+		summarizeBy: none
+		sourceColumn: StartsOnUTC
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column PlanTermId
+		dataType: string
+		isHidden
+		lineageTag: 98c404ab-09e3-431e-9c05-54d754962e8d
+		summarizeBy: none
+		sourceColumn: PlanTermId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: 61ac8dd8-766b-4254-b4f2-e7686fdd891a
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column StateCode
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bb1bfa6c-ac8c-4bcf-a18f-b5b4dfaf91a8
+		summarizeBy: count
+		sourceColumn: StateCode
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column StatusCode
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 94a96076-0e71-4d20-8574-935a81f5b554
+		summarizeBy: count
+		sourceColumn: StatusCode
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		isHidden
+		lineageTag: 9fbbeced-6bf6-49ac-a277-39a7fc80ab9d
+		summarizeBy: none
+		sourceColumn: Name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PlanLengthDays = DATEDIFF('Care PatientPlanTerms'[StartsOnUTC], 'Care PatientPlanTerms'[DueOnUTC], DAY)
+		isHidden
+		formatString: 0
+		lineageTag: 693e815e-979e-47f5-8ec7-8582fc8ddc44
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientPlanTerms' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientPlanTerms = Source{[Schema="Care",Item="PatientPlanTerms"]}[Data],
+				    RemovedColumns =
+				        Table.RemoveColumns(
+				            Care_PatientPlanTerms,
+				            {
+				                "TotalAmount", "MonthAmount", "Name",
+				                "CreatedOnUTC", "ModifiedOnUTC",
+				                "TenantId"
+				            }
+				        ),
+				    ReorderedColumns =
+				        Table.ReorderColumns(
+				            RemovedColumns,
+				            {"Id", "PlanTermId", "PatientId", "StartsOnUTC", "DueOnUTC", "StateCode", "StatusCode", "ModifiedById"}
+				        ),
+				    // one row per member: the plan term that ends last
+				    Grouped =
+				        Table.Group(
+				            ReorderedColumns,
+				            {"PatientId"},
+				            {
+				                {
+				                    "Latest",
+				                    (t as table) =>
+				                        Table.First(
+				                            Table.Sort(
+				                                t,
+				                                {{"DueOnUTC", Order.Descending}}
+				                            )
+				                        ),
+				                    type record
+				                }
+				            }
+				        ),
+				    Expanded =
+				        Table.ExpandRecordColumn(
+				            Grouped,
+				            "Latest",
+				            {"Id", "PlanTermId", "StartsOnUTC", "DueOnUTC", "StateCode", "StatusCode", "ModifiedById"}
+				        ),
+				    #"Merged Queries" = Table.NestedJoin(Expanded, {"ModifiedById"}, #"Core Users", {"Id"}, "Core Users", JoinKind.LeftOuter),
+				    #"Expanded Core Users" = Table.ExpandTableColumn(#"Merged Queries", "Core Users", {"Name"}, {"Name"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Expanded Core Users",{"ModifiedById"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Columns",{{"StatusCode", Int64.Type}, {"StateCode", Int64.Type}, {"StartsOnUTC", type datetime}, {"DueOnUTC", type datetime}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,53 @@
+table 'Core UserRoles'
+	isHidden
+	lineageTag: f4ddab50-bce4-418b-a995-091d80dbeecb
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 11bb685e-45a3-47d5-b7cc-683ecc8eed44
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column UserId
+		dataType: string
+		isHidden
+		lineageTag: ee5f2479-21ff-4135-9a3e-58bc7871a03b
+		summarizeBy: none
+		sourceColumn: UserId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column RoleId
+		dataType: string
+		isHidden
+		lineageTag: 8eb8e922-716f-49f6-b075-c58fce85394e
+		summarizeBy: none
+		sourceColumn: RoleId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Core UserRoles' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Core_UserRoles = Source{[Schema="Core",Item="UserRoles"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Core_UserRoles,{"CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"})
+				in
+				    #"Removed Columns"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

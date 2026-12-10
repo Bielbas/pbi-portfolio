@@ -1,0 +1,58 @@
+table ICD11
+	isHidden
+	lineageTag: 0ac77d99-ee40-4bfd-af67-1e0506c36717
+
+	column DiseaseCodeICD
+		dataType: string
+		isHidden
+		lineageTag: f8ea14ab-1c21-42e5-8cd8-c883f5e93cab
+		summarizeBy: none
+		sourceColumn: DiseaseCodeICD
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		isHidden
+		lineageTag: a1978275-cd3c-4b80-ad8e-ef09cb9f7173
+		summarizeBy: none
+		sourceColumn: Name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Diabetes
+		dataType: string
+		isHidden
+		lineageTag: 17f8b764-c8d9-4de0-ab65-b3733b9c578c
+		summarizeBy: none
+		sourceColumn: Diabetes
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ICD11 = m
+		mode: import
+		queryGroup: Used
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientDiagnoses = Source{[Schema="Care",Item="PatientDiagnoses"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientDiagnoses,{"Id", "PatientId", "DiseaseId", "OwnerId", "DiagnoseOnUTC", "Notes", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Columns", {"DiseaseCodeICD"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Removed Duplicates", each [DiseaseCodeICD] <> null and [DiseaseCodeICD] <> ""),
+				    #"Added Custom" = Table.AddColumn(#"Filtered Rows", "Diabetes", each if Text.Contains([Name], "Diabetes mellitus tipo 1") then "I" else if Text.Contains([Name], "Diabetes mellitus tipo 2") then "II" else null),
+				    #"Sorted Rows" = Table.Sort(#"Added Custom",{{"Name", Order.Ascending}})
+				in
+				    #"Sorted Rows"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

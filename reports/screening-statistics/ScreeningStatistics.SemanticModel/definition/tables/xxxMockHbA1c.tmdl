@@ -1,0 +1,63 @@
+table xxxMockHbA1c
+	isHidden
+	lineageTag: 59eb9f22-5770-4206-90c4-2b6660e54801
+
+	column PatientId
+		isHidden
+		formatString: 0
+		lineageTag: 0a81f342-0407-474f-908b-401488e6df0d
+		summarizeBy: count
+		isNameInferred
+		sourceColumn: [PatientId]
+
+		annotation SummarizationSetBy = Automatic
+
+	column HbA1c
+		isHidden
+		lineageTag: b360939d-b40a-4ee7-ac0a-21c17c5a74c1
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [HbA1c]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition xxxMockHbA1c = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "PatientId", INTEGER,
+				    "HbA1c", DOUBLE,
+				    {
+				        {1, 5.4},
+				        {2, 4.8},
+				        {3, 8.3},
+				        {4, 6.9},
+				        {5, 9.1},
+				        {6, 7.2},
+				        {7, 8.7},
+				        {8, 9.6},
+				        {9, 7.5},
+				        {10, 6.4},
+				        {11, 8.9},
+				        {12, 7.1},
+				        {13, 9.4},
+				        {14, 8.1},
+				        {15, 4.7},
+				        {16, 5.8},
+				        {17, 8.5},
+				        {18, 9.8},
+				        {19, 4.4},
+				        {20, 8.8},
+				        {21, 6.7},
+				        {22, 9.2},
+				        {23, 7.9},
+				        {24, 8.4},
+				        {25, 7.6}
+				    }
+				)
+
+	annotation PBI_Id = c49553216b6645959865c715977358a8
+

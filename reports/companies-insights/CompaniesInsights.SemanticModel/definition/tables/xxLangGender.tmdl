@@ -1,0 +1,59 @@
+table xxLangGender
+	isHidden
+	lineageTag: a6b8be98-0e3a-477e-a57e-0f0af35ba597
+
+	column xxLangGender
+		isHidden
+		lineageTag: 27478706-34ab-4624-912a-9d08c0032b8a
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'xxLangGender Order'
+
+		relatedColumnDetails
+			groupByColumn: 'xxLangGender Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'xxLangGender Fields'
+		isHidden
+		lineageTag: 9ce2ef61-7b43-4aae-8d9d-c25e27e26ed4
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'xxLangGender Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'xxLangGender Order'
+		isHidden
+		formatString: 0
+		lineageTag: 001fb418-f112-4576-91cf-0fad1cfdd207
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value4
+		isHidden
+		lineageTag: fbb9fdb8-3782-467b-9de7-28f3a3a88eb3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value4]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition xxLangGender = calculated
+		mode: import
+		source =
+				{
+				    ("Gender", NAMEOF('Care Patients'[Gender]), 0, "en"),
+				    ("Gender_ES", NAMEOF('Care Patients'[Gender_ES]), 1, "es")
+				}
+
+	annotation PBI_Id = b8b8478a7c07460db399f98e319d29ab
+

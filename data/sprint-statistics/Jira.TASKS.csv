@@ -1,0 +1,125 @@
+Key,Parent,Sprint,Issue Type,Status,Assignee,Task owner,Summary,Created,Status Transition.to,Status Transition.date
+DEV-2110,,,Epic,In Progress,,Daniel Ortega,Workstream Daniel,2026-04-20T09:00:00,,
+DEV-2111,,,Epic,In Progress,,Elena Vidal,Workstream Elena,2026-04-20T09:00:00,,
+DEV-2112,,,Epic,In Progress,,Irene Campos,Workstream Irene,2026-04-20T09:00:00,,
+DEV-2113,,,Epic,In Progress,,Marta Salinas,Workstream Marta,2026-04-20T09:00:00,,
+DEV-2114,,,Epic,In Progress,,Pablo Nunez,Workstream Pablo,2026-04-20T09:00:00,,
+DEV-2115,,,Epic,In Progress,,Sofia Ramirez,Workstream Sofia,2026-04-20T09:00:00,,
+DEV-2116,,,Epic,In Progress,,Tomas Herrero,Workstream Tomas,2026-04-20T09:00:00,,
+DEV-2117,,,Epic,In Progress,,Victor Lagos,Workstream Victor,2026-04-20T09:00:00,,
+DEV-2302,DEV-2117,DEV Sprint 99;DEV Sprint 100,Sub-task,Done,Sofia Ramirez,Victor Lagos,Doctor notes: rich text editor,2026-11-15T06:00:00,In Progress,2026-11-16T13:00:00
+DEV-2302,DEV-2117,DEV Sprint 99;DEV Sprint 100,Sub-task,Done,Sofia Ramirez,Victor Lagos,Doctor notes: rich text editor,2026-11-15T06:00:00,Done,2026-12-04T09:35:17
+DEV-2306,,DEV Sprint 99,Story,Done,Tomas Herrero,Tomas Herrero,Speed up report rendering,2026-11-12T04:00:00,In Progress,2026-11-17T12:00:00
+DEV-2306,,DEV Sprint 99,Story,Done,Tomas Herrero,Tomas Herrero,Speed up report rendering,2026-11-12T04:00:00,Done,2026-11-24T02:31:49
+DEV-2316,,DEV Sprint 99;DEV Sprint 100,Bug,Waiting for deployment,Pablo Nunez,Pablo Nunez,Dark mode for settings screen,2026-11-13T06:00:00,In Progress,2026-11-17T19:00:00
+DEV-2316,,DEV Sprint 99;DEV Sprint 100,Bug,Waiting for deployment,Pablo Nunez,Pablo Nunez,Dark mode for settings screen,2026-11-13T06:00:00,Waiting for deployment,2026-12-01T01:21:32
+DEV-2320,DEV-2111,DEV Sprint 99,Sub-task,Done,tomas herrero,,Meal photo upload: retry on failure,2026-11-15T06:00:00,In Progress,2026-11-16T22:00:00
+DEV-2320,DEV-2111,DEV Sprint 99,Sub-task,Done,tomas herrero,,Meal photo upload: retry on failure,2026-11-15T06:00:00,Waiting for deployment,2026-11-22T02:39:33
+DEV-2320,DEV-2111,DEV Sprint 99,Sub-task,Done,tomas herrero,,Meal photo upload: retry on failure,2026-11-15T06:00:00,Done,2026-11-18T02:49:18
+DEV-2322,DEV-2116,DEV Sprint 98;DEV Sprint 99,Sub-task,Done,tomas herrero,tomas herrero,Migrate push notifications to new provider,2026-10-30T05:00:00,In Progress,2026-11-03T04:00:00
+DEV-2322,DEV-2116,DEV Sprint 98;DEV Sprint 99,Sub-task,Done,tomas herrero,tomas herrero,Migrate push notifications to new provider,2026-10-30T05:00:00,Done,2026-11-21T21:12:59
+DEV-2323,,DEV Sprint 99,Story,Done,Daniel Ortega,Daniel Ortega,Add audit trail to habits,2026-11-10T07:00:00,In Progress,2026-11-16T22:00:00
+DEV-2323,,DEV Sprint 99,Story,Done,Daniel Ortega,Daniel Ortega,Add audit trail to habits,2026-11-10T07:00:00,Waiting for deployment,2026-11-20T07:21:26
+DEV-2323,,DEV Sprint 99,Story,Done,Daniel Ortega,Daniel Ortega,Add audit trail to habits,2026-11-10T07:00:00,Done,2026-11-20T22:59:37
+DEV-2325,DEV-2113,DEV Sprint 95;DEV Sprint 96;DEV Sprint 97;DEV Sprint 98;DEV Sprint 99;DEV Sprint 100,Sub-task,In Progress,Daniel Ortega,,Survey after teleconsultation,2026-09-17T06:00:00,In Progress,2026-09-22T01:00:00
+DEV-2329,DEV-2112,DEV Sprint 99;DEV Sprint 100,Sub-task,In Progress,Pablo Nunez,,Mood tracking: monthly view,2026-11-14T08:00:00,In Progress,2026-11-16T21:00:00
+DEV-2331,,DEV Sprint 99,Task,Done,Sofia Ramirez,Victor Lagos,Validate phone numbers,2026-11-12T09:00:00,In Progress,2026-11-17T03:00:00
+DEV-2331,,DEV Sprint 99,Task,Done,Sofia Ramirez,Victor Lagos,Validate phone numbers,2026-11-12T09:00:00,Done,2026-11-23T19:53:32
+DEV-2338,,DEV Sprint 99;DEV Sprint 100,Bug,Done,Marta Salinas,Marta Salinas,Add loading skeletons,2026-11-12T09:00:00,In Progress,2026-11-17T06:00:00
+DEV-2338,,DEV Sprint 99;DEV Sprint 100,Bug,Done,Marta Salinas,Marta Salinas,Add loading skeletons,2026-11-12T09:00:00,Waiting for deployment,2026-12-04T10:27:52
+DEV-2338,,DEV Sprint 99;DEV Sprint 100,Bug,Done,Marta Salinas,Marta Salinas,Add loading skeletons,2026-11-12T09:00:00,Done,2026-12-09T23:09:21
+DEV-2340,DEV-2113,DEV Sprint 99;DEV Sprint 100,Sub-task,Done,Marta Salinas,,Add pagination to audit log,2026-11-15T07:00:00,In Progress,2026-11-17T10:00:00
+DEV-2340,DEV-2113,DEV Sprint 99;DEV Sprint 100,Sub-task,Done,Marta Salinas,,Add pagination to audit log,2026-11-15T07:00:00,Waiting for deployment,2026-12-02T11:39:33
+DEV-2340,DEV-2113,DEV Sprint 99;DEV Sprint 100,Sub-task,Done,Marta Salinas,,Add pagination to audit log,2026-11-15T07:00:00,Done,2026-12-09T18:14:21
+DEV-2343,,DEV Sprint 99;DEV Sprint 100,Bug,Done,victor lagos,Irene Campos,Upgrade charting library,2026-11-10T04:00:00,In Progress,2026-11-16T14:00:00
+DEV-2343,,DEV Sprint 99;DEV Sprint 100,Bug,Done,victor lagos,Irene Campos,Upgrade charting library,2026-11-10T04:00:00,Done,2026-12-07T19:54:28
+DEV-2350,DEV-2112,DEV Sprint 99,Sub-task,Done,Pablo Nunez,,Blood pressure trends widget,2026-11-11T07:00:00,In Progress,2026-11-17T09:00:00
+DEV-2350,DEV-2112,DEV Sprint 99,Sub-task,Done,Pablo Nunez,,Blood pressure trends widget,2026-11-11T07:00:00,Done,2026-11-22T14:16:39
+DEV-2351,,DEV Sprint 99;DEV Sprint 100,Bug,In Review,Daniel Ortega,Marta Salinas,Improve query for activity feed,2026-11-10T09:00:00,In Progress,2026-11-17T05:00:00
+DEV-2353,DEV-2113,DEV Sprint 99;DEV Sprint 100,Sub-task,Blocked,Marta Salinas,Marta Salinas,Lab test OCR: handle rotated scans,2026-11-13T07:00:00,In Progress,2026-11-16T15:00:00
+DEV-2363,DEV-2112,DEV Sprint 99,Sub-task,Done,Pablo Nunez,Irene Campos,Glucose chart: weekly view,2026-11-15T08:00:00,In Progress,2026-11-17T07:00:00
+DEV-2363,DEV-2112,DEV Sprint 99,Sub-task,Done,Pablo Nunez,Irene Campos,Glucose chart: weekly view,2026-11-15T08:00:00,Done,2026-11-19T19:07:48
+DEV-2374,,DEV Sprint 97;DEV Sprint 98;DEV Sprint 99;DEV Sprint 100,Task,In Progress,Tomas Herrero,Tomas Herrero,Add health insurance field,2026-10-15T05:00:00,In Progress,2026-10-20T06:00:00
+DEV-2377,,DEV Sprint 96;DEV Sprint 97;DEV Sprint 98;DEV Sprint 99,Bug,Won't do,marta salinas,Marta Salinas,Introduce feature toggles service,2026-10-04T06:00:00,In Progress,2026-10-05T20:00:00
+DEV-2377,,DEV Sprint 96;DEV Sprint 97;DEV Sprint 98;DEV Sprint 99,Bug,Won't do,marta salinas,Marta Salinas,Introduce feature toggles service,2026-10-04T06:00:00,Won't do,2026-11-23T11:00:06
+DEV-2380,,DEV Sprint 96;DEV Sprint 97;DEV Sprint 98;DEV Sprint 99,Task,Done,Victor Lagos,Irene Campos,Rework empty states,2026-10-02T09:00:00,In Progress,2026-10-07T01:00:00
+DEV-2380,,DEV Sprint 96;DEV Sprint 97;DEV Sprint 98;DEV Sprint 99,Task,Done,Victor Lagos,Irene Campos,Rework empty states,2026-10-02T09:00:00,Done,2026-11-22T00:27:16
+DEV-2391,,DEV Sprint 99;DEV Sprint 100,Task,Waiting for deployment,Tomas Herrero,Irene Campos,Rate limiting for public API,2026-11-11T07:00:00,In Progress,2026-11-17T19:00:00
+DEV-2391,,DEV Sprint 99;DEV Sprint 100,Task,Waiting for deployment,Tomas Herrero,Irene Campos,Rate limiting for public API,2026-11-11T07:00:00,Waiting for deployment,2026-12-02T23:42:32
+DEV-2392,,DEV Sprint 99,Story,Done,Sofia Ramirez,Sofia Ramirez,Sort tasks by due date,2026-11-12T05:00:00,In Progress,2026-11-17T03:00:00
+DEV-2392,,DEV Sprint 99,Story,Done,Sofia Ramirez,Sofia Ramirez,Sort tasks by due date,2026-11-12T05:00:00,Done,2026-11-19T16:27:55
+DEV-2394,DEV-2117,DEV Sprint 99,Sub-task,Done,Marta Salinas,Victor Lagos,Monitor background sync errors,2026-11-12T07:00:00,In Progress,2026-11-16T19:00:00
+DEV-2394,DEV-2117,DEV Sprint 99,Sub-task,Done,Marta Salinas,Victor Lagos,Monitor background sync errors,2026-11-12T07:00:00,Done,2026-11-21T02:35:57
+DEV-2399,,DEV Sprint 99;DEV Sprint 100,Task,Blocked,Pablo Nunez,Victor Lagos,Add Spanish translations for reports,2026-11-14T07:00:00,In Progress,2026-11-16T14:00:00
+DEV-2400,,DEV Sprint 99,Story,Done,Tomas Herrero,Marta Salinas,Onboarding flow: step 3 copy changes,2026-11-14T09:00:00,In Progress,2026-11-16T14:00:00
+DEV-2400,,DEV Sprint 99,Story,Done,Tomas Herrero,Marta Salinas,Onboarding flow: step 3 copy changes,2026-11-14T09:00:00,Done,2026-11-20T10:44:09
+DEV-2401,,DEV Sprint 99,Story,Done,Marta Salinas,marta salinas,Device pairing wizard,2026-11-12T04:00:00,In Progress,2026-11-16T12:00:00
+DEV-2401,,DEV Sprint 99,Story,Done,Marta Salinas,marta salinas,Device pairing wizard,2026-11-12T04:00:00,Done,2026-11-17T07:36:12
+DEV-2405,DEV-2110,DEV Sprint 99,Sub-task,Done,daniel ortega,,Clean up unused feature flags,2026-11-10T07:00:00,In Progress,2026-11-17T01:00:00
+DEV-2405,DEV-2110,DEV Sprint 99,Sub-task,Done,daniel ortega,,Clean up unused feature flags,2026-11-10T07:00:00,Waiting for deployment,2026-11-19T01:15:32
+DEV-2405,DEV-2110,DEV Sprint 99,Sub-task,Done,daniel ortega,,Clean up unused feature flags,2026-11-10T07:00:00,Done,2026-11-25T10:19:33
+DEV-2413,,DEV Sprint 96;DEV Sprint 97;DEV Sprint 98;DEV Sprint 99;DEV Sprint 100,Bug,In Progress,Sofia Ramirez,Sofia Ramirez,Improve login error messages,2026-10-03T04:00:00,In Progress,2026-10-06T11:00:00
+DEV-2415,,DEV Sprint 98;DEV Sprint 99;DEV Sprint 100,Bug,Blocked,Pablo Nunez,Pablo Nunez,Backfill missing plan periods,2026-11-01T04:00:00,In Progress,2026-11-03T17:00:00
+DEV-2417,,DEV Sprint 98;DEV Sprint 99,Story,Done,Pablo Nunez,Pablo Nunez,Cache lab results endpoint,2026-10-29T04:00:00,In Progress,2026-11-03T09:00:00
+DEV-2417,,DEV Sprint 98;DEV Sprint 99,Story,Done,Pablo Nunez,Pablo Nunez,Cache lab results endpoint,2026-10-29T04:00:00,Done,2026-11-17T06:12:47
+DEV-2418,DEV-2114,DEV Sprint 99,Sub-task,Done,Pablo Nunez,,Role based access for coaches,2026-11-12T04:00:00,In Progress,2026-11-17T16:00:00
+DEV-2418,DEV-2114,DEV Sprint 99,Sub-task,Done,Pablo Nunez,,Role based access for coaches,2026-11-12T04:00:00,Waiting for deployment,2026-11-17T13:45:42
+DEV-2418,DEV-2114,DEV Sprint 99,Sub-task,Done,Pablo Nunez,,Role based access for coaches,2026-11-12T04:00:00,Done,2026-11-18T03:47:56
+DEV-2421,,DEV Sprint 99,Bug,Done,Daniel Ortega,Elena Vidal,Reduce app start time,2026-11-13T06:00:00,In Progress,2026-11-17T14:00:00
+DEV-2421,,DEV Sprint 99,Bug,Done,Daniel Ortega,Elena Vidal,Reduce app start time,2026-11-13T06:00:00,Done,2026-11-20T20:12:07
+DEV-2430,,DEV Sprint 97;DEV Sprint 98;DEV Sprint 99,Task,Done,Tomas Herrero,Irene Campos,Appointment reminders by SMS,2026-10-14T07:00:00,In Progress,2026-10-20T13:00:00
+DEV-2430,,DEV Sprint 97;DEV Sprint 98;DEV Sprint 99,Task,Done,Tomas Herrero,Irene Campos,Appointment reminders by SMS,2026-10-14T07:00:00,Done,2026-11-24T06:16:01
+DEV-2434,DEV-2111,DEV Sprint 99,Sub-task,Done,Sofia Ramirez,,Add export to CSV on the patient list,2026-11-15T07:00:00,In Progress,2026-11-16T11:00:00
+DEV-2434,DEV-2111,DEV Sprint 99,Sub-task,Done,Sofia Ramirez,,Add export to CSV on the patient list,2026-11-15T07:00:00,Done,2026-11-19T20:52:22
+DEV-2310,,DEV Sprint 100,Task,Done,Pablo Nunez,Victor Lagos,Add steps goal setting,2026-11-26T04:00:00,In Progress,2026-11-30T20:00:00
+DEV-2310,,DEV Sprint 100,Task,Done,Pablo Nunez,Victor Lagos,Add steps goal setting,2026-11-26T04:00:00,Waiting for deployment,2026-12-05T20:10:31
+DEV-2310,,DEV Sprint 100,Task,Done,Pablo Nunez,Victor Lagos,Add steps goal setting,2026-11-26T04:00:00,Done,2026-12-07T18:18:06
+DEV-2312,DEV-2113,DEV Sprint 100,Sub-task,In Review,Pablo Nunez,,Health journey: stage 4 content,2026-11-29T06:00:00,In Progress,2026-12-02T01:00:00
+DEV-2335,,DEV Sprint 100,Task,Blocked,victor lagos,Elena Vidal,Company hierarchy in filters,2026-11-25T04:00:00,In Progress,2026-12-01T13:00:00
+DEV-2346,,DEV Sprint 100,Story,Done,Marta Salinas,Elena Vidal,Add habit streaks,2026-11-24T04:00:00,In Progress,2026-12-01T11:00:00
+DEV-2346,,DEV Sprint 100,Story,Done,Marta Salinas,Elena Vidal,Add habit streaks,2026-11-24T04:00:00,Done,2026-12-06T11:34:27
+DEV-2349,,DEV Sprint 100,Story,Done,Marta Salinas,marta salinas,Limit photo size before upload,2026-11-26T06:00:00,In Progress,2026-12-01T03:00:00
+DEV-2349,,DEV Sprint 100,Story,Done,Marta Salinas,marta salinas,Limit photo size before upload,2026-11-26T06:00:00,Done,2026-12-07T05:23:30
+DEV-2356,,DEV Sprint 100,Task,Blocked,Victor Lagos,Victor Lagos,Refactor notification scheduler,2026-11-27T04:00:00,In Progress,2026-12-01T19:00:00
+DEV-2360,,DEV Sprint 100,Task,Done,Marta Salinas,Marta Salinas,Accessibility pass on forms,2026-11-25T09:00:00,In Progress,2026-12-01T03:00:00
+DEV-2360,,DEV Sprint 100,Task,Done,Marta Salinas,Marta Salinas,Accessibility pass on forms,2026-11-25T09:00:00,Waiting for deployment,2026-12-09T00:41:54
+DEV-2360,,DEV Sprint 100,Task,Done,Marta Salinas,Marta Salinas,Accessibility pass on forms,2026-11-25T09:00:00,Done,2026-12-04T19:06:51
+DEV-2361,,DEV Sprint 100,Task,Done,Sofia Ramirez,Sofia Ramirez,Add unit tests for BMI calculations,2026-11-26T05:00:00,In Progress,2026-12-01T04:00:00
+DEV-2361,,DEV Sprint 100,Task,Done,Sofia Ramirez,Sofia Ramirez,Add unit tests for BMI calculations,2026-11-26T05:00:00,Done,2026-12-07T08:52:52
+DEV-2364,,DEV Sprint 100,Task,Waiting for deployment,daniel ortega,irene campos,Data retention job,2026-11-27T05:00:00,In Progress,2026-12-01T01:00:00
+DEV-2364,,DEV Sprint 100,Task,Waiting for deployment,daniel ortega,irene campos,Data retention job,2026-11-27T05:00:00,Waiting for deployment,2026-12-04T04:53:21
+DEV-2365,DEV-2110,DEV Sprint 100,Sub-task,To Do,daniel ortega,,Fix timezone handling in reminders,2026-11-26T09:00:00,,
+DEV-2369,DEV-2113,DEV Sprint 100,Sub-task,Won't do,Marta Salinas,,Archive inactive companies,2026-11-27T08:00:00,In Progress,2026-11-30T14:00:00
+DEV-2369,DEV-2113,DEV Sprint 100,Sub-task,Won't do,Marta Salinas,,Archive inactive companies,2026-11-27T08:00:00,Won't do,2026-12-09T16:40:06
+DEV-2370,,DEV Sprint 100,Story,In Review,Tomas Herrero,Tomas Herrero,Consent screen update,2026-11-29T07:00:00,In Progress,2026-11-30T15:00:00
+DEV-2384,,DEV Sprint 100,Bug,Done,sofia ramirez,Victor Lagos,Recalculate age bins nightly,2026-11-28T08:00:00,In Progress,2026-11-30T19:00:00
+DEV-2384,,DEV Sprint 100,Bug,Done,sofia ramirez,Victor Lagos,Recalculate age bins nightly,2026-11-28T08:00:00,Done,2026-12-05T21:40:09
+DEV-2385,,DEV Sprint 100,Bug,Done,Tomas Herrero,Tomas Herrero,Document deployment checklist,2026-11-27T06:00:00,In Progress,2026-12-01T04:00:00
+DEV-2385,,DEV Sprint 100,Bug,Done,Tomas Herrero,Tomas Herrero,Document deployment checklist,2026-11-27T06:00:00,Done,2026-11-30T17:04:44
+DEV-2387,,DEV Sprint 100,Task,Done,Daniel Ortega,Elena Vidal,Weekly summary e-mail,2026-11-27T08:00:00,In Progress,2026-11-30T17:00:00
+DEV-2387,,DEV Sprint 100,Task,Done,Daniel Ortega,Elena Vidal,Weekly summary e-mail,2026-11-27T08:00:00,Done,2026-11-30T23:15:11
+DEV-2390,,DEV Sprint 100,Task,In Progress,Sofia Ramirez,Marta Salinas,Release notes page,2026-11-26T05:00:00,In Progress,2026-12-02T01:00:00
+DEV-2396,DEV-2113,DEV Sprint 100,Sub-task,Blocked,Pablo Nunez,Marta Salinas,Dashboard: plan status filter,2026-11-28T07:00:00,In Progress,2026-11-30T12:00:00
+DEV-2406,,DEV Sprint 100,Story,In Review,Sofia Ramirez,Elena Vidal,Coach chat: unread badge,2026-11-28T05:00:00,In Progress,2026-12-01T12:00:00
+DEV-2409,DEV-2113,DEV Sprint 100,Sub-task,In Review,Victor Lagos,,Search patients by national id,2026-11-29T06:00:00,In Progress,2026-12-01T23:00:00
+DEV-2423,,DEV Sprint 100,Story,To Do,Sofia Ramirez,Sofia Ramirez,Password reset by magic link,2026-11-27T04:00:00,,
+DEV-2427,DEV-2113,DEV Sprint 100,Sub-task,Done,Victor Lagos,Marta Salinas,Sync weights from connected scale,2026-11-27T06:00:00,In Progress,2026-12-01T10:00:00
+DEV-2427,DEV-2113,DEV Sprint 100,Sub-task,Done,Victor Lagos,Marta Salinas,Sync weights from connected scale,2026-11-27T06:00:00,Waiting for deployment,2026-12-01T12:34:43
+DEV-2427,DEV-2113,DEV Sprint 100,Sub-task,Done,Victor Lagos,Marta Salinas,Sync weights from connected scale,2026-11-27T06:00:00,Done,2026-12-06T00:04:46
+DEV-2429,,DEV Sprint 100,Task,Done,Marta Salinas,Marta Salinas,Extend session timeout,2026-11-29T07:00:00,In Progress,2026-12-01T20:00:00
+DEV-2429,,DEV Sprint 100,Task,Done,Marta Salinas,Marta Salinas,Extend session timeout,2026-11-29T07:00:00,Done,2026-12-02T19:12:58
+DEV-2438,,DEV Sprint 100,Task,In Progress,Tomas Herrero,Irene Campos,Fix flaky integration tests,2026-11-24T08:00:00,In Progress,2026-12-01T11:00:00
+DEV-2901,,DEV Sprint 100,Task,In Progress,Bruno Tapia,Irene Campos,Platform maintenance,2026-11-28T09:00:00,,
+DEV-2905,,DEV Sprint 100,Task,In Progress,Nadia Ferrer,Irene Campos,Platform maintenance,2026-11-28T09:00:00,,
+DEV-2907,,DEV Sprint 100,Task,In Progress,Hugo Paredes,irene campos,Platform maintenance,2026-11-28T09:00:00,,
+DEV-2908,,DEV Sprint 100,Task,In Progress,Bruno Tapia,Irene Campos,Platform maintenance,2026-11-28T09:00:00,,
+DEV-2911,,DEV Sprint 100,Task,In Progress,Nadia Ferrer,Irene Campos,Platform maintenance,2026-11-28T09:00:00,,
+DEV-2915,,DEV Sprint 100,Task,In Progress,Hugo Paredes,Irene Campos,Platform maintenance,2026-11-28T09:00:00,,
+DEV-2918,,DEV Sprint 100,Task,In Progress,,Irene Campos,Platform maintenance,2026-11-28T09:00:00,,
+DEV-2920,,DEV Sprint 100,Task,In Progress,,Irene Campos,Platform maintenance,2026-11-28T09:00:00,,
+DEV-2925,,DEV Sprint 96,Task,Done,Sofia Ramirez,Irene Campos,Archived work item,2026-10-02T09:00:00,Done,2026-10-08T09:00:00
+DEV-2930,,DEV Sprint 95,Task,Done,Pablo Nunez,Irene Campos,Archived work item,2026-09-18T09:00:00,Done,2026-09-28T09:00:00
+DEV-2933,,DEV Sprint 91,Task,Done,Victor Lagos,irene campos,Archived work item,2026-07-24T09:00:00,Done,2026-08-03T09:00:00
+DEV-2938,,DEV Sprint 95,Task,Done,Daniel Ortega,Marta Salinas,Archived work item,2026-09-18T09:00:00,Done,2026-09-22T09:00:00
+DEV-2943,,DEV Sprint 94,Task,Done,Victor Lagos,Victor Lagos,Archived work item,2026-09-04T09:00:00,Done,2026-09-08T09:00:00
+DEV-2946,,DEV Sprint 95,Task,Done,daniel ortega,marta salinas,Archived work item,2026-09-18T09:00:00,Done,2026-09-26T09:00:00

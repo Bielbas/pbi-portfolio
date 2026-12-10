@@ -1,0 +1,57 @@
+table xRLS
+	isHidden
+	lineageTag: 3860fc96-4da8-4a5f-9900-5f0d983dbf34
+
+	column Company
+		dataType: string
+		isHidden
+		lineageTag: 82d71b41-3a67-4a2c-b0d4-b01e8d23ef08
+		summarizeBy: none
+		sourceColumn: Company
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Email
+		dataType: string
+		isHidden
+		lineageTag: b9bb9589-b0d1-488b-aeaf-280d008a4193
+		summarizeBy: none
+		sourceColumn: Email
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Language
+		dataType: string
+		isHidden
+		lineageTag: 6e78310b-0c14-45ff-a2f2-615c79541bf0
+		summarizeBy: none
+		sourceColumn: Language
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition xRLS = m
+		mode: import
+		source =
+				let
+				    // In the original setup this access list is an Excel workbook on SharePoint; here it is one more synthetic file
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Access_Sheet = Source{[Schema="Lists",Item="AccessCompanies"]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(Access_Sheet, each [Email] <> null and [Email] <> ""),
+				    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows", each [Company] <> null and [Company] <> ""),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows1",{{"Company", type text}, {"Email", type text}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type",null,"en",Replacer.ReplaceValue,{"Language"})
+				in
+				    #"Replaced Value"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

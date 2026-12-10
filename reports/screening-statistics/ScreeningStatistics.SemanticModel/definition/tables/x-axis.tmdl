@@ -1,0 +1,20 @@
+table x-axis
+	isHidden
+	lineageTag: 32f24a8e-2461-416f-9b90-57bebf369402
+
+	column Value
+		isHidden
+		formatString: 0.00
+		lineageTag: 841e9067-7022-4087-9298-571cde16cb29
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition x-axis = calculated
+		mode: import
+		source = GENERATESERIES(0,1, 0.01)
+
+	annotation PBI_Id = 2a26cf57749b4bd39eb1cdb9d65260b5
+

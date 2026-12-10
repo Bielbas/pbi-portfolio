@@ -1,0 +1,59 @@
+table 'Care PatientMessages'
+	isHidden
+	lineageTag: dfc85a6f-0814-4b93-90b5-676e888d88b3
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 06436d25-ed12-4553-ae69-c006e16b1fee
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MessageOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: ea28d9ef-f366-4476-9397-5af343c36ecf
+		summarizeBy: none
+		sourceColumn: MessageOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: 8eaa2fd5-8613-41e8-a7ba-95c0cc1cccd2
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientMessages' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientMessages = Source{[Schema="Care",Item="PatientMessages"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientMessages,{"TenantId"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Columns",{{"MessageOnUTC", type date}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([AssignedToUserId] = null)),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"AssignedToUserId", "Channel"})
+				in
+				    #"Removed Columns1"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

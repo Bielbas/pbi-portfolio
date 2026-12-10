@@ -1,0 +1,177 @@
+table 'Core Companies'
+	isHidden
+	lineageTag: b504a5d2-c92d-491c-a1b8-8db047928a71
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 5d25da4a-c210-44c9-acdf-01f56b6d5f85
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		isHidden
+		lineageTag: c8cbd7e3-6bac-4318-a95b-4869e640603e
+		summarizeBy: none
+		sourceColumn: Name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column FullPath
+		dataType: string
+		isHidden
+		lineageTag: b3d994d0-b23a-48ef-8d09-fd75be970077
+		summarizeBy: none
+		sourceColumn: FullPath
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level1
+		dataType: string
+		isHidden
+		lineageTag: d2bc7c0e-1a7a-43f2-8a1a-b2ef29634ae6
+		summarizeBy: none
+		sourceColumn: Level1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level2
+		dataType: string
+		isHidden
+		lineageTag: f7918292-42d7-4676-af04-e70946ee7992
+		summarizeBy: none
+		sourceColumn: Level2
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level3
+		dataType: string
+		isHidden
+		lineageTag: a708afd3-eff4-4e74-b64d-fb09b6cade1b
+		summarizeBy: none
+		sourceColumn: Level3
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy Companies
+		isHidden
+		lineageTag: d5d33ee2-4df5-42c7-a5de-ec8e3b59d3e6
+
+		level Level1
+			lineageTag: f9dc02c9-8ef3-4d10-81a3-39c402b09fd9
+			column: Level1
+
+		level Level2
+			lineageTag: 55bb39a2-76b1-4d9c-8190-94b3a4e7f89a
+			column: Level2
+
+		level Level3
+			lineageTag: f72986e2-6c0a-48ef-be19-5d1c4c5dca5a
+			column: Level3
+
+		changedProperty = IsHidden
+
+	partition 'Core Companies' = m
+		mode: import
+		queryGroup: Used
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Core_Companies = Source{[Schema="Core", Item="Companies"]}[Data],
+				    B2C_Row = #table(
+				        {"Id", "Name", "ParentCompanyId", "ShortName"},
+				        {{"B2C", "B2C", null, "B2C"}}
+				    ),
+				    CompaniesWithB2C = Table.Combine({Core_Companies, B2C_Row}),
+				    CompaniesList = Table.ToRecords(CompaniesWithB2C),
+				    BuildPath = (CompanyId as text) as list =>
+				        let
+				            Result = List.Generate(
+				                () => CompanyId,
+				                each _ <> null and _ <> "",
+				                each
+				                    let
+				                        Row = List.First(List.Select(CompaniesList, (r) => r[Id] = _), null),
+				                        NextId = if Row = null then null else Row[ParentCompanyId]
+				                    in
+				                        NextId,
+				                each
+				                    let
+				                        Row = List.First(List.Select(CompaniesList, (r) => r[Id] = _), null)
+				                    in
+				                        if Row = null then "" else Row[Name]
+				            )
+				        in
+				            Result,
+				    AddPathColumn = Table.AddColumn(CompaniesWithB2C, "PathList", each List.Reverse(BuildPath([Id]))),
+				    AddPathText = Table.AddColumn(AddPathColumn, "FullPath", each Text.Combine([PathList], "|")),
+				    MaxDepth = List.Max(List.Transform(AddPathColumn[PathList], each List.Count(_))),
+				    AddLevelColumns =
+				        List.Accumulate(
+				            {1..MaxDepth},
+				            AddPathText,
+				            (state, current) =>
+				                let
+				                    Prev1 = if current > 1 then "Level" & Text.From(current - 1) else null,
+				                    Prev2 = if current > 2 then "Level" & Text.From(current - 2) else null
+				                in
+				                Table.AddColumn(
+				                    state,
+				                    "Level" & Text.From(current),
+				                    each
+				                        let
+				                            Path = [PathList],
+				                            CountPath = List.Count(Path),
+				                            RawValue =
+				                                if CountPath >= current
+				                                    then Path{current - 1}
+				                                    else Path{CountPath - 1},
+				                            V1 = if Prev1 <> null then Record.Field(_, Prev1) else null,
+				                            V2 = if Prev2 <> null then Record.Field(_, Prev2) else null,
+				                            FinalValue =
+				                                if Path{0} = "B2C" or Path{0} = "Medora Test" then
+				                                    if CountPath = 1 and current = 2 then
+				                                        Path{0}
+				                                    else if CountPath < current then
+				                                        "---"
+				                                    else if V1 <> null and V2 <> null and V1 = V2 then
+				                                        ""
+				                                    else
+				                                        RawValue
+				                                else
+				                                    if CountPath < current then
+				                                        "---"
+				                                    else if V1 <> null and V2 <> null and V1 = V2 then
+				                                        ""
+				                                    else
+				                                        RawValue
+				                        in
+				                            FinalValue
+				                )
+				        ),
+				    #"Removed Columns" = Table.RemoveColumns(AddLevelColumns,{"ParentCompanyId", "ShortName", "UseMedoraDoctors", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId", "PathList"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Removed Columns", each ([Level1] = "MEDISUR"))
+				in
+				    #"Filtered Rows"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

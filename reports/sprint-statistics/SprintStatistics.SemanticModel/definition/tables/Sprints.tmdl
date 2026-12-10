@@ -1,0 +1,62 @@
+table Sprints
+	lineageTag: 7cf4ebcb-9804-45ba-9c26-83c6f9e78543
+
+	column SprintText
+		dataType: string
+		lineageTag: b47a174a-50dc-4b0e-9f8d-86903b909dd9
+		summarizeBy: none
+		sourceColumn: SprintText
+
+		annotation SummarizationSetBy = Automatic
+
+	column StartDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: b4e3536e-7aac-4ec3-9263-db9a61aaf140
+		summarizeBy: none
+		sourceColumn: StartDate
+
+		annotation SummarizationSetBy = Automatic
+
+	column EndDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 18001da9-002e-4508-aebc-eb3ead9ef5de
+		summarizeBy: none
+		sourceColumn: EndDate
+
+		annotation SummarizationSetBy = Automatic
+
+	column SprintNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: 8d05527f-ba15-4bf5-8972-307ff2375616
+		summarizeBy: none
+		sourceColumn: SprintNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Sprints = m
+		mode: import
+		source =
+				let
+				    Workbook = fnTrackerWorkbook("Tracker_export.xlsx"),
+				    SPRINTS_Sheet = Workbook{[Item="SPRINTS",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(SPRINTS_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Sprint", type text}, {"Sprint.startDate", type datetime}, {"Sprint.endDate", type datetime}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each [Sprint] <> null and [Sprint] <> ""),
+				    FilterSemicolons = Table.SelectRows(#"Filtered Rows", each not Text.Contains([Sprint], ";")),
+				    RemoveDuplicates = Table.Distinct(FilterSemicolons, {"Sprint"}),
+				    #"Renamed Columns" = Table.RenameColumns(RemoveDuplicates,{{"Sprint", "SprintText"}}),
+				    #"Added Custom" = Table.AddColumn(#"Renamed Columns", "SprintNumber", each Text.Select([SprintText], {"0".."9"})),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"SprintNumber", Int64.Type}}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Changed Type1",{{"Sprint.startDate", "StartDate"}, {"Sprint.endDate", "EndDate"}}),
+				    #"Replaced Errors" = Table.ReplaceErrorValues(#"Renamed Columns1", {{"StartDate", null}}),
+				    #"Replaced Errors1" = Table.ReplaceErrorValues(#"Replaced Errors", {{"EndDate", null}})
+				in
+				    #"Replaced Errors1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

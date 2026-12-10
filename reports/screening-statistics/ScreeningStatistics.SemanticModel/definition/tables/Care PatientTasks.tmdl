@@ -1,0 +1,69 @@
+table 'Care PatientTasks'
+	isHidden
+	lineageTag: c5e9c97f-0154-4efd-bbbd-db3bfa159895
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 898fb53d-9b5f-4be7-84ee-f832b60d1341
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: 72b87a28-f45d-4235-ad2f-87bcb87b3e07
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column StartsOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 9a2216aa-27af-4410-8da3-9f0d86811ea3
+		summarizeBy: none
+		sourceColumn: StartsOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column TaskType
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 23e5b256-2f1e-4e02-9526-27812db09f90
+		summarizeBy: sum
+		sourceColumn: TaskType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientTasks' = m
+		mode: import
+		queryGroup: Used
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientTasks = Source{[Schema="Care",Item="PatientTasks"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientTasks,{"DueOnUTC", "DurationMinutes", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Columns", {"PatientId"}, #"Care Patients", {"Id"}, "Care Patients", JoinKind.Inner),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Merged Queries",{"Care Patients"})
+				in
+				    #"Removed Columns1"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

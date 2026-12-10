@@ -1,0 +1,116 @@
+Key,Comment.created,Comment.authorDisplayName,Comment.text
+SUP-805,2026-12-06T06:32:00,Marta Salinas,[~accountid:712020:df17aa72-3bde-4468-a13b-ecb9733ba43b] could you take a look at this one?
+SUP-806,2026-11-18T13:29:00,Dr. Elena Vidal,[~accountid:712020:9b4c807a-9966-4d35-b21e-7eb4a7bcae72] which environment was it?
+SUP-806,2026-11-19T06:38:48,marta salinas,"I could not reproduce it, need more details."
+SUP-807,2026-11-10T08:30:00,Victor Lagos,[~accountid:712020:df17aa72-3bde-4468-a13b-ecb9733ba43b] I need the account id to reproduce it.
+SUP-807,2026-11-10T10:23:42,Daniel Ortega,"Reproduced, working on a fix."
+SUP-812,2026-12-02T03:58:00,Dr. Elena Vidal,[~accountid:712020:42577c28-ad2f-4dbd-ae31-22958899360b] I need the account id to reproduce it.
+SUP-812,2026-12-02T04:15:13,Sofia Ramirez,"Reproduced, working on a fix."
+SUP-816,2026-11-21T07:42:00,Sofia Ramirez,[~accountid:712020:5207c5d4-2386-4bb8-8eb6-20231af03ffb] please check the attached screenshot.
+SUP-816,2026-11-21T13:00:29,Victor Lagos,"This is expected, the value is rounded."
+SUP-821,2026-12-08T03:22:00,Daniel Ortega,[~accountid:712020:9b4c807a-9966-4d35-b21e-7eb4a7bcae72] could you take a look at this one?
+SUP-821,2026-12-09T08:11:35,Marta Salinas,"This is expected, the value is rounded."
+SUP-821,2026-12-09T20:54:51,marta salinas,[~accountid:712020:df17aa72-3bde-4468-a13b-ecb9733ba43b] I need the account id to reproduce it.
+SUP-822,2026-11-21T11:19:00,Pablo Nunez,[~accountid:712020:9b4c807a-9966-4d35-b21e-7eb4a7bcae72] which environment was it?
+SUP-822,2026-11-22T03:48:50,Marta Salinas,"Fixed on the dev branch, waiting for review."
+SUP-822,2026-11-22T07:47:38,Marta Salinas,[~accountid:712020:f7adc3cb-3b28-4fe4-97f2-8e01c0bbc00a] is this still happening after the last release?
+SUP-822,2026-11-23T05:48:37,pablo nunez,"Fixed on the dev branch, waiting for review."
+SUP-827,2026-12-04T13:01:00,Irene Campos,[~accountid:712020:adae078a-1621-46c3-985e-cc427ecaf7ef] can you confirm the expected behaviour?
+SUP-827,2026-12-05T01:12:58,Tomas Herrero,"This is expected, the value is rounded."
+SUP-827,2026-12-05T02:12:04,Tomas Herrero,[~accountid:712020:b0e6a3a6-d659-4dfc-9224-0ea9d92a176b] can you confirm the expected behaviour?
+SUP-827,2026-12-05T07:21:42,Irene Campos,"Fixed on the dev branch, waiting for review."
+SUP-829,2026-12-07T10:31:00,Irene Campos,[~accountid:712020:5207c5d4-2386-4bb8-8eb6-20231af03ffb] please check the attached screenshot.
+SUP-832,2026-12-04T04:29:00,Victor Lagos,[~accountid:712020:adae078a-1621-46c3-985e-cc427ecaf7ef] I need the account id to reproduce it.
+SUP-832,2026-12-04T06:28:41,Tomas Herrero,"Deployed, please verify."
+SUP-832,2026-12-04T16:42:03,Tomas Herrero,[~accountid:712020:5207c5d4-2386-4bb8-8eb6-20231af03ffb] which environment was it?
+SUP-834,2026-12-09T06:55:00,Pablo Nunez,[~accountid:712020:42577c28-ad2f-4dbd-ae31-22958899360b] can you confirm the expected behaviour?
+SUP-835,2026-11-08T04:27:00,Sofia Ramirez,[~accountid:712020:adae078a-1621-46c3-985e-cc427ecaf7ef] I need the account id to reproduce it.
+SUP-835,2026-11-08T10:22:02,Tomas Herrero,"Reproduced, working on a fix."
+SUP-837,2026-12-09T06:39:00,Sofia Ramirez,[~accountid:712020:adae078a-1621-46c3-985e-cc427ecaf7ef] I need the account id to reproduce it.
+SUP-840,2026-11-23T05:32:00,Pablo Nunez,[~accountid:712020:42577c28-ad2f-4dbd-ae31-22958899360b] which environment was it?
+SUP-840,2026-11-23T09:04:21,Sofia Ramirez,Done on my side.
+SUP-840,2026-11-23T17:39:51,sofia ramirez,[~accountid:712020:f7adc3cb-3b28-4fe4-97f2-8e01c0bbc00a] is this still happening after the last release?
+SUP-840,2026-11-25T01:09:30,pablo nunez,Looking into it now.
+SUP-844,2026-12-09T03:39:00,Irene Campos,[~accountid:712020:42577c28-ad2f-4dbd-ae31-22958899360b] I need the account id to reproduce it.
+SUP-845,2026-11-14T04:47:00,Daniel Ortega,[~accountid:712020:adae078a-1621-46c3-985e-cc427ecaf7ef] which environment was it?
+SUP-845,2026-11-14T05:35:41,Tomas Herrero,"Fixed on the dev branch, waiting for review."
+SUP-845,2026-11-14T21:46:58,Tomas Herrero,[~accountid:712020:df17aa72-3bde-4468-a13b-ecb9733ba43b] I need the account id to reproduce it.
+SUP-845,2026-11-15T16:09:41,Daniel Ortega,"Deployed, please verify."
+SUP-849,2026-11-27T10:16:00,Tomas Herrero,[~accountid:712020:df17aa72-3bde-4468-a13b-ecb9733ba43b] is this still happening after the last release?
+SUP-851,2026-11-09T09:07:00,Tomas Herrero,[~accountid:712020:df17aa72-3bde-4468-a13b-ecb9733ba43b] please check the attached screenshot.
+SUP-851,2026-11-09T14:39:17,Daniel Ortega,Looking into it now.
+SUP-854,2026-12-07T21:38:41,Marta Salinas,"Deployed, please verify."
+SUP-856,2026-11-20T13:42:00,Dr. Elena Vidal,[~accountid:712020:5207c5d4-2386-4bb8-8eb6-20231af03ffb] I need the account id to reproduce it.
+SUP-856,2026-11-20T18:32:54,victor lagos,"This is expected, the value is rounded."
+SUP-859,2026-11-16T16:53:00,sofia ramirez,[~accountid:712020:df17aa72-3bde-4468-a13b-ecb9733ba43b] which environment was it?
+SUP-859,2026-11-18T03:48:01,Daniel Ortega,"I could not reproduce it, need more details."
+SUP-859,2026-11-18T08:52:44,daniel ortega,[~accountid:712020:42577c28-ad2f-4dbd-ae31-22958899360b] could you take a look at this one?
+SUP-859,2026-11-18T23:05:15,Sofia Ramirez,Added to the current sprint.
+SUP-863,2026-12-06T02:59:00,tomas herrero,[~accountid:712020:42577c28-ad2f-4dbd-ae31-22958899360b] please check the attached screenshot.
+SUP-863,2026-12-06T08:57:39,Sofia Ramirez,"This is expected, the value is rounded."
+SUP-867,2026-12-03T10:55:56,Victor Lagos,"This is expected, the value is rounded."
+SUP-869,2026-11-19T09:34:00,Sofia Ramirez,[~accountid:712020:f7adc3cb-3b28-4fe4-97f2-8e01c0bbc00a] could you take a look at this one?
+SUP-869,2026-11-19T12:19:35,Pablo Nunez,"This is expected, the value is rounded."
+SUP-871,2026-11-21T01:58:05,marta salinas,Looking into it now.
+SUP-872,2026-12-10T09:22:00,sofia ramirez,[~accountid:712020:df17aa72-3bde-4468-a13b-ecb9733ba43b] which environment was it?
+SUP-875,2026-11-16T17:44:00,Dr. Elena Vidal,[~accountid:712020:42577c28-ad2f-4dbd-ae31-22958899360b] please check the attached screenshot.
+SUP-875,2026-11-17T14:24:20,Sofia Ramirez,"Fixed on the dev branch, waiting for review."
+SUP-876,2026-12-06T10:00:00,Irene Campos,[~accountid:712020:adae078a-1621-46c3-985e-cc427ecaf7ef] can you confirm the expected behaviour?
+SUP-876,2026-12-07T01:25:28,Tomas Herrero,Added to the current sprint.
+SUP-878,2026-11-17T16:25:16,Pablo Nunez,Looking into it now.
+SUP-878,2026-11-17T16:41:00,Victor Lagos,[~accountid:712020:f7adc3cb-3b28-4fe4-97f2-8e01c0bbc00a] I need the account id to reproduce it.
+SUP-884,2026-12-06T10:16:00,Daniel Ortega,[~accountid:712020:adae078a-1621-46c3-985e-cc427ecaf7ef] which environment was it?
+SUP-884,2026-12-07T07:56:24,tomas herrero,"Fixed on the dev branch, waiting for review."
+SUP-884,2026-12-07T17:15:46,Tomas Herrero,[~accountid:712020:df17aa72-3bde-4468-a13b-ecb9733ba43b] is this still happening after the last release?
+SUP-884,2026-12-10T02:07:41,Daniel Ortega,"Fixed on the dev branch, waiting for review."
+SUP-888,2026-11-29T11:19:00,Marta Salinas,[~accountid:712020:adae078a-1621-46c3-985e-cc427ecaf7ef] is this still happening after the last release?
+SUP-888,2026-11-29T22:22:03,Tomas Herrero,Added to the current sprint.
+SUP-892,2026-11-18T09:19:51,Marta Salinas,"This is expected, the value is rounded."
+SUP-892,2026-11-18T09:40:00,daniel ortega,[~accountid:712020:9b4c807a-9966-4d35-b21e-7eb4a7bcae72] which environment was it?
+SUP-893,2026-11-25T06:39:00,Pablo Nunez,[~accountid:712020:df17aa72-3bde-4468-a13b-ecb9733ba43b] is this still happening after the last release?
+SUP-893,2026-11-26T01:14:39,Daniel Ortega,"I could not reproduce it, need more details."
+SUP-893,2026-11-26T09:27:17,Daniel Ortega,[~accountid:712020:f7adc3cb-3b28-4fe4-97f2-8e01c0bbc00a] which environment was it?
+SUP-893,2026-11-27T06:28:45,Pablo Nunez,"Reproduced, working on a fix."
+SUP-895,2026-11-29T05:06:00,Daniel Ortega,[~accountid:712020:5207c5d4-2386-4bb8-8eb6-20231af03ffb] please check the attached screenshot.
+SUP-895,2026-11-29T07:56:59,Victor Lagos,Looking into it now.
+SUP-898,2026-11-10T14:44:00,Daniel Ortega,[~accountid:712020:42577c28-ad2f-4dbd-ae31-22958899360b] please check the attached screenshot.
+SUP-898,2026-11-10T18:03:49,Sofia Ramirez,Added to the current sprint.
+SUP-901,2026-11-14T05:37:00,Dr. Elena Vidal,[~accountid:712020:42577c28-ad2f-4dbd-ae31-22958899360b] please check the attached screenshot.
+SUP-901,2026-11-14T22:13:06,sofia ramirez,Looking into it now.
+SUP-906,2026-11-17T20:21:00,sofia ramirez,[~accountid:712020:adae078a-1621-46c3-985e-cc427ecaf7ef] which environment was it?
+SUP-906,2026-11-22T06:25:51,Tomas Herrero,Added to the current sprint.
+SUP-908,2026-12-03T04:00:00,Victor Lagos,[~accountid:712020:42577c28-ad2f-4dbd-ae31-22958899360b] can you confirm the expected behaviour?
+SUP-908,2026-12-03T04:58:06,Sofia Ramirez,Looking into it now.
+SUP-908,2026-12-03T19:15:49,Sofia Ramirez,[~accountid:712020:5207c5d4-2386-4bb8-8eb6-20231af03ffb] is this still happening after the last release?
+SUP-908,2026-12-05T02:26:47,victor lagos,"I could not reproduce it, need more details."
+SUP-910,2026-11-13T04:52:00,Tomas Herrero,[~accountid:712020:df17aa72-3bde-4468-a13b-ecb9733ba43b] is this still happening after the last release?
+SUP-910,2026-11-14T15:59:08,Daniel Ortega,Looking into it now.
+SUP-918,2026-12-03T16:47:00,Tomas Herrero,[~accountid:712020:9b4c807a-9966-4d35-b21e-7eb4a7bcae72] which environment was it?
+SUP-918,2026-12-03T17:37:01,Marta Salinas,"This is expected, the value is rounded."
+SUP-918,2026-12-03T22:58:25,Marta Salinas,[~accountid:712020:adae078a-1621-46c3-985e-cc427ecaf7ef] which environment was it?
+SUP-918,2026-12-05T03:38:32,Tomas Herrero,"I could not reproduce it, need more details."
+SUP-920,2026-12-09T08:46:00,marta salinas,[~accountid:712020:f7adc3cb-3b28-4fe4-97f2-8e01c0bbc00a] is this still happening after the last release?
+SUP-927,2026-12-09T03:49:00,Sofia Ramirez,[~accountid:712020:df17aa72-3bde-4468-a13b-ecb9733ba43b] could you take a look at this one?
+SUP-927,2026-12-09T22:12:12,Daniel Ortega,"I could not reproduce it, need more details."
+SUP-930,2026-11-22T09:25:00,Sofia Ramirez,[~accountid:712020:df17aa72-3bde-4468-a13b-ecb9733ba43b] can you confirm the expected behaviour?
+SUP-930,2026-11-23T04:36:47,Daniel Ortega,"Fixed on the dev branch, waiting for review."
+SUP-936,2026-11-25T05:46:00,Pablo Nunez,[~accountid:712020:9b4c807a-9966-4d35-b21e-7eb4a7bcae72] please check the attached screenshot.
+SUP-942,2026-11-17T20:42:00,Dr. Elena Vidal,[~accountid:712020:42577c28-ad2f-4dbd-ae31-22958899360b] I need the account id to reproduce it.
+SUP-942,2026-11-18T05:33:47,Sofia Ramirez,Done on my side.
+SUP-942,2026-11-19T01:07:06,Sofia Ramirez,[~accountid:712020:b87f7763-1335-4837-b049-823ffe0a6095] I need the account id to reproduce it.
+SUP-942,2026-11-19T06:24:35,Dr. Elena Vidal,Looking into it now.
+SUP-947,2026-11-23T12:16:14,Marta Salinas,"Deployed, please verify."
+SUP-947,2026-11-23T12:35:00,Dr. Elena Vidal,[~accountid:712020:9b4c807a-9966-4d35-b21e-7eb4a7bcae72] which environment was it?
+SUP-947,2026-11-23T17:25:32,Marta Salinas,[~accountid:712020:b87f7763-1335-4837-b049-823ffe0a6095] can you confirm the expected behaviour?
+SUP-947,2026-11-25T02:22:11,Dr. Elena Vidal,"Reproduced, working on a fix."
+SUP-948,2026-11-18T21:00:00,Daniel Ortega,[~accountid:712020:9b4c807a-9966-4d35-b21e-7eb4a7bcae72] could you take a look at this one?
+SUP-948,2026-11-22T01:16:13,marta salinas,"This is expected, the value is rounded."
+SUP-957,2026-12-06T11:36:24,Sofia Ramirez,Added to the current sprint.
+SUP-961,2026-12-10T02:56:00,Marta Salinas,[~accountid:712020:42577c28-ad2f-4dbd-ae31-22958899360b] I need the account id to reproduce it.
+SUP-962,2026-11-08T23:56:00,Irene Campos,[~accountid:712020:df17aa72-3bde-4468-a13b-ecb9733ba43b] which environment was it?
+SUP-962,2026-11-10T00:22:32,Daniel Ortega,"This is expected, the value is rounded."
+SUP-962,2026-11-10T04:29:00,Daniel Ortega,[~accountid:712020:b0e6a3a6-d659-4dfc-9224-0ea9d92a176b] is this still happening after the last release?
+SUP-962,2026-11-11T06:59:19,irene campos,Done on my side.
+SUP-963,2026-12-04T06:02:00,Tomas Herrero,[~accountid:712020:f7adc3cb-3b28-4fe4-97f2-8e01c0bbc00a] please check the attached screenshot.
+SUP-963,2026-12-07T13:48:03,Pablo Nunez,"Deployed, please verify."
+SUP-963,2026-12-07T20:49:46,Pablo Nunez,[~accountid:712020:adae078a-1621-46c3-985e-cc427ecaf7ef] which environment was it?

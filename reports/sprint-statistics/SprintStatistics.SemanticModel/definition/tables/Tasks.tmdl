@@ -1,0 +1,291 @@
+table Tasks
+	lineageTag: 0c4a0cec-7b78-4495-ba8e-57849e90f525
+
+	column Key
+		dataType: string
+		lineageTag: bbb898d3-ed12-4beb-abae-e5848a74d918
+		summarizeBy: none
+		sourceColumn: Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Finished
+		dataType: double
+		lineageTag: bb1ad967-1ab8-432f-8754-51d783f9889a
+		summarizeBy: sum
+		sourceColumn: Finished
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IsCurrentSprint
+		dataType: string
+		lineageTag: daca9c74-31a3-46d2-855f-670c2fff6c33
+		summarizeBy: none
+		sourceColumn: IsCurrentSprint
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsPreviousSprint
+		dataType: string
+		lineageTag: b91cba77-42c3-4e97-9ddc-f39119036610
+		summarizeBy: none
+		sourceColumn: IsPreviousSprint
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Issue Type'
+		dataType: string
+		lineageTag: 5912c05d-969f-4cab-8094-1d8f8f981d8b
+		summarizeBy: none
+		sourceColumn: Issue Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: dc216a0b-1a9b-414d-a7fa-534e5a6390b7
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column Assignee
+		dataType: string
+		lineageTag: 53977f0d-33e3-43e8-a367-0c74d8d9b9ac
+		summarizeBy: none
+		sourceColumn: Assignee
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Task owner'
+		dataType: string
+		lineageTag: eadfc9c7-2768-422e-ac55-462f11d538c8
+		summarizeBy: none
+		sourceColumn: Task owner
+
+		annotation SummarizationSetBy = Automatic
+
+	column Summary
+		dataType: string
+		lineageTag: d8a3076c-e1cc-4415-a6d4-9f76119bd4b8
+		summarizeBy: none
+		sourceColumn: Summary
+
+		annotation SummarizationSetBy = Automatic
+
+	column AssigneeEquelsOwner
+		dataType: string
+		lineageTag: 7878d565-e946-4db9-b03a-62351b027a25
+		summarizeBy: none
+		sourceColumn: AssigneeEquelsOwner
+
+		annotation SummarizationSetBy = Automatic
+
+	column SprintNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: b78ba4e9-08ec-4424-8b01-c8137d31b547
+		summarizeBy: none
+		sourceColumn: SprintNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column FinishedInSprintNumber =
+			
+			var _finished = Tasks[Finished]
+			
+			var _sprint = Tasks[SprintNumber]
+			
+			var _result = IF(_finished = _sprint, "Done", "Unfinished")
+			
+			RETURN _result
+		lineageTag: d6b78492-eb8a-40c5-ba48-e04f97ad4096
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column SprintFormatted
+		dataType: string
+		lineageTag: 5e332708-da3b-4091-8111-442c821de69d
+		summarizeBy: none
+		sourceColumn: SprintFormatted
+
+		annotation SummarizationSetBy = Automatic
+
+	column Origin
+		dataType: string
+		lineageTag: 5f86419e-0674-4436-b740-295aea6cabd7
+		summarizeBy: none
+		sourceColumn: Origin
+
+		annotation SummarizationSetBy = Automatic
+
+	column SprintsAge
+		dataType: int64
+		formatString: 0
+		lineageTag: cfaadff0-bedc-4dc2-8f94-c21abd2ea331
+		summarizeBy: sum
+		sourceColumn: SprintsAge
+
+		annotation SummarizationSetBy = Automatic
+
+	column InDeploymentSprint
+		dataType: int64
+		formatString: 0
+		lineageTag: f0540c68-f6f0-4e3d-b5a9-b672018f5e0b
+		summarizeBy: sum
+		sourceColumn: InDeploymentSprint
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Tasks = m
+		mode: import
+		source =
+				let
+				    SprintOffset = 1,
+				    GlobalMax = List.Max(List.Transform(Sprints[SprintText], each try Number.From(Text.Select(_, {"0".."9"})) otherwise 0)),
+				    TargetMaxNum = GlobalMax - SprintOffset,
+				    TargetPrevNum = TargetMaxNum - 1,
+				    SprintsBuffered = Table.Buffer(
+				        Table.TransformColumnTypes(
+				            Table.SelectColumns(Sprints, {"SprintNumber", "StartDate"}),
+				            {{"StartDate", type datetime}, {"SprintNumber", type number}}
+				        )
+				    ),
+				    GetSprint = (transitionDate) =>
+				        if transitionDate = null then null
+				        else
+				            let
+				                tDate = DateTime.From(transitionDate),
+				                matches = Table.SelectRows(SprintsBuffered, each [StartDate] <= tDate),
+				                result = if Table.IsEmpty(matches) then null else List.Max(matches[SprintNumber])
+				            in
+				                result,
+				    Workbook = fnTrackerWorkbook("Tracker_export.xlsx"),
+				    TASKS_Sheet = Workbook{[Item="TASKS",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(TASKS_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Key", type text}, {"Parent", type text}, {"Sprint", type text}, {"Issue Type", type text}, {"Status", type text}, {"Assignee", type text}, {"Task owner", type text}, {"Summary", type text}, {"Created", type datetime}, {"Status Transition.to", type text}, {"Status Transition.date", type datetime}}),
+				    StaticColumns =
+				        Table.Distinct(
+				            Table.SelectColumns(
+				                #"Changed Type",
+				                {"Key", "Parent", "Sprint", "Issue Type", "Status", "Assignee", "Task owner", "Summary", "Created"}
+				            )
+				        ),
+				    TransitionAgg = Table.Group(
+				        #"Changed Type",
+				        {"Key"},
+				        {
+				            {"Done", each let t = Table.SelectRows(_, each [Status Transition.to] = "Done")[Status Transition.date] in if List.Count(t) > 0 then List.Max(t) else null, type nullable datetime},
+				            {"Won't do", each let t = Table.SelectRows(_, each [Status Transition.to] = "Won't do")[Status Transition.date] in if List.Count(t) > 0 then List.Max(t) else null, type nullable datetime},
+				            {"In deployment", each let t = Table.SelectRows(_, each [Status Transition.to] = "Waiting for deployment")[Status Transition.date] in if List.Count(t) > 0 then List.Max(t) else null, type nullable datetime}
+				        }
+				    ),
+				    FinalTable = Table.NestedJoin(StaticColumns, {"Key"}, TransitionAgg, {"Key"}, "Transitions", JoinKind.LeftOuter),
+				    #"Expanded Transitions" = Table.ExpandTableColumn(FinalTable, "Transitions", {"Done", "Won't do", "In deployment"}),
+				    FormatName = (val) =>
+				        if val = null then null
+				        else
+				            let
+				                proper = Text.Proper(Text.Trim(val)),
+				                parts = Text.Split(proper, " "),
+				                firstName = parts{0}
+				            in
+				                if firstName = "Daniel" and List.Count(parts) > 1 then firstName & " " & Text.Start(parts{1}, 1) else firstName,
+				    #"Formatted Names" = Table.TransformColumns(#"Expanded Transitions", {{"Assignee", each FormatName(_), type text}, {"Task owner", each FormatName(_), type text}, {"Key", Text.Trim, type text}, {"Parent", Text.Trim, type text}}),
+				    OwnerLookup = Table.Buffer(
+				        Table.SelectRows(
+				            Table.Distinct(Table.SelectColumns(#"Formatted Names", {"Key", "Task owner"})),
+				            each [Task owner] <> null
+				        )
+				    ),
+				    // A task planned in several sprints gets one row per reported sprint
+				    #"Added ChartSprint" = Table.AddColumn(#"Formatted Names", "SprintFormatted", each
+				        let
+				            sprintVal = [Sprint],
+				            sprintList = if sprintVal = null then {} else Text.Split(sprintVal, ";"),
+				            numbers = List.Transform(sprintList, each try Number.From(Text.Select(_, {"0".."9"})) otherwise null),
+				            relevant = List.Select(numbers, each _ = TargetMaxNum or _ = TargetPrevNum),
+				            distinctRelevant = List.Distinct(List.RemoveNulls(relevant)),
+				            labels = List.Transform(distinctRelevant, each "Sprint " & Text.From(_))
+				        in
+				            labels
+				    ),
+				    #"Expanded Sprints" = Table.ExpandListColumn(#"Added ChartSprint", "SprintFormatted"),
+				    #"Filter Target Sprints" = Table.SelectRows(#"Expanded Sprints", each ([SprintFormatted] <> null)),
+				    #"Added Sprint Details" = Table.AddColumn(#"Filter Target Sprints", "SprintDetails", each
+				        let
+				            sprintVal = [Sprint],
+				            sprintList = if sprintVal = null then {} else Text.Split(sprintVal, ";"),
+				            numbers = List.Transform(sprintList, each try Number.From(Text.Select(_, {"0".."9"})) otherwise null),
+				            cleanNumbers = List.RemoveNulls(numbers),
+				            minSprint = if List.IsEmpty(cleanNumbers) then 9999 else List.Min(cleanNumbers),
+				            currentChartNum = Number.From(Text.Select([SprintFormatted], {"0".."9"}))
+				        in
+				            [
+				                Origin = if minSprint = currentChartNum then "New" else "Old",
+				                IsCurrent = if currentChartNum = TargetMaxNum then "Yes" else "No",
+				                IsPrevious = if currentChartNum = TargetPrevNum then "Yes" else "No",
+				                MinSprint = minSprint
+				            ]
+				    ),
+				    #"Expanded Details" = Table.ExpandRecordColumn(#"Added Sprint Details", "SprintDetails", {"Origin", "IsCurrent", "IsPrevious", "MinSprint"}, {"Origin", "IsCurrentSprint", "IsPreviousSprint", "MinSprint"}),
+				    #"Added Transition Sprints" = Table.AddColumn(#"Expanded Details", "TransitionSprints", each
+				        [
+				            DoneSprint = GetSprint([Done]),
+				            WontDoSprint = GetSprint([#"Won't do"]),
+				            InDeploymentSprint = GetSprint([In deployment])
+				        ]
+				    ),
+				    #"Expanded Transition Sprints" = Table.ExpandRecordColumn(#"Added Transition Sprints", "TransitionSprints", {"DoneSprint", "WontDoSprint", "InDeploymentSprint"}),
+				    #"Filtered People" = Table.SelectRows(#"Expanded Transition Sprints", each ([Assignee] <> null and [Assignee] <> "Bruno" and [Assignee] <> "Nadia" and [Assignee] <> "Hugo")),
+				    // The mobile app team counts a task as finished once it waits for the store release
+				    #"Added AppTeam" = Table.AddColumn(#"Filtered People", "AppTeam", each if [Assignee] = "Pablo" then "Yes" else "No", type text),
+				    #"Added Finished" = Table.AddColumn(#"Added AppTeam", "Finished", each
+				        let
+				            currStatus = [Status],
+				            isAppTeam = [AppTeam] = "Yes",
+				            isEffectivelyFinished =
+				                if isAppTeam then
+				                    List.Contains({"Done", "Won't do", "Waiting for deployment"}, currStatus)
+				                else
+				                    List.Contains({"Done", "Won't do"}, currStatus),
+				            rawFinished =
+				                if [AppTeam] = "No" then
+				                    if [DoneSprint] <> null then [DoneSprint] else [WontDoSprint]
+				                else
+				                    List.Min(List.RemoveNulls({[DoneSprint], [WontDoSprint], [InDeploymentSprint]}))
+				        in
+				            if isEffectivelyFinished then rawFinished else null,
+				        type nullable number
+				    ),
+				    #"Filter Out Old Finished" = Table.SelectRows(#"Added Finished", each
+				        let
+				            currentSprintInRow = Number.From(Text.Select([SprintFormatted], {"0".."9"}))
+				        in
+				            ([Finished] = null or [Finished] >= currentSprintInRow)
+				    ),
+				    #"Joined Parent Owner" = Table.NestedJoin(#"Filter Out Old Finished", {"Parent"}, OwnerLookup, {"Key"}, "ParentLookup", JoinKind.LeftOuter),
+				    #"Expanded Parent Owner" = Table.ExpandTableColumn(#"Joined Parent Owner", "ParentLookup", {"Task owner"}, {"ParentTaskOwner"}),
+				    #"Final Task Owner" = Table.AddColumn(#"Expanded Parent Owner", "TempTaskOwner", each
+				        if Text.Lower([Issue Type]) = "sub-task" and [Task owner] = null then [ParentTaskOwner]
+				        else if Text.Lower([Issue Type]) = "sub-task" and [Task owner] <> null then [Task owner]
+				        else [Task owner]
+				    ),
+				    #"Cleanup Task Owner" = Table.RemoveColumns(Table.ReplaceValue(#"Final Task Owner", each [Task owner], each [TempTaskOwner], Replacer.ReplaceValue, {"Task owner"}), {"TempTaskOwner"}),
+				    #"Added SprintNumber" = Table.AddColumn(#"Cleanup Task Owner", "SprintNumber", each Int64.From(Text.Select([SprintFormatted], {"0".."9"})), Int64.Type),
+				    #"Added SprintAge" = Table.AddColumn(#"Added SprintNumber", "SprintsAge", each [SprintNumber] - [MinSprint], Int64.Type),
+				    #"Added Custom" = Table.AddColumn(#"Added SprintAge", "AssigneeEquelsOwner", each [Assignee] = [Task owner]),
+				    #"Final Reorder" = Table.ReorderColumns(#"Added Custom", {"Key", "SprintFormatted", "SprintNumber", "Finished", "Origin", "SprintsAge", "IsCurrentSprint", "IsPreviousSprint", "Issue Type", "Status", "Assignee", "Task owner", "Summary", "AssigneeEquelsOwner"}),
+				    #"Final Cleanup" = Table.RemoveColumns(#"Final Reorder",{"DoneSprint", "WontDoSprint", "In deployment", "Done", "Won't do", "Created", "Sprint", "ParentTaskOwner", "AppTeam", "Parent", "MinSprint"})
+				in
+				    #"Final Cleanup"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

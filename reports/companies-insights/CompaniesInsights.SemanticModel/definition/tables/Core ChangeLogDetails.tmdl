@@ -1,0 +1,72 @@
+table 'Core ChangeLogDetails'
+	isHidden
+	lineageTag: 38b8fba3-2bb4-4b8f-a84c-218636edac73
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: dca6d7e6-fcae-4877-bd91-11db5fcd9202
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ChangeLogId
+		dataType: string
+		isHidden
+		lineageTag: fdd7533c-f24b-4807-9a52-0636969d2b15
+		summarizeBy: none
+		sourceColumn: ChangeLogId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column OldValue
+		dataType: string
+		isHidden
+		lineageTag: 9f41dedb-fad9-4882-adc2-8227f9fa968b
+		summarizeBy: none
+		sourceColumn: OldValue
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column NewValue
+		dataType: string
+		isHidden
+		lineageTag: f0183e39-d2bb-41cc-89c1-2aa69e3bd0b1
+		summarizeBy: none
+		sourceColumn: NewValue
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Core ChangeLogDetails' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Core_ChangeLogDetails = Source{[Schema="Core",Item="ChangeLogDetails"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Core_ChangeLogDetails,{
+				        "Name", "ShortName", "CreatedById", "CreatedOnUTC", "ModifiedById", "ModifiedOnUTC",
+				        "OwnerId", "AssignedOnUTC", "CreatedOnDateTimeOffset", "ModifiedOnDateTimeOffset",
+				        "AssignedOnDateTimeOffset", "StateCode", "StatusCode", "TenantId"
+				    }),
+				    #"Filtered Rows" = Table.SelectRows(#"Removed Columns", each ([PropertyChanged] = "HasHabit")),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Filtered Rows",{"Id", "ChangeLogId", "NewValue", "PropertyChanged", "OldValue"}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns",{"PropertyChanged"}),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Removed Columns1",{"Id", "ChangeLogId", "OldValue", "NewValue"})
+				in
+				    #"Reordered Columns1"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

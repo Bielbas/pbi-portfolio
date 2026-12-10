@@ -1,0 +1,124 @@
+table 'Care PatientDiagnoses'
+	isHidden
+	lineageTag: 979898ef-a452-40ff-8b43-2cc74d80d657
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: d1c8cc45-d506-4bc2-a48f-135aeb2b8536
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: 9b5d17e0-f1fa-4dac-9468-1ee2ea1d8515
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiseaseCodeICD
+		dataType: string
+		isHidden
+		lineageTag: 0957e72e-dd7f-45f5-aef2-09169e2fed65
+		summarizeBy: none
+		sourceColumn: DiseaseCodeICD
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column StatusCode
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2ba23789-7e78-4bdf-a685-c45f536aad7c
+		summarizeBy: count
+		sourceColumn: StatusCode
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ICDName =
+			
+			SWITCH(
+			    TRUE(),
+			    'Care PatientDiagnoses'[DiseaseCodeICD] in {"5a10","5a10.0"}, "Type I",
+			    'Care PatientDiagnoses'[DiseaseCodeICD] in {"5a11","5a11.0"}, "Type II",
+			    BLANK()
+			)
+		isHidden
+		lineageTag: 2f5a546e-6ba5-4e64-83e5-ae17cef3e797
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PriorityFlag =
+			
+			VAR CurrentPatient ='Care PatientDiagnoses'[PatientId]
+			VAR HasTypeII =
+			    CALCULATE(
+			        COUNTROWS('Care PatientDiagnoses'),
+			        FILTER(
+			            'Care PatientDiagnoses',
+			            'Care PatientDiagnoses'[PatientId] = CurrentPatient &&
+			            'Care PatientDiagnoses'[DiseaseCodeICD] IN {"5a11","5a11.0"}
+			        )
+			    )
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    'Care PatientDiagnoses'[ICDName] = "Type II", 1,
+			    'Care PatientDiagnoses'[ICDName] = "Type I" && HasTypeII = 0, 1,
+			    0
+			)
+		isHidden
+		formatString: 0
+		lineageTag: 07b4534e-2617-4d45-8f8b-a5dbf672c765
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ICDName_ES =
+			
+			SWITCH('Care PatientDiagnoses'[ICDName],
+			"Type I", "Tipo I",
+			"Type II", "Tipo II",
+			'Care PatientDiagnoses'[ICDName])
+		isHidden
+		lineageTag: 6f3a3b80-3013-41b7-ac5d-54722e121806
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientDiagnoses' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientDiagnoses = Source{[Schema="Care",Item="PatientDiagnoses"]}[Data],
+				    #"Reordered Columns" = Table.ReorderColumns(Care_PatientDiagnoses,{"Id", "PatientId", "DiseaseCodeICD", "DiseaseId"}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns",{"DiseaseId", "Name", "OwnerId", "DiagnoseOnUTC", "Notes", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "TenantId"})
+				in
+				    #"Removed Columns1"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

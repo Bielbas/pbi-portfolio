@@ -1,0 +1,76 @@
+table xLanguages
+	isHidden
+	lineageTag: 699946e8-7b0f-48b6-a477-69ed88ddfb1b
+
+	column Language
+		dataType: string
+		isHidden
+		lineageTag: 8b3df1d8-c7af-4c3e-add4-0cb36de93907
+		summarizeBy: none
+		sourceColumn: Language
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column LanguageId
+		dataType: string
+		isHidden
+		lineageTag: be5b384d-5f8a-47ca-bf45-fcd7ce2c8ef0
+		summarizeBy: none
+		sourceColumn: LanguageId
+		sortByColumn: SortOrder
+
+		changedProperty = SortByColumn
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column DefaultCulture
+		dataType: string
+		isHidden
+		lineageTag: 386626b2-b2aa-49a6-9b25-670897969856
+		summarizeBy: none
+		sourceColumn: DefaultCulture
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column SortOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: aba52086-0f10-4bfd-997a-7ee1d59faa9e
+		summarizeBy: sum
+		sourceColumn: SortOrder
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition xLanguages = m
+		mode: import
+		source =
+				let
+				  LanguagesTable = #table(type table [
+				    Language = text,
+				    LanguageId = text,
+				    DefaultCulture = text,
+				    SortOrder = number
+				  ], {
+				    {"English", "en", "en-US", 0 },
+				    {"Spanish", "es", "es-ES", 1 }
+				  }),
+				  SortedRows = Table.Sort(LanguagesTable,{{"SortOrder", Order.Ascending}}),
+				  QueryOutput = Table.TransformColumnTypes(SortedRows,{{"SortOrder", Int64.Type}})
+				in
+				  QueryOutput
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

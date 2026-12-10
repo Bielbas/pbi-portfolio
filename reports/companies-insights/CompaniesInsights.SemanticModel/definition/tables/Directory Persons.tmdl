@@ -1,0 +1,292 @@
+table 'Directory Persons'
+	isHidden
+	lineageTag: 2fa7e471-f4b8-4e79-99d6-2d096453ef15
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 9841b2f1-6853-48e7-8326-0bf93229f7c0
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Birthdate
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 5fc95cae-620a-4128-b403-19cd9afbf55b
+		summarizeBy: none
+		sourceColumn: Birthdate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column PrimaryEmailAddress
+		dataType: string
+		isHidden
+		lineageTag: c7b49e2c-5577-444c-a57c-8584d072ae61
+		summarizeBy: none
+		sourceColumn: PrimaryEmailAddress
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyId
+		dataType: string
+		isHidden
+		lineageTag: 22595563-90bf-4ae1-97e2-21f32624c46f
+		summarizeBy: none
+		sourceColumn: CompanyId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Age
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a90e0c25-97b4-4f85-bfc3-d32f054b7890
+		summarizeBy: sum
+		sourceColumn: Age
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column AgeBins
+		dataType: string
+		isHidden
+		lineageTag: e5ef3fd2-055b-409e-87ef-26afe67c3ba2
+		summarizeBy: none
+		sourceColumn: AgeBins
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column GovernmentId
+		dataType: string
+		isHidden
+		lineageTag: 8578e2e6-9b14-4f75-9b65-af267821ee13
+		summarizeBy: none
+		sourceColumn: GovernmentId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column OnboardingCreatedUTC = ```
+			
+			VAR _GovID =
+			    SUBSTITUTE(
+			        TRIM( UPPER( FORMAT('Directory Persons'[GovernmentID], "" ) ) ),
+			        UNICHAR(160), ""
+			    )
+			VAR _OnboardingCreated =
+			    MAXX(
+			        FILTER(
+			            'Support EnrollmentRequests',
+			            SUBSTITUTE(
+			                TRIM( UPPER( FORMAT('Support EnrollmentRequests'[GovernmentID], "" ) ) ),
+			                UNICHAR(160), ""
+			            ) = _GovID
+			        ),
+			        'Support EnrollmentRequests'[CreatedOnUTC]
+			    )
+			VAR _FallbackLogin =
+			    LOOKUPVALUE(
+			        'Core Users'[FirstEverLogin],
+			        'Core Users'[PersonId],
+			        'Directory Persons'[Id]
+			    )
+			RETURN
+			IF(
+			    NOT ISBLANK(_OnboardingCreated),
+			    _OnboardingCreated,
+			    _FallbackLogin
+			)
+			
+			```
+		isHidden
+		formatString: Long Date
+		lineageTag: 50e2777c-e8e8-44b0-8f15-90bbdca6231c
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column MobilePhone
+		dataType: string
+		isHidden
+		lineageTag: 01febcbd-206f-4337-a753-10822716fd8d
+		summarizeBy: none
+		sourceColumn: MobilePhone
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		isHidden
+		lineageTag: a820294e-d725-4f60-95a2-b52d496de789
+		summarizeBy: none
+		sourceColumn: Name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column AgeBins_Es = IF('Directory Persons'[AgeBins] = "Not specified", "No especificado", 'Directory Persons'[AgeBins])
+		isHidden
+		lineageTag: 1f78869d-200a-41e6-bd3f-f2018d2cfbdf
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Directory Persons' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Directory_Persons = Source{[Schema="Directory", Item="Persons"]}[Data],
+				    // Members on this plan term belong to the free tier and are reported under a virtual company
+				    TargetPlanTermId = "6E2A9C47-1B58-4D03-A7F6-3C9D0E5B8A21",
+				    PlanTermMatches =
+				        Table.SelectRows(
+				            #"Care PatientPlanTerms",
+				            each Text.Upper(Text.From([PlanTermId])) = TargetPlanTermId
+				        ),
+				    TargetPatientIds = List.Buffer(List.Distinct(PlanTermMatches[PatientId])),
+				    PatientMatches =
+				        Table.SelectRows(
+				            #"Care Patients",
+				            each List.Contains(TargetPatientIds, [Id])
+				        ),
+				    TargetPersonIds = List.Buffer(List.Distinct(PatientMatches[PersonId])),
+				    RemovedColumns =
+				        Table.RemoveColumns(
+				            Directory_Persons,
+				            {
+				                "AcceptedTermsAndConditions",
+				                "AllowMarketingEmails"
+				            }
+				        ),
+				    ReorderedColumns =
+				        Table.ReorderColumns(
+				            RemovedColumns,
+				            {
+				                "Id",
+				                "Birthdate",
+				                "Gender",
+				                "MobilePhone",
+				                "PrimaryEmailAddress",
+				                "Name",
+				                "CreatedOnUTC",
+				                "ModifiedOnUTC",
+				                "StateCode",
+				                "StatusCode",
+				                "TenantId",
+				                "CompanyId"
+				            }
+				        ),
+				    RemovedColumns1 =
+				        Table.RemoveColumns(
+				            ReorderedColumns,
+				            {
+				                "CreatedOnUTC",
+				                "ModifiedOnUTC",
+				                "StateCode",
+				                "StatusCode",
+				                "TenantId",
+				                "Gender"
+				            }
+				        ),
+				    ChangedType =
+				        Table.TransformColumnTypes(
+				            RemovedColumns1,
+				            {{"Birthdate", type date}}
+				        ),
+				    InsertedAge =
+				        Table.AddColumn(
+				            ChangedType,
+				            "Age",
+				            each
+				                let
+				                    Today = Date.From(DateTime.LocalNow()),
+				                    Birth = [Birthdate],
+				                    Years = Date.Year(Today) - Date.Year(Birth),
+				                    HasHadBirthday =
+				                        Date.Month(Today) > Date.Month(Birth)
+				                        or (
+				                            Date.Month(Today) = Date.Month(Birth)
+				                            and Date.Day(Today) >= Date.Day(Birth)
+				                        )
+				                in
+				                    if Birth = null then null
+				                    else if HasHadBirthday then Years else Years - 1,
+				            Int64.Type
+				        ),
+				    AddedAgeBins =
+				        Table.AddColumn(
+				            InsertedAge,
+				            "AgeBins",
+				            each
+				                if [Age] = null then "Not specified"
+				                else if [Age] <= 20 then "18-20"
+				                else if [Age] <= 30 then "21-30"
+				                else if [Age] <= 40 then "31-40"
+				                else if [Age] <= 50 then "41-50"
+				                else if [Age] <= 60 then "51-60"
+				                else if [Age] <= 70 then "61-70"
+				                else if [Age] <= 80 then "71-80"
+				                else if [Age] <= 90 then "81-90"
+				                else "91+",
+				            type text
+				        ),
+				    ReplacedValue =
+				        Table.ReplaceValue(
+				            AddedAgeBins,
+				            null,
+				            "B2C",
+				            Replacer.ReplaceValue,
+				            {"CompanyId"}
+				        ),
+				    #"Replaced Value" = Table.ReplaceValue(ReplacedValue,"-","",Replacer.ReplaceText,{"GovernmentId"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value",null,"--",Replacer.ReplaceValue,{"MobilePhone"}),
+				    OverrideCompany =
+				        Table.ReplaceValue(
+				            #"Replaced Value1",
+				            each [CompanyId],
+				            each if List.Contains(TargetPersonIds, [Id]) then "Retalia - Free" else [CompanyId],
+				            Replacer.ReplaceValue,
+				            {"CompanyId"}
+				        )
+				in
+				    OverrideCompany
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "9db16d99b3900ce06359",
+      "displayName": "Toggle Health",
+      "children": [
+        "6e49e625bddf82363d6d"
+      ]
+    },
+    {
+      "name": "ec2d4736ebde5ab3f6b2"
+    },
+    {
+      "name": "5c765738b47360f89815",
+      "displayName": "Toggle Glucose",
+      "children": [
+        "bfaace29042ae1ef1ee8"
+      ]
+    },
+    {
+      "name": "44880399687fa14d1860"
+    },
+    {
+      "name": "f110b3daefe277e3d8d1",
+      "displayName": "Toggle Weight",
+      "children": [
+        "8045dab8ec5de78fc307"
+      ]
+    },
+    {
+      "name": "9a60b570bb7c79b5b332"
+    },
+    {
+      "name": "c1fc241d163639814e69",
+      "displayName": "Switch Activity",
+      "children": [
+        "8c4724d799b87844474b",
+        "9b47f4d8b858423c49ad"
+      ]
+    },
+    {
+      "name": "319008cc5380b2ba1a15",
+      "displayName": "Toggle Diabetes",
+      "children": [
+        "8f8dd3ba5e2c38de8064"
+      ]
+    },
+    {
+      "name": "74e4198acc84a80eeb90"
+    }
+  ]
+}

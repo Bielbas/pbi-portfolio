@@ -1,0 +1,1008 @@
+table 'Translated Localized Labels'
+	isHidden
+	lineageTag: 81300465-1dc6-4639-a3bf-0542a87aa368
+
+	measure 'Gender distribution Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Distribución de género",
+			   "es-419", "Distribución de género",
+			   "Gender distribution"
+			)
+		isHidden
+		lineageTag: e24ae989-ce62-44db-8632-7227df550427
+
+	measure 'Distribution by age group Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Distribución por grupos de edad",
+			   "es-419", "Distribución por grupos de edad",
+			   "Distribution by age group"
+			)
+		isHidden
+		lineageTag: 38fb107f-1e66-49bb-8f04-446f481dd04c
+
+	measure 'Users share by plan Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Los usuarios comparten por plan",
+			   "es-419", "Los usuarios comparten por plan",
+			   "Users share by plan"
+			)
+		isHidden
+		lineageTag: 3b814af2-ba0f-4dcc-a4a8-cb72e318dfb5
+
+	measure 'Stages progression Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Progresión de etapas",
+			   "es-419", "Progresión de etapas",
+			   "Stages progression"
+			)
+		isHidden
+		lineageTag: d23a5026-cabe-4155-bb0b-a8634853d2d8
+
+	measure 'Deactivated Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Desactivado",
+			   "es-419", "Desactivado",
+			   "Deactivated"
+			)
+		isHidden
+		lineageTag: fd0b98c5-ef86-407e-8b22-b3004b6a2303
+
+	measure 'Onboarded Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "INCORPORADO",
+			   "es-419", "INCORPORADO",
+			   "ONBOARDED"
+			)
+		isHidden
+		lineageTag: 4b3da761-b297-4fa2-aed8-790433d04fe7
+
+	measure 'updated at Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "actualizado en",
+			   "es-419", "actualizado en",
+			   "updated at"
+			)
+		isHidden
+		lineageTag: 385132b5-5ea8-4b12-ae40-169572c07f3f
+
+	measure 'Latest data refresh Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Última actualización de datos",
+			   "es-419", "Última actualización de datos",
+			   "Latest data refresh"
+			)
+		isHidden
+		lineageTag: cc611d11-6f19-4f91-aa25-9266ed27d3ec
+
+	measure 'Data is refreshed once every two hours time above is UTC time Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Los datos se actualizan cada dos horas; la hora indicada arriba es UTC",
+			   "es-419", "Los datos se actualizan cada dos horas; la hora indicada arriba es UTC",
+			   "Data is refreshed once every two hours time above is UTC time"
+			)
+		isHidden
+		lineageTag: 3a2545f6-dddc-4808-8ec5-25cd7412ebda
+
+	measure 'testers Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "probadores",
+			   "es-419", "probadores",
+			   "testers"
+			)
+		isHidden
+		lineageTag: b7a93a39-a741-4ba8-b21b-be0dc579ae88
+
+	measure 'active Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "activo",
+			   "es-419", "activo",
+			   "active"
+			)
+		isHidden
+		lineageTag: e88d6368-d145-46fe-a562-78095f8fda32
+
+	measure 'total Label' = "total"
+		isHidden
+		lineageTag: 899f3a08-7737-4f56-bd2c-eff1a9a24289
+
+	measure 'Companies Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Empresas",
+			   "es-419", "Empresas",
+			   "Companies"
+			)
+		isHidden
+		lineageTag: 3794933f-4065-4326-b133-667ec89a7d62
+
+	measure 'Login activity Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Inicio de sesión",
+			   "es-419", "Inicio de sesión",
+			   "Login activity"
+			)
+		isHidden
+		lineageTag: e21a5d64-6833-443a-9911-d967aab8a143
+
+	measure 'Weekly Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Semanal",
+			   "es-419", "Semanal",
+			   "Weekly"
+			)
+		isHidden
+		lineageTag: 88840877-c221-443a-a7f9-c188d7d2d815
+
+	measure 'Monthly Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Mensual",
+			   "es-419", "Mensual",
+			   "Monthly"
+			)
+		isHidden
+		lineageTag: 339bc7f6-ed5b-45a7-b047-2881a802f63b
+
+	measure 'users went to Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Los usuarios fueron a",
+			   "es-419", "Los usuarios fueron a",
+			   "users went to"
+			)
+		isHidden
+		lineageTag: ce6381ce-13d7-4744-a6dc-99b9224a7e67
+
+	measure 'and registered Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "y se registraron",
+			   "es-419", "y se registraron",
+			   "and registered"
+			)
+		isHidden
+		lineageTag: 5e04f32b-cc61-4df6-bc3f-9c667aec434a
+
+	measure 'Stage progression Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Progresión de etapa",
+			   "es-419", "Progresión de etapa",
+			   "Stage progression"
+			)
+		isHidden
+		lineageTag: 5e20147d-3eb6-4279-8eb3-0369bc64cbe9
+
+	measure 'share of active users Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Porcentaje de usuarios activos",
+			   "es-419", "Porcentaje de usuarios activos",
+			   "share of active users"
+			)
+		isHidden
+		lineageTag: 03e09a0a-bb04-4246-8416-22fbd437a755
+
+	measure 'coming soon Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "muy pronto",
+			   "es-419", "muy pronto",
+			   "coming soon"
+			)
+		isHidden
+		lineageTag: c97685ce-3d76-4f61-b276-9b5b38723c90
+
+	measure '30-days average steps Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "promedio de pasos de 30 días",
+			   "es-419", "promedio de pasos de 30 días",
+			   "30-days average steps"
+			)
+		isHidden
+		lineageTag: ef1399f2-d874-4c65-b55b-db61a7b5c66b
+
+	measure 'Food photos Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Fotos de comida",
+			   "es-419", "Fotos de comida",
+			   "Food photos"
+			)
+		isHidden
+		lineageTag: cea41aa8-5523-4e69-a9d1-8ae79168b54a
+
+	measure 'Weight measurements Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "ResultValues de peso",
+			   "es-419", "ResultValues de peso",
+			   "Weight measurements"
+			)
+		isHidden
+		lineageTag: 5f0b3f2e-a53f-4100-89f5-1281e8ab5e94
+
+	measure 'Mood records Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Registros de estado de ánimo",
+			   "es-419", "Registros de estado de ánimo",
+			   "Mood records"
+			)
+		isHidden
+		lineageTag: a7aea315-01d0-4ab3-8c15-64114626e051
+
+	measure 'Weight change Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Cambio de peso",
+			   "es-419", "Cambio de peso",
+			   "Weight change"
+			)
+		isHidden
+		lineageTag: 2021cbef-9be9-4056-97b3-ca8dfa00c01e
+
+	measure 'Mood distribution Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Distribución del estado de ánimo",
+			   "es-419", "Distribución del estado de ánimo",
+			   "Mood distribution"
+			)
+		isHidden
+		lineageTag: a971f9db-02ea-4840-8f14-7665938717d1
+
+	measure 'avg monthly food photos uploaded Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Prom. mensual de fotos de comida subidas",
+			   "es-419", "Prom. mensual de fotos de comida subidas",
+			   "avg monthly food photos uploaded"
+			)
+		isHidden
+		lineageTag: ae162500-862d-49a3-949c-766a61574842
+
+	measure 'based on active users Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Basado en usuarios activos",
+			   "es-419", "Basado en usuarios activos",
+			   "Based on active users"
+			)
+		isHidden
+		lineageTag: 340a1282-1150-4a32-b5b7-a16e157ebaf9
+
+	measure 'based on all activated users Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Basado en todos los usuarios",
+			   "es-419", "Basado en todos los usuarios",
+			   "Based on all activated users"
+			)
+		isHidden
+		lineageTag: abe053fb-95a5-4240-bad8-49c35fb7e200
+
+	measure 'of users declare smoking Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "de usuarios declaran fumar",
+			   "es-419", "de usuarios declaran fumar",
+			   "of users declare smoking"
+			)
+		isHidden
+		lineageTag: 9bd845d3-3331-4daa-ac08-9260b4dbcf38
+
+	measure 'of users declare drinking Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "de usuarios declaran beber alcohol",
+			   "es-419", "de usuarios declaran beber alcohol",
+			   "of users declare drinking"
+			)
+		isHidden
+		lineageTag: 308753ea-5c42-45f4-88a5-86f49f32d0fc
+
+	measure 'users have elevated cholesterol Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "usuarios tienen colesterol elevado",
+			   "es-419", "usuarios tienen colesterol elevado",
+			   "users have elevated cholesterol"
+			)
+		isHidden
+		lineageTag: 63070147-3e56-46f3-ac93-d3444093ba23
+
+	measure 'users with BP in norm Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "usuarios con presión arterial normal",
+			   "es-419", "usuarios con presión arterial normal",
+			   "users with BP in norm"
+			)
+		isHidden
+		lineageTag: 006625cb-6d70-4856-927c-cf64c5136836
+
+	measure 'avg Hba1c change during program Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "cambio promedio de HbA1c durante el programa",
+			   "es-419", "cambio promedio de HbA1c durante el programa",
+			   "avg Hba1c change during program"
+			)
+		isHidden
+		lineageTag: f7b96483-4ffc-4786-bb02-7f18364e2af0
+
+	measure 'for all filtered users Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "para todos los usuarios filtrados",
+			   "es-419", "para todos los usuarios filtrados",
+			   "for all filtered users"
+			)
+		isHidden
+		lineageTag: ba84f446-50cb-4993-b743-bbc4c732f426
+
+	measure 'first Hba1c Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "primer HbA1c",
+			   "es-419", "primer HbA1c",
+			   "first Hba1c"
+			)
+		isHidden
+		lineageTag: db1df3d5-a91c-41a3-8a50-d2c18f95491d
+
+	measure 'currentHba1c Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "HbA1c actual",
+			   "es-419", "HbA1c actual",
+			   "current Hba1c"
+			)
+		isHidden
+		lineageTag: 03dd1308-d5a2-4652-b728-9e5d949219af
+
+	measure 'first BP Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "primera PA",
+			   "es-419", "primera PA",
+			   "first BP"
+			)
+		isHidden
+		lineageTag: 9f21e3cf-9f8e-43c1-b893-9bd82afb23c5
+
+	measure 'current BP Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "actual PA",
+			   "es-419", "actual PA",
+			   "current BP"
+			)
+		isHidden
+		lineageTag: e8d64df7-fac9-4aa9-b6d9-ecac7fb1e857
+
+	measure 'Lab tests added Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Pruebas de laboratorio añadidas",
+			   "es-419", "Pruebas de laboratorio añadidas",
+			   "Lab tests added"
+			)
+		isHidden
+		lineageTag: ea85af32-7061-4325-a673-d42627157301
+
+	measure 'Gender: Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Género:",
+			   "es-419", "Género:",
+			   "Gender:"
+			)
+		isHidden
+		lineageTag: e3881422-896d-4cce-89bb-32879f01d583
+
+	measure 'Age: Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Edad:",
+			   "es-419", "Edad:",
+			   "Age:"
+			)
+		isHidden
+		lineageTag: b9cb91fb-476f-4fa3-ac8a-d729217f34be
+
+	measure 'Plan: Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Plan:",
+			   "es-419", "Plan:",
+			   "Plan:"
+			)
+		isHidden
+		lineageTag: 4955591e-f8bd-4519-b52c-b6bde97090b5
+
+	measure 'Stage: Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Etapa:",
+			   "es-419", "Etapa:",
+			   "Stage:"
+			)
+		isHidden
+		lineageTag: e6d13dfc-5b39-4fba-9219-a2c0e6c4b7bb
+
+	measure 'Average lipid results {mg/dL} Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Resultados promedio de lípidos {mg/dL}",
+			   "es-419", "Resultados promedio de lípidos {mg/dL}",
+			   "Average lipid results {mg/dL}"
+			)
+		isHidden
+		lineageTag: dd0e6146-3188-4db7-b99f-1c95a843344f
+
+	measure 'share of total {%} Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "porcentaje del total {%}",
+			   "es-419", "porcentaje del total {%}",
+			   "share of total {%}"
+			)
+		isHidden
+		lineageTag: 4eb1f680-fc57-4ad4-b540-b2ca09884a33
+
+	measure 'BMI share Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Distribución del IMC",
+			   "es-419", "Distribución del IMC",
+			   "BMI share"
+			)
+		isHidden
+		lineageTag: d90e1698-5adb-4633-b17d-84f99cc12f5d
+
+	measure 'with overweight Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "con sobrepeso",
+			   "es-419", "con sobrepeso",
+			   "with overweight"
+			)
+		isHidden
+		lineageTag: 0ae8bd6f-80b7-4f0e-9362-07dcce8936c5
+
+	measure 'with obesity Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "con obesidad",
+			   "es-419", "con obesidad",
+			   "with obesity"
+			)
+		isHidden
+		lineageTag: 82c3f051-3637-451a-9d5f-5d98df0865b8
+
+	measure 'BMI change during program Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "cambio de IMC durante el programa",
+			   "es-419", "cambio de IMC durante el programa",
+			   "BMI change during program"
+			)
+		isHidden
+		lineageTag: 93a79942-85b4-4478-b816-d11147ab4f7e
+
+	measure 'by weekday Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "por día de la semana",
+			   "es-419", "por día de la semana",
+			   "by weekday"
+			)
+		isHidden
+		lineageTag: bad331e8-7e44-4e6e-a14d-5f82876ff6f2
+
+	measure 'first BMI Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "primer IMC",
+			   "es-419", "primer IMC",
+			   "first BMI"
+			)
+		isHidden
+		lineageTag: 6747096a-be4a-40ad-b24d-b857734162be
+
+	measure 'current BMI Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "IMC actual",
+			   "es-419", "IMC actual",
+			   "current BMI"
+			)
+		isHidden
+		lineageTag: 31bf7efd-71a7-4357-a498-8de8462b832f
+
+	measure 'Share of users with BMI in norm Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Porcentaje de usuarios con IMC normal",
+			   "es-419", "Porcentaje de usuarios con IMC normal",
+			   "Share of users with BMI in norm"
+			)
+		isHidden
+		lineageTag: dbe71b1f-c553-41c2-b16a-382519d3475d
+
+	measure 'FSL sensors Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Sensores FSL",
+			   "es-419", "Sensores FSL",
+			   "FSL sensors"
+			)
+		isHidden
+		lineageTag: 785037ec-6a9d-4f35-9ec2-efaef885cb02
+
+	measure 'Sensors Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Sensores",
+			   "es-419", "Sensores",
+			   "Sensors"
+			)
+		isHidden
+		lineageTag: f24ccbd9-d344-4867-a3ce-fd9949cd6071
+
+	measure 'Selected period Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Período seleccionado",
+			   "es-419", "Período seleccionado",
+			   "Selected period"
+			)
+		isHidden
+		lineageTag: a360a8ab-65ea-4714-b438-75a3815ddc8d
+
+	measure 'Manual avg glucose over time Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Glucosa manual promedio en el tiempo",
+			   "es-419", "Glucosa manual promedio en el tiempo",
+			   "Manual avg glucose over time"
+			)
+		isHidden
+		lineageTag: e5c6d59f-b5b5-4723-93d0-e02c8e58daf9
+
+	measure 'last 12 months Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "últimos 12 meses",
+			   "es-419", "últimos 12 meses",
+			   "last 12 months"
+			)
+		isHidden
+		lineageTag: cb2df89f-8e5d-47bc-9d94-fdedcaf50568
+
+	measure 'Time in Ranges {FSL} Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Tiempo en rangos {FSL}",
+			   "es-419", "Tiempo en rangos {FSL}",
+			   "Time in Ranges {FSL}"
+			)
+		isHidden
+		lineageTag: 5d883ba5-f0be-433c-bbc9-68d2b3f43c8c
+
+	measure 'average FSL glucose Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "glucosa promedio FSL",
+			   "es-419", "glucosa promedio FSL",
+			   "average FSL glucose"
+			)
+		isHidden
+		lineageTag: 1d356bf3-9106-4448-bf2d-526caf92da5b
+
+	measure 'average capillary glucose Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "glucosa capilar promedio",
+			   "es-419", "glucosa capilar promedio",
+			   "average capillary glucose"
+			)
+		isHidden
+		lineageTag: 5ae52c52-f77b-4049-a5fd-693ebc082179
+
+	measure 'users with diagnosed diabetes ( of total) Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "usuarios con diabetes diagnosticada",
+			   "es-419", "usuarios con diabetes diagnosticada",
+			   "users with diagnosed diabetes"
+			)
+		isHidden
+		lineageTag: 67a34bc8-c914-4070-80f5-afbbe23b60da
+
+	measure 'potentially with diabetes Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "potencialmente con diabetes",
+			   "es-419", "potencialmente con diabetes",
+			   "potentially with diabetes"
+			)
+		isHidden
+		lineageTag: c9bc99cf-cf4d-46ef-b741-208f60d6827b
+
+	measure 'users declared to have diabetes ( of total) Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "usuarios declararon tener diabetes",
+			   "es-419", "usuarios declararon tener diabetes",
+			   "users declared to have diabetes"
+			)
+		isHidden
+		lineageTag: f7e7862d-8032-4fed-bfa8-964d7417f26d
+
+	measure 'of them were diagnosed Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "de ellos fueron diagnosticados",
+			   "es-419", "de ellos fueron diagnosticados",
+			   "of them were diagnosed"
+			)
+		isHidden
+		lineageTag: 1519494f-c1fb-4765-833d-6c52924e84f1
+
+	measure 'Diagnosed diabetes Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Diabetes diagnosticada",
+			   "es-419", "Diabetes diagnosticada",
+			   "Diagnosed diabetes"
+			)
+		isHidden
+		lineageTag: 574d7a45-9001-4790-8167-58854a09aab8
+
+	measure 'Declared diabetes Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Diabetes declarada",
+			   "es-419", "Diabetes declarada",
+			   "Declared diabetes"
+			)
+		isHidden
+		lineageTag: d56c7fdb-4803-4cdb-b101-68ecdf863e5d
+
+	measure 'average latest results for diagnosed diabetes Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "resultado promedio más reciente para diabetes diagnosticada",
+			   "es-419", "resultado promedio más reciente para diabetes diagnosticada",
+			   "average latest results for diagnosed diabetes"
+			)
+		isHidden
+		lineageTag: 35abc349-dfae-492c-930f-5cc97aeb1933
+
+	measure 'average latest result for declared diabetes Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "resultado promedio más reciente para diabetes declarada",
+			   "es-419", "resultado promedio más reciente para diabetes declarada",
+			   "average latest result for declared diabetes"
+			)
+		isHidden
+		lineageTag: f471ef90-1be3-4c38-9168-1ad1c6da49b6
+
+	measure 'capillary glucose Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "glucosa capilar",
+			   "es-419", "glucosa capilar",
+			   "capillary glucose"
+			)
+		isHidden
+		lineageTag: d9ec0286-79c9-4614-a3a1-7de78ce6aabf
+
+	measure 'Medora diagnosis Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Diagnóstico Medora",
+			   "es-419", "Diagnóstico Medora",
+			   "Medora diagnosis"
+			)
+		isHidden
+		lineageTag: 8e53397f-bc13-4544-b278-cd4cf4747df8
+
+	measure 'Self diagnosis Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Autodiagnóstico",
+			   "es-419", "Autodiagnóstico",
+			   "Self diagnosis"
+			)
+		isHidden
+		lineageTag: abee6b0a-2356-4b6d-a56f-61eefca9905e
+
+	measure 'of total) Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "del total)",
+			   "es-419", "del total)",
+			   "of total)"
+			)
+		isHidden
+		lineageTag: 5b271ab7-9f9f-4b7d-aaf0-e0aa86b1fd86
+
+	measure 'with diagnosed diabetes type II Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "con diabetes tipo 2 diagnosticada",
+			   "es-419", "con diabetes tipo 2 diagnosticada",
+			   "with diagnosed diabetes type II"
+			)
+		isHidden
+		lineageTag: ab66bfa6-0a64-4594-9e0c-b7affcc0116e
+
+	measure 'diabetes added Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "diabetes añadida",
+			   "es-419", "diabetes añadida",
+			   "diabetes added"
+			)
+		isHidden
+		lineageTag: 9471527f-b407-4a35-93bc-36a469c387d1
+
+	measure 'total records Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "glucosa capilar",
+			   "es-419", "glucosa capilar",
+			   "total records"
+			)
+		isHidden
+		lineageTag: 9eeeac0c-b7fc-4170-9b9e-c00470de126d
+
+	measure 'last 6 months Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "últimos 6 meses",
+			   "es-419", "últimos 6 meses",
+			   "last 6 months"
+			)
+		isHidden
+		lineageTag: 0a88c7e3-6c2a-418b-9be2-3b5b74fee4d1
+
+	measure 'for users with two Hba1c measures Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "para usuarios con dos mediciones de HbA1c",
+			   "es-419", "para usuarios con dos mediciones de HbA1c",
+			   "for users with two Hba1c measures"
+			)
+		isHidden
+		lineageTag: 02199dba-4248-4d8b-9cac-c44c073b6b99
+
+	measure 'with at least one Hba1c Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "con al menos una HbA1c",
+			   "es-419", "con al menos una HbA1c",
+			   "with at least one Hba1c"
+			)
+		isHidden
+		lineageTag: dfd53cfb-4509-497d-86cf-3b43ea7644e4
+
+	measure 'avg Hba1c (latest measures) Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "promedio de HbA1c (últimas mediciones)",
+			   "es-419", "promedio de HbA1c (últimas mediciones)",
+			   "avg Hba1c (latest measures)"
+			)
+		isHidden
+		lineageTag: 58c8dd50-d717-4eb8-b81b-179d3642d745
+
+	measure 'Pending licenses Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Licencias pendientes",
+			   "es-419", "Licencias pendientes",
+			   "Awaiting onboarding"
+			)
+		isHidden
+		lineageTag: 198e1f30-0f21-4abc-b2f8-2909419aba08
+
+	measure 'users awaiting first interaction with the app Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Usuarios a la espera de su primera interacción con la aplicación",
+			   "es-419", "Usuarios a la espera de su primera interacción con la aplicación",
+			   "users awaiting first interaction with the app"
+			)
+		isHidden
+		lineageTag: d6d41809-370c-40e3-80a4-945d9a17562a
+
+	measure 'average users steps Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "promedio de pasos de los usuarios",
+			   "es-419", "promedio de pasos de los usuarios",
+			   "average users steps"
+			)
+		isHidden
+		lineageTag: 99679a3b-8579-4eea-8d03-0adef52e727a
+
+	measure 'based only on users that allowed to share their steps from health related apps Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "promedio de pasos - usuarios con permisos para compartir datos de apps de salud",
+			   "es-419", "promedio de pasos - usuarios con permisos para compartir datos de apps de salud",
+			   "average users steps - based only on users that allowed to share their steps from health related apps"
+			)
+		isHidden
+		lineageTag: d6d74971-0284-4af8-9156-bf65d92cd891
+
+	measure 'Percentage change Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "cambio porcentual",
+			   "es-419", "cambio porcentual",
+			   "Percentage change"
+			)
+		isHidden
+		lineageTag: 047ac188-9bbe-4fd0-bd2b-0acae430e86a
+
+	measure 'showing the percentage change of average steps vs previous month Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "cambio porcentual - mostrando el cambio porcentual de los pasos promedio vs el mes anterior",
+			   "es-419", "cambio porcentual - mostrando el cambio porcentual de los pasos promedio vs el mes anterior",
+			   "Percentage change - showing the percentage change of average steps vs previous month"
+			)
+		isHidden
+		lineageTag: d9787943-6649-484f-a92d-ed43b6158c6e
+
+	measure 'users shared their steps Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "usuarios compartieron sus pasos",
+			   "es-419", "usuarios compartieron sus pasos",
+			   "users shared their steps"
+			)
+		isHidden
+		lineageTag: 6f8a45e0-6590-4707-9ff7-ad1c8f4d97d4
+
+	measure 'users had steps in last 30-days Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "usuarios tuvieron pasos en los últimos 30 días",
+			   "es-419", "usuarios tuvieron pasos en los últimos 30 días",
+			   "users had steps in last 30-days"
+			)
+		isHidden
+		lineageTag: ce6feaa2-6ba2-47d8-a079-99b2212d5ca9
+
+	measure 'Blood pressure norm is set to 120/80 mmHg Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Presión arterial normal se define 120/80 mmHg",
+			   "es-419", "Presión arterial normal se define 120/80 mmHg",
+			   "Blood pressure norm is set to 120/80 mmHg"
+			)
+		isHidden
+		lineageTag: 5388bf32-a9c9-416a-ae56-f5dc97f350e1
+
+	measure 'Only users with at least 2 blood pressure measurements are counted Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Solo se cuentan usuarios con al menos 2 mediciones de presión arterial",
+			   "es-419", "Solo se cuentan usuarios con al menos 2 mediciones de presión arterial",
+			   "Only users with at least 2 blood pressure measurements are counted"
+			)
+		isHidden
+		lineageTag: 37362937-5a91-43fb-a04e-3ab10e77a1b7
+
+	measure 'users with at least two blood pressures Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "con al menos 2 mediciones de presión arterial",
+			   "es-419", "con al menos 2 mediciones de presión arterial",
+			   "users with at least two blood pressures"
+			)
+		isHidden
+		lineageTag: d1172e06-3744-45ac-be45-b066ec44a601
+
+	measure 'Habits - calculated based on people that declared to have or do not have the habit vs all filtered users Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "Hábitos - calculados en base a personas que declararon tener o no tener el hábito vs todos los usuarios filtrados",
+			   "es-419", "Hábitos - calculados en base a personas que declararon tener o no tener el hábito vs todos los usuarios filtrados",
+			   "Habits - calculated based on people that declared to have or do not have the habit vs all filtered users"
+			)
+		isHidden
+		lineageTag: 5cc37ae9-229d-4575-8699-35365cff59ac
+
+	measure 'users responded to smoking Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "usuarios respondieron sobre fumar",
+			   "es-419", "usuarios respondieron sobre fumar",
+			   "users responded to smoking"
+			)
+		isHidden
+		lineageTag: e4efa85f-3192-4799-b73b-5166128bea72
+
+	measure 'users responded to drinking Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "usuarios respondieron sobre consumo de alcohol",
+			   "es-419", "usuarios respondieron sobre consumo de alcohol",
+			   "users responded to drinking"
+			)
+		isHidden
+		lineageTag: 2271a735-4ca0-47cb-b441-3dee2b503e92
+
+	measure 'BMI changes - are based on users with at least 2 weight records Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "cambios de IMC - basados en usuarios con al menos 2 registros de peso",
+			   "es-419", "cambios de IMC - basados en usuarios con al menos 2 registros de peso",
+			   "BMI changes - are based on users with at least 2 weight records"
+			)
+		isHidden
+		lineageTag: 1ffd99c9-a309-44a1-887f-72329ee636dc
+
+	measure 'Hba1c change during program - based only on users that have a minimum of two hba1c records Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "cambio de HbA1c - basado solo en usuarios con al menos dos registros de HbA1c",
+			   "es-419", "cambio de HbA1c - basado solo en usuarios con al menos dos registros de HbA1c",
+			   "Hba1c change during program - based only on users that have a minimum of two hba1c records"
+			)
+		isHidden
+		lineageTag: 48d7fc2c-cfb1-466a-b362-fc3a8aa22397
+
+	measure 'Diagnosed diabetes - users that were diagnosed with ICD-11 diabetes codes: Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "diabetes diagnosticada - usuarios diagnosticados con códigos ICD-11 de diabetes",
+			   "es-419", "diabetes diagnosticada - usuarios diagnosticados con códigos ICD-11 de diabetes",
+			   "Diagnosed diabetes - users that were diagnosed with ICD-11 diabetes codes:"
+			)
+		isHidden
+		lineageTag: 0133f1cd-7671-44f3-88b7-fa172b733152
+
+	measure 'Declared diabetes - users that declared to have either type I or type II of diabetes  Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "diabetes declarada - usuarios que declararon tener diabetes tipo I o II",
+			   "es-419", "diabetes declarada - usuarios que declararon tener diabetes tipo I o II",
+			   "Declared diabetes - users that declared to have either type I or type II of diabetes "
+			)
+		isHidden
+		lineageTag: df754534-9422-4881-8258-014bdee7a2d3
+
+	measure 'Average capillary glucose - based on users that added glucose manually either via gluGo or manually Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "glucosa capilar promedio - basada en usuarios que añadieron glucosa vía gluGo o manualmente",
+			   "es-419", "glucosa capilar promedio - basada en usuarios que añadieron glucosa vía gluGo o manualmente",
+			   "Average capillary glucose - based on users that added glucose manually either via gluGo or manually"
+			)
+		isHidden
+		lineageTag: dae6a4ca-d6b7-4bbd-9481-43054957c84c
+
+	measure 'Average FSL glucose - based on users that added glucose records via FSL device Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "glucosa FSL promedio - basada en usuarios que añadieron glucosa vía dispositivo FSL",
+			   "es-419", "glucosa FSL promedio - basada en usuarios que añadieron glucosa vía dispositivo FSL",
+			   "Average FSL glucose - based on users that added glucose records via FSL device"
+			)
+		isHidden
+		lineageTag: 619cc913-fce3-442f-b0d8-ab693d982768
+
+	measure 'Hypertension declare- it is a share of users that declared to have hypertension  Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "hipertensión declarada - porcentaje de usuarios que declararon tener hipertensión",
+			   "es-419", "hipertensión declarada - porcentaje de usuarios que declararon tener hipertensión",
+			   "Hypertension declare- it is a share of users that declared to have hypertension "
+			)
+		isHidden
+		lineageTag: d1efc34d-21c5-48ad-a7a6-4a2d6b1ef1ee
+
+	measure 'Hypertension diagnosed - it is a share of users with diagnosed hypertension by medical team according to ICD-11 coding Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "hipertensión diagnosticada - porcentaje de usuarios con diagnóstico médico de hipertensión según codificación ICD-11",
+			   "es-419", "hipertensión diagnosticada - porcentaje de usuarios con diagnóstico médico de hipertensión según codificación ICD-11",
+			   "Hypertension diagnosed - it is a share of users with diagnosed hypertension by medical team according to ICD-11 coding"
+			)
+		isHidden
+		lineageTag: e391ebd7-a63b-43d9-98dd-9f08ca021996
+
+	measure 'BMI share - calculated based on all users in selected company Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "proporción de IMC - calculada en base a todos los usuarios de la empresa seleccionada",
+			   "es-419", "proporción de IMC - calculada en base a todos los usuarios de la empresa seleccionada",
+			   "BMI share - calculated based on all users in selected company"
+			)
+		isHidden
+		lineageTag: f93505fc-944e-4b32-a5be-e94d20fdacaa
+
+	measure 'users added Cholesterol Total Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "usuarios añadieron colesterol total",
+			   "es-419", "usuarios añadieron colesterol total",
+			   "users added Cholesterol Total"
+			)
+		isHidden
+		lineageTag: 1780b898-3413-40da-bc4f-e75678a33828
+
+	measure 'users added HDL Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "usuarios añadieron HDL",
+			   "es-419", "usuarios añadieron HDL",
+			   "users added HDL"
+			)
+		isHidden
+		lineageTag: 3acd8479-daec-46be-872f-5d21be5eb80f
+
+	measure 'users added triglycerides Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "usuarios añadieron triglicéridos",
+			   "es-419", "usuarios añadieron triglicéridos",
+			   "users added triglycerides"
+			)
+		isHidden
+		lineageTag: 2800aa52-4a79-40e3-8bf9-cb44b8894b0f
+
+	measure 'Potential diabetes - user is being qualified as potential diabetes if was not diagnosed and have a latest hba1c over 6.5% Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "diabetes potencial - usuario clasificado como potencial diabético si no está diagnosticado y su último HbA1c es mayor al 6.5%",
+			   "es-419", "diabetes potencial - usuario clasificado como potencial diabético si no está diagnosticado y su último HbA1c es mayor al 6.5%",
+			   "Potential diabetes - user is being qualified as potential diabetes if was not diagnosed and have a latest hba1c over 6.5%"
+			)
+		isHidden
+		lineageTag: 4bad5ab3-9506-437a-80d5-baab60be25d0
+
+	measure 'change {pp} - change in habits during program in percent point Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "cambio {pp} - cambio en los hábitos durante el programa en puntos porcentuales",
+			   "es-419", "cambio {pp} - cambio en los hábitos durante el programa en puntos porcentuales",
+			   "change {pp} - change in habits during program in percent point"
+			)
+		isHidden
+		lineageTag: e18aa81a-cf6e-49eb-97cc-19696b6b71b4
+
+	measure 'change {pp} - it''s a share change of users in BMI groups in percent points Label' =
+			SWITCH(USERCULTURE(),
+			   "es-ES", "cambio {pp} - cambio en la proporción de usuarios en grupos de IMC en puntos porcentuales",
+			   "es-419", "cambio {pp} - cambio en la proporción de usuarios en grupos de IMC en puntos porcentuales",
+			   "change {pp} - it's a share change of users in BMI groups in percent points"
+			)
+		isHidden
+		lineageTag: a2efe086-a832-4421-8015-e85adece86d9
+
+	column unused
+		isHidden
+		displayFolder: unused
+		lineageTag: 18b6addb-dad2-4897-9ed9-87aa8b648c59
+		isNameInferred
+		sourceColumn: [unused]
+
+	partition Partition = calculated
+		source = DATATABLE("unused", STRING, {{"This is a table automatically generated by Translations Builder"}})
+

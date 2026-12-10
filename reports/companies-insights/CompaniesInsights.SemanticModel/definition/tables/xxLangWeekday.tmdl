@@ -1,0 +1,59 @@
+table xxLangWeekday
+	isHidden
+	lineageTag: fcdb86e2-7b9a-4354-8e07-6d11c44bb739
+
+	column xxLangWeekday
+		isHidden
+		lineageTag: 58c9d67e-0a66-4c0b-9e56-b91ab6537ac4
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'xxLangWeekday Order'
+
+		relatedColumnDetails
+			groupByColumn: 'xxLangWeekday Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'xxLangWeekday Fields'
+		isHidden
+		lineageTag: ac994f47-18e4-4528-8275-f7b4cc11155c
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'xxLangWeekday Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'xxLangWeekday Order'
+		isHidden
+		formatString: 0
+		lineageTag: e1be32e2-17dd-49ce-a63f-13964239c2de
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value4
+		isHidden
+		lineageTag: da9324a1-92f6-418e-bc47-2c94503c2308
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value4]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition xxLangWeekday = calculated
+		mode: import
+		source =
+				{
+				    ("Weekday", NAMEOF('Calendar'[Weekday]), 0, "en"),
+				    ("Weekday_ES", NAMEOF('Calendar'[Weekday_ES]), 1, "es")
+				}
+
+	annotation PBI_Id = 90aa961ee0894e78afadab9fbf237a84
+

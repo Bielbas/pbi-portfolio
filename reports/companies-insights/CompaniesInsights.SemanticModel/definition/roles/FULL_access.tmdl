@@ -1,0 +1,9 @@
+role FULL_access
+	modelPermission: read
+
+	tablePermission xLanguages = [LanguageId] = LEFT(USERCULTURE(), 2)
+
+	tablePermission xxGenderTranslations = [Lang] = LEFT(USERCULTURE(), 2)
+
+	annotation PBI_Id = 15f210d5e68e4136bd64e2a172dfa85c
+

@@ -1,0 +1,1019 @@
+table 'Care Patients'
+	isHidden
+	lineageTag: bf6177bd-05d7-4224-afaf-36ea42437f54
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 9d7d1f33-a225-47e8-8ab3-66369b0845bd
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Waist
+		dataType: string
+		isHidden
+		lineageTag: ae5ca915-dc60-4abe-bdf7-5e1a54337e6b
+		summarizeBy: none
+		sourceColumn: Waist
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Height
+		dataType: string
+		isHidden
+		lineageTag: ed40b3c0-d65a-476c-ae65-98db9bf16228
+		summarizeBy: none
+		sourceColumn: Height
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weight
+		dataType: string
+		isHidden
+		lineageTag: c5d3039c-f8ef-4893-ad3e-d3992898d8c8
+		summarizeBy: none
+		sourceColumn: Weight
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PersonId
+		dataType: string
+		isHidden
+		lineageTag: 9df401b7-dd1b-4fdb-8776-853ea724f625
+		summarizeBy: none
+		sourceColumn: PersonId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gender
+		dataType: string
+		isHidden
+		lineageTag: 9ee33866-9ffa-481f-a7f3-20a2585c4730
+		summarizeBy: none
+		sourceColumn: Gender
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ActivityLevelId
+		dataType: string
+		isHidden
+		lineageTag: c0e9caf4-b237-4ba7-bc75-c9ced2f08690
+		summarizeBy: none
+		sourceColumn: ActivityLevelId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column HasActivePlanToday =
+			
+			VAR TodayDate = TODAY()
+			VAR PersonId = 'Care Patients'[Id]
+			VAR Periods =
+			    FILTER(
+			        'Care PatientPlanTerms',
+			        'Care PatientPlanTerms'[PatientId] = PersonId
+			            && INT('Care PatientPlanTerms'[StartsOnUTC]) <= TodayDate
+			            && INT('Care PatientPlanTerms'[DueOnUtc]) >= TodayDate
+			            && 'Care PatientPlanTerms'[StatusCode] = 1
+			    )
+			RETURN
+			IF(COUNTROWS(Periods) > 0, "Yes", "No")
+		isHidden
+		lineageTag: 0aa0e715-595c-4b0e-8b32-253cdff1dc03
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column UserStage = ```
+			
+			VAR UserID = 'Care Patients'[Id]
+			VAR StageNum = 
+			    CALCULATE(
+			        MAX('Care PatientProgramStages'[StageNumber]),
+			        FILTER('Care PatientProgramStages', 'Care PatientProgramStages'[PatientId]=UserID) 
+			    ) + 1
+			RETURN
+			    StageNum
+			```
+		isHidden
+		formatString: 0
+		lineageTag: d7d22c3a-225a-4e31-a4de-71342610d316
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeightChange = ```
+			
+			VAR FirstWeight =
+			    CALCULATE(
+			        MAX('Care PatientWeights'[Weight]),
+			        'Care PatientWeights'[WeightIsFirst] = TRUE
+			    )
+			
+			VAR LastWeight =
+			    CALCULATE(
+			        MAX('Care PatientWeights'[Weight]),
+			        'Care PatientWeights'[WeightIsLatest] = TRUE, 'Care PatientWeights'[WeightIsFirst] = FALSE()
+			    )
+			
+			RETURN
+			IF(ISBLANK(FirstWeight) || ISBLANK(LastWeight), BLANK(), LastWeight - FirstWeight)
+			
+			```
+		isHidden
+		formatString: 0.00
+		lineageTag: cfba3b12-9c81-4424-8b6c-30a48da83eaa
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column LatestHbA1c = ```
+			
+			VAR PersonId = 'Care Patients'[Id]
+			
+			VAR AllRecords =
+			    FILTER(
+			        RELATEDTABLE('Care PatientLabTests'),
+			        NOT ISBLANK('Care PatientLabTests'[LabTestDate])
+			            && (
+			                NOT ISBLANK('Care PatientLabTests'[HbA1c])
+			                || NOT ISBLANK('Care PatientLabTests'[HbA1cLabTest])
+			            )
+			    )
+			
+			VAR UniqueDatesCount =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientLabTests'[LabTestDate]),
+			        AllRecords
+			    )
+			
+			VAR LatestDate =
+			    CALCULATE(
+			        MAX('Care PatientLabTests'[LabTestDate]),
+			        AllRecords
+			    )
+			
+			VAR LatestRow =
+			    FILTER(
+			        AllRecords,
+			        'Care PatientLabTests'[LabTestDate] = LatestDate
+			    )
+			
+			RETURN
+			    IF(
+			        UniqueDatesCount < 2,
+			        BLANK(),
+			        MAXX(
+			            LatestRow,
+			            COALESCE(
+			                'Care PatientLabTests'[HbA1c],
+			                'Care PatientLabTests'[HbA1cLabTest]
+			            )
+			        )
+			    )
+			
+			```
+		isHidden
+		lineageTag: 58e27a2f-9cb9-43bf-9cbe-ac0980b4892d
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column FirstHba1c = ```
+			
+			VAR AllRecords =
+			    FILTER(
+			        RELATEDTABLE('Care PatientLabTests'),
+			        NOT ISBLANK('Care PatientLabTests'[LabTestDate])
+			            && (
+			                NOT ISBLANK('Care PatientLabTests'[HbA1c])
+			                || NOT ISBLANK('Care PatientLabTests'[HbA1cLabTest])
+			            )
+			    )
+			
+			VAR EarliestDateTime =
+			    MINX(
+			        AllRecords,
+			        'Care PatientLabTests'[LabTestDate]
+			    )
+			
+			VAR FirstRow =
+			    FILTER(
+			        AllRecords,
+			        'Care PatientLabTests'[LabTestDate] = EarliestDateTime
+			    )
+			
+			RETURN
+			    MAXX(
+			        FirstRow,
+			        COALESCE(
+			            'Care PatientLabTests'[HbA1c],
+			            'Care PatientLabTests'[HbA1cLabTest]
+			        )
+			    )
+			
+			```
+		isHidden
+		lineageTag: 2d163c45-e80d-4b13-8497-ed7f879a0e83
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PhotosPerMonth = ```
+			
+			VAR UserID = 'Care Patients'[Id]
+			VAR PhotosCount =
+			    COUNTROWS(
+			        FILTER(
+			            'Care PatientMeals',
+			            'Care PatientMeals'[PatientId] = UserID
+			        )
+			    )
+			VAR PhotosMonths =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientMeals'[FoodMonth]),
+			        FILTER(
+			            'Care PatientMeals',
+			            'Care PatientMeals'[PatientId] = UserID
+			        )
+			    )
+			RETURN
+			    DIVIDE(PhotosCount, PhotosMonths)
+			
+			```
+		isHidden
+		formatString: 0
+		lineageTag: 0c4eead7-4f1c-4635-b0ad-814a1606b6cc
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column WeightsPerMonth = ```
+			
+			VAR UserID = 'Care Patients'[Id]
+			VAR WeightsCount =
+			    COUNTROWS(
+			        FILTER(
+			            'Care PatientWeights',
+			            'Care PatientWeights'[PatientId] = UserID
+			        )
+			    )
+			VAR WeightsMonths =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientWeights'[WeightMonth]),
+			        FILTER(
+			            'Care PatientWeights',
+			            'Care PatientWeights'[PatientId] = UserID
+			        )
+			    )
+			RETURN
+			    DIVIDE(WeightsCount, WeightsMonths)
+			
+			```
+		isHidden
+		formatString: 0.0
+		lineageTag: ed5f1b2d-1cd9-40a3-8c6a-3c71201246f4
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MoodsPerMonth = ```
+			
+			VAR UserID = 'Care Patients'[Id]
+			VAR WeightsCount =
+			    COUNTROWS(
+			        FILTER(
+			            'Care PatientMoods',
+			            'Care PatientMoods'[PatientId] = UserID
+			        )
+			    )
+			VAR WeightsMonths =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientMoods'[MoodMonth]),
+			        FILTER(
+			            'Care PatientMoods',
+			            'Care PatientMoods'[PatientId] = UserID
+			        )
+			    )
+			RETURN
+			    DIVIDE(WeightsCount, WeightsMonths)
+			
+			
+			```
+		isHidden
+		formatString: 0.0
+		lineageTag: 169a1ad1-a69d-4ea8-8f7f-866dca56ca9a
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column FirstBMI = ```
+			
+			VAR FirstWeight =
+			    LOOKUPVALUE(
+			        'Care PatientWeights'[Weight],
+			        'Care PatientWeights'[PatientId], 'Care Patients'[Id],
+			       'Care PatientWeights'[WeightIsFirst], TRUE()
+			    )
+			VAR FinalWeight = COALESCE(FirstWeight, VALUE('Care Patients'[Weight]))
+			RETURN
+			    DIVIDE(FinalWeight, POWER('Care Patients'[Height]/100, 2))
+			
+			```
+		isHidden
+		formatString: 0.0
+		lineageTag: 12763a46-b95a-4ae6-975c-d88fed998199
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CurrentBMI = ```
+			
+			VAR WeightRecordsCount =
+			    CALCULATE(
+			        COUNTROWS('Care PatientWeights'),
+			        FILTER(
+			            'Care PatientWeights',
+			            'Care PatientWeights'[PatientId] = 'Care Patients'[Id]
+			        )
+			    )
+			
+			VAR LatestWeight =
+			    LOOKUPVALUE(
+			        'Care PatientWeights'[Weight],
+			        'Care PatientWeights'[PatientId], 'Care Patients'[Id],
+			        'Care PatientWeights'[WeightIsLatest], TRUE()
+			    )
+			
+			VAR FinalWeight =
+			    COALESCE(LatestWeight, VALUE('Care Patients'[Weight]))
+			
+			VAR BMI =
+			    DIVIDE(
+			        FinalWeight,
+			        POWER('Care Patients'[Height] / 100, 2)
+			    )
+			
+			RETURN
+			    IF(
+			        WeightRecordsCount >= 2,
+			        BMI,
+			        BLANK()
+			    )
+			
+			```
+		isHidden
+		formatString: 0.0
+		lineageTag: 624feb62-2574-4084-b85b-983ef8ed8b1c
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column GlucosePerMonth = ```
+			
+			VAR UserID = SELECTEDVALUE('Care Patients'[Id])
+			RETURN
+			CALCULATE(
+			    DIVIDE(
+			        COUNTROWS('Care DeviceReadings'),
+			        DISTINCTCOUNT('Care DeviceReadings'[MeasureMonthYear])
+			    ),
+			    'Care PatientDevice'[PatientId] = UserID
+			)
+			
+			```
+		isHidden
+		lineageTag: 33759d6e-5317-4ddc-a517-44e64f28b73b
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PhotosPerMonthBins =
+			
+			SWITCH(
+			    TRUE(),
+			    ISBLANK('Care Patients'[PhotosPerMonth]), "0",
+			    'Care Patients'[PhotosPerMonth] = 0, "0",
+			    'Care Patients'[PhotosPerMonth] < 12, "<12",
+			    'Care Patients'[PhotosPerMonth] >=12 && 'Care Patients'[PhotosPerMonth] <= 29, "12-29",
+			    'Care Patients'[PhotosPerMonth] >29, "30+",
+			    BLANK()
+			)
+		isHidden
+		lineageTag: fe8691b6-8282-4952-88d7-ca130fa79e46
+		summarizeBy: none
+		sortByColumn: PPMBSort
+
+		changedProperty = SortByColumn
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeightsPerMonthBins =
+			
+			SWITCH(
+			    TRUE(),
+			    ISBLANK('Care Patients'[WeightsPerMonth]), "0",
+			    'Care Patients'[WeightsPerMonth] = 0, "0",
+			    'Care Patients'[WeightsPerMonth] < 2, "<2",
+			    'Care Patients'[WeightsPerMonth] >=2 && 'Care Patients'[WeightsPerMonth] <= 3.5, "2-3",
+			    'Care Patients'[WeightsPerMonth] >3.5, "4+",
+			    BLANK()
+			)
+		isHidden
+		lineageTag: ac208ee0-8ac8-431c-b35e-d4f518166cf4
+		summarizeBy: none
+		sortByColumn: WPMBSort
+
+		changedProperty = SortByColumn
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PPMBSort =
+			
+			SWITCH(
+			    TRUE(),
+			    ISBLANK('Care Patients'[PhotosPerMonth]), 0,
+			    'Care Patients'[PhotosPerMonth] < 12, 1,
+			    'Care Patients'[PhotosPerMonth] >= 12
+			        && 'Care Patients'[PhotosPerMonth] <= 29, 2,
+			    'Care Patients'[PhotosPerMonth] > 29, 3
+			)
+		isHidden
+		formatString: 0
+		lineageTag: 18e1012d-8ae5-4e9a-8d4d-4b7bfa966146
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column WPMBSort = ```
+			
+			SWITCH(
+			    TRUE(),
+			    ISBLANK('Care Patients'[WeightsPerMonth]), 0,
+			    'Care Patients'[WeightsPerMonth] < 2, 1,
+			    'Care Patients'[WeightsPerMonth] >= 2
+			        && 'Care Patients'[WeightsPerMonth] <= 3.5, 2,
+			    'Care Patients'[WeightsPerMonth] > 3.5, 3
+			)
+			
+			```
+		isHidden
+		formatString: 0
+		lineageTag: 9963176b-caa6-4324-8de6-eaa8aaecaf8e
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column HasTwoBloodPressureRecords =
+			
+			VAR BloodPressureDistinctDaysCount =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientBloodPressure'[BloodPressureOnUTC]),
+			        FILTER(
+			            'Care PatientBloodPressure',
+			            'Care PatientBloodPressure'[PatientId]
+			                = 'Care Patients'[Id]
+			        )
+			    )
+			RETURN
+			    IF(BloodPressureDistinctDaysCount >= 2, 1, 0)
+		isHidden
+		formatString: 0
+		lineageTag: a80d6834-6bbc-405b-8752-8beff4047f27
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column HasDiabetesDeclaredORDiagnosed = ```
+			
+			VAR _HasICD =
+			    CALCULATE(
+			        COUNTROWS('Care PatientDiagnoses'),
+			        'Care PatientDiagnoses'[DiseaseCodeICD] IN { "5A10.Z", "5A11", "5A10", "5A11.0" }
+			    ) > 0
+			
+			VAR _HasDeclared =
+			    CALCULATE(
+			        COUNTROWS('Care PatientDiabetes'),
+			        'Care PatientDiabetes'[DiabetesDiagnosisID] IN { "Type I", "Type II", "Gestational" }
+			    ) > 0
+			
+			RETURN
+			IF(_HasICD || _HasDeclared, "Yes", "No")
+			
+			```
+		isHidden
+		lineageTag: c67d7acf-ddb1-41aa-b14d-063f14c111d1
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column FirstCholesterolTotal =
+			
+			VAR AllRecords =
+			    FILTER(
+			        RELATEDTABLE('Care PatientLabTests'),
+			        NOT ISBLANK('Care PatientLabTests'[LabTestDate]) &&
+			        NOT ISBLANK('Care PatientLabTests'[CholesterolTotal])
+			    )
+			
+			VAR EarliestDateTime =
+			    MINX(
+			        AllRecords,
+			        'Care PatientLabTests'[LabTestDate]
+			    )
+			
+			VAR FirstRow =
+			    FILTER(
+			        AllRecords,
+			        'Care PatientLabTests'[LabTestDate] = EarliestDateTime
+			    )
+			
+			RETURN
+			    MAXX(
+			        FirstRow,
+			        'Care PatientLabTests'[CholesterolTotal]
+			    )
+		isHidden
+		lineageTag: 9102fa62-43df-4484-b574-6282402e51d1
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LatestCholesterolTotal =
+			
+			VAR PersonId = 'Care Patients'[Id]
+			
+			VAR AllRecords =
+			    FILTER(
+			        RELATEDTABLE('Care PatientLabTests'),
+			        NOT ISBLANK('Care PatientLabTests'[LabTestDate]) &&
+			        NOT ISBLANK('Care PatientLabTests'[CholesterolTotal])
+			    )
+			
+			VAR UniqueDatesCount =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientLabTests'[LabTestDate]),
+			        AllRecords
+			    )
+			
+			VAR LatestDate =
+			    CALCULATE(
+			        MAX('Care PatientLabTests'[LabTestDate]),
+			        AllRecords
+			    )
+			
+			VAR LatestRow =
+			    FILTER(
+			        AllRecords,
+			        'Care PatientLabTests'[LabTestDate] = LatestDate
+			    )
+			
+			RETURN
+			    IF(
+			        UniqueDatesCount < 2,
+			        BLANK(),
+			        MAXX(
+			            LatestRow,
+			            'Care PatientLabTests'[CholesterolTotal]
+			        )
+			    )
+		isHidden
+		lineageTag: 5f09e496-88d6-4a4c-8934-627917c57879
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column HasDiabetesType2Diagnosed = ```
+			
+			VAR _HasICD =
+			    CALCULATE(
+			        COUNTROWS('Care PatientDiagnoses'),
+			        'Care PatientDiagnoses'[DiseaseCodeICD] IN { "5A11", "5A11.0" }, 'Care PatientDiagnoses'[StatusCode] = 0
+			    ) > 0
+			
+			RETURN IF(_HasICD, "Yes", "No")
+			
+			```
+		isHidden
+		lineageTag: 1c6e818b-e65a-456e-b5ac-cda01f005896
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column HasDiabetesDiagnosed = ```
+			
+			VAR _HasICD =
+			    CALCULATE(
+			        COUNTROWS('Care PatientDiagnoses'),
+			        'Care PatientDiagnoses'[DiseaseCodeICD] IN { "5A10.Z", "5A11", "5A10", "5A11.0" }, 'Care PatientDiagnoses'[StatusCode] = 0
+			    ) > 0
+			
+			RETURN
+			IF(_HasICD, "Yes", "No")
+			
+			```
+		isHidden
+		lineageTag: 3dd5215d-4908-41bb-aa2b-2b3159ffcd60
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column HasDiabetesDeclared = ```
+			
+			VAR _HasDeclared =
+			    CALCULATE(
+			        COUNTROWS('Care PatientDiabetes'),
+			        'Care PatientDiabetes'[DiabetesDiagnosisID] IN { "Type I", "Type II", "Gestational" }
+			    ) > 0
+			
+			RETURN
+			IF(_HasDeclared, "Yes", "No")
+			
+			```
+		isHidden
+		lineageTag: e159c967-675a-4f92-817c-7094cbd153ee
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column declaredAndDiagnosed = IF('Care Patients'[HasDiabetesDeclared] = "Yes" && 'Care Patients'[HasDiabetesDiagnosed]= "Yes","Yes", "No")
+		isHidden
+		lineageTag: 3e9af8d0-9265-4bb1-8114-74b3e0db07ff
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column LatestGlucose =
+			
+			VAR PersonId = 'Care Patients'[Id]
+			
+			VAR ValidDevices =
+			    FILTER(
+			        RELATEDTABLE('Care PatientDevice'),
+			        'Care PatientDevice'[DeviceName] <> "freeStyle"
+			    )
+			
+			VAR MeasuresFromValidDevices =
+			    CALCULATETABLE(
+			        'Care DeviceReadings',
+			        ValidDevices
+			    )
+			
+			VAR AllRecords =
+			    FILTER(
+			        MeasuresFromValidDevices,
+			        NOT ISBLANK('Care DeviceReadings'[MeasureDate]) &&
+			        NOT ISBLANK('Care DeviceReadings'[Measure])
+			    )
+			
+			VAR UniqueDatesCount =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care DeviceReadings'[MeasureDate]),
+			        AllRecords
+			    )
+			
+			VAR LatestDate =
+			    CALCULATE(
+			        MAX('Care DeviceReadings'[MeasureDate]),
+			        AllRecords
+			    )
+			
+			VAR LatestRow =
+			    FILTER(
+			        AllRecords,
+			        'Care DeviceReadings'[MeasureDate] = LatestDate
+			    )
+			
+			RETURN
+			    IF(
+			        UniqueDatesCount < 2,
+			        BLANK(),
+			        MAXX(
+			            LatestRow,
+			            'Care DeviceReadings'[Measure]
+			        )
+			    )
+		isHidden
+		lineageTag: b14f3b5e-9d10-4937-b092-9f9f67e784a8
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column FirstGlucose =
+			
+			VAR ValidDevices =
+			    FILTER(
+			        RELATEDTABLE('Care PatientDevice'),
+			        'Care PatientDevice'[DeviceName] <> "freeStyle"
+			    )
+			
+			VAR AllRecords =
+			    CALCULATETABLE(
+			        FILTER(
+			            'Care DeviceReadings',
+			            NOT ISBLANK('Care DeviceReadings'[MeasureDate]) &&
+			            NOT ISBLANK('Care DeviceReadings'[Measure])
+			        ),
+			        TREATAS(
+			            VALUES('Care PatientDevice'[Id]),
+			            'Care DeviceReadings'[PatientDeviceId]
+			        )
+			    )
+			
+			VAR UniqueDatesCount =
+			    COUNTROWS(
+			        SUMMARIZE(
+			            AllRecords,
+			            'Care DeviceReadings'[MeasureDate]
+			        )
+			    )
+			
+			RETURN
+			    IF(
+			        UniqueDatesCount < 2,
+			        BLANK(),
+			        MINX(
+			            TOPN(
+			                1,
+			                AllRecords,
+			                'Care DeviceReadings'[MeasureDate], ASC,
+			                'Care DeviceReadings'[Measure], ASC
+			            ),
+			            'Care DeviceReadings'[Measure]
+			        )
+			    )
+		isHidden
+		lineageTag: 8718e9c4-0523-43ea-bdfa-1ab917bc0942
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Gender_ES = IF('Care Patients'[Gender] = "Female", "Femenino", IF('Care Patients'[Gender] = "Male", "Masculino", "No Especificado"))
+		isHidden
+		lineageTag: d9c128f3-51cb-4255-807b-0c5aaa550ee2
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column FirstSystolicBP =
+			
+			VAR FirstRow =
+			    FILTER(
+			        RELATEDTABLE('Care PatientBloodPressure'),
+			        'Care PatientBloodPressure'[IsFirst] = TRUE()
+			    )
+			RETURN
+			    MAXX(FirstRow, 'Care PatientBloodPressure'[Systolic])
+		isHidden
+		lineageTag: 4daa9aa8-97a4-4077-a0aa-485c8539ed19
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column FirstDiastolicBP =
+			
+			VAR FirstRow =
+			    FILTER(
+			        RELATEDTABLE('Care PatientBloodPressure'),
+			        'Care PatientBloodPressure'[IsFirst] = TRUE()
+			    )
+			RETURN
+			    MAXX(FirstRow, 'Care PatientBloodPressure'[Diastolic])
+		isHidden
+		lineageTag: 0833f643-3731-4965-98c3-843b1c900383
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LatestSystolicBP =
+			
+			VAR LatestRow =
+			    FILTER(
+			        RELATEDTABLE('Care PatientBloodPressure'),
+			        'Care PatientBloodPressure'[IsCurrent] = TRUE()
+			    )
+			RETURN
+			    MAXX(LatestRow, 'Care PatientBloodPressure'[Systolic])
+		isHidden
+		lineageTag: c483c89e-b27c-46eb-9895-d85f44561f1b
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LatestDiastolicBP =
+			
+			VAR LatestRow =
+			    FILTER(
+			        RELATEDTABLE('Care PatientBloodPressure'),
+			        'Care PatientBloodPressure'[IsCurrent] = TRUE()
+			    )
+			RETURN
+			    MAXX(LatestRow, 'Care PatientBloodPressure'[Diastolic])
+		isHidden
+		lineageTag: 4de59de3-2dba-4a6e-b86e-2bff1ae83b96
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Insurance
+		dataType: string
+		isHidden
+		lineageTag: 4fcc2bd1-2ee4-4d7b-9a82-cbbc5584a82a
+		summarizeBy: none
+		sourceColumn: Insurance
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column BedTime
+		dataType: dateTime
+		isHidden
+		formatString: Long Time
+		lineageTag: 14f94345-7bcf-43fa-93cf-a5af34cd216d
+		summarizeBy: none
+		sourceColumn: BedTime
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column WakeUpTime
+		dataType: dateTime
+		isHidden
+		formatString: Long Time
+		lineageTag: 8555c596-dfc9-4bcb-8109-3c066219f877
+		summarizeBy: none
+		sourceColumn: WakeUpTime
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column MedisurEnrollmentCheckedOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 1e9d8619-f053-4c53-b249-03d1e6b7bf14
+		summarizeBy: none
+		sourceColumn: MedisurEnrollmentCheckedOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MedisurEnrollmentStatus
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2329ee0e-c242-4fc9-b6a9-5e7a2968f6ec
+		summarizeBy: sum
+		sourceColumn: MedisurEnrollmentStatus
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MedisurSucursalId
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8d1a2cbe-fa25-49f6-94f4-7d9379c2d2f4
+		summarizeBy: count
+		sourceColumn: MedisurSucursalId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care Patients' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_Patients = Source{[Schema="Care",Item="Patients"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_Patients,{"CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Columns",{{"Gender", type text}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type","2","Male",Replacer.ReplaceText,{"Gender"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","1","Female",Replacer.ReplaceText,{"Gender"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Replaced Value1",{{"GlycosylatedHemoglobinTakenOnUTC", type date}}),
+				    #"Replaced Value2" = Table.ReplaceValue(#"Changed Type1",null,"Not specified",Replacer.ReplaceValue,{"Gender"}),
+				    #"Removed Columns2" = Table.RemoveColumns(#"Replaced Value2",{"GlycosylatedHemoglobinTakenOnUTC"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns2",{"Id", "PersonId", "Gender", "Waist", "Height", "Weight", "ActivityLevelId", "InsurerId"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Reordered Columns", {"InsurerId"}, #"Care Insurers", {"Id"}, "Care Insurers", JoinKind.LeftOuter),
+				    #"Expanded Care Insurers" = Table.ExpandTableColumn(#"Merged Queries", "Care Insurers", {"Name"}, {"Care Insurers.Name"}),
+				    #"Removed Columns4" = Table.RemoveColumns(#"Expanded Care Insurers",{"InsurerId"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns4",{{"Care Insurers.Name", "Insurance"}})
+				in
+				    #"Renamed Columns"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

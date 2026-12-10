@@ -1,0 +1,197 @@
+table 'Core Companies'
+	isHidden
+	lineageTag: b5c2bdfa-3438-4283-9125-4860e228f786
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 99f24c03-9d7c-47ce-bca1-2060bb64d6c7
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		isHidden
+		lineageTag: 0b966db5-8d2d-484d-aa00-a77cbf41b772
+		summarizeBy: none
+		sourceColumn: Name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column FullPath
+		dataType: string
+		isHidden
+		lineageTag: b35abb83-38f6-4ddf-a8ac-ff12a25a6caf
+		summarizeBy: none
+		sourceColumn: FullPath
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level1
+		dataType: string
+		isHidden
+		lineageTag: 60fc8ac5-4fa0-4325-879d-04d250692f7e
+		summarizeBy: none
+		sourceColumn: Level1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level2
+		dataType: string
+		isHidden
+		lineageTag: e098929b-640f-42ad-9081-1764e95a56e4
+		summarizeBy: none
+		sourceColumn: Level2
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level3
+		dataType: string
+		isHidden
+		lineageTag: 0d2c53dc-07e3-4aeb-8770-504da02b9498
+		summarizeBy: none
+		sourceColumn: Level3
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column UseMedoraDoctors
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b3f90d95-fdf0-43d8-b2b0-6715861a7156
+		summarizeBy: none
+		sourceColumn: UseMedoraDoctors
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy CompaniesHierarchy
+		isHidden
+		lineageTag: 3f0acbb9-e831-4c14-861f-ebd710198b38
+
+		level Level1
+			lineageTag: 433ede4a-2f26-4feb-a12f-5fc7f39efefc
+			column: Level1
+
+		level Level2
+			lineageTag: 724c108c-f744-49c6-a738-1cdab289dab1
+			column: Level2
+
+		level Level3
+			lineageTag: 9081fb86-7567-46b4-af05-df98da843136
+			column: Level3
+
+		changedProperty = IsHidden
+
+	partition 'Core Companies' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Core_Companies = Source{[Schema="Core", Item="Companies"]}[Data],
+				    B2C_Row = #table(
+				        {"Id", "Name", "ParentCompanyId", "ShortName"},
+				        {{"B2C", "B2C", null, "B2C"}}
+				    ),
+				    ASEGURA_Id =
+				        let
+				            Matches = List.Select(Table.ToRecords(Core_Companies), (r) => r[Name] = "ASEGURA")
+				        in
+				            if List.IsEmpty(Matches) then error "ASEGURA not found" else List.First(Matches)[Id],
+				    FreeTier_Row = #table(
+				        {"Id", "Name", "ParentCompanyId", "ShortName"},
+				        {{"Retalia - Free", "Retalia - Free", ASEGURA_Id, "Retalia - Free"}}
+				    ),
+				    CompaniesWithB2C = Table.Combine({Core_Companies, B2C_Row, FreeTier_Row}),
+				    CompaniesList = Table.ToRecords(CompaniesWithB2C),
+				    BuildPath = (CompanyId as text) as list =>
+				        let
+				            Result = List.Generate(
+				                () => CompanyId,
+				                each _ <> null and _ <> "",
+				                each
+				                    let
+				                        Row = List.First(List.Select(CompaniesList, (r) => r[Id] = _), null),
+				                        NextId = if Row = null then null else Row[ParentCompanyId]
+				                    in
+				                        NextId,
+				                each
+				                    let
+				                        Row = List.First(List.Select(CompaniesList, (r) => r[Id] = _), null)
+				                    in
+				                        if Row = null then "" else Row[Name]
+				            )
+				        in
+				            Result,
+				    AddPathColumn = Table.AddColumn(CompaniesWithB2C, "PathList", each List.Reverse(BuildPath([Id]))),
+				    AddPathText = Table.AddColumn(AddPathColumn, "FullPath", each Text.Combine([PathList], "|")),
+				    MaxDepth = List.Max(List.Transform(AddPathColumn[PathList], each List.Count(_))),
+				    AddLevelColumns =
+				        List.Accumulate(
+				            {1..MaxDepth},
+				            AddPathText,
+				            (state, current) =>
+				                let
+				                    Prev1 = if current > 1 then "Level" & Text.From(current - 1) else null,
+				                    Prev2 = if current > 2 then "Level" & Text.From(current - 2) else null
+				                in
+				                Table.AddColumn(
+				                    state,
+				                    "Level" & Text.From(current),
+				                    each
+				                        let
+				                            Path = [PathList],
+				                            CountPath = List.Count(Path),
+				                            RawValue =
+				                                if CountPath >= current
+				                                    then Path{current - 1}
+				                                    else Path{CountPath - 1},
+				                            V1 = if Prev1 <> null then Record.Field(_, Prev1) else null,
+				                            V2 = if Prev2 <> null then Record.Field(_, Prev2) else null,
+				                            FinalValue =
+				                                if Path{0} = "B2C" or Path{0} = "Medora Test" then
+				                                    if CountPath = 1 and current = 2 then
+				                                        Path{0}
+				                                    else if CountPath < current then
+				                                        "---"
+				                                    else if V1 <> null and V2 <> null and V1 = V2 then
+				                                        ""
+				                                    else
+				                                        RawValue
+				                                else
+				                                    if CountPath < current then
+				                                        "---"
+				                                    else if V1 <> null and V2 <> null and V1 = V2 then
+				                                        ""
+				                                    else
+				                                        RawValue
+				                        in
+				                            FinalValue
+				                )
+				        ),
+				    #"Removed Columns" = Table.RemoveColumns(AddLevelColumns,{"ParentCompanyId", "ShortName", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId", "PathList"}),
+				    #"Sorted Rows" = Table.Sort(#"Removed Columns",{{"Name", Order.Ascending}})
+				in
+				    #"Sorted Rows"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

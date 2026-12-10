@@ -1,0 +1,82 @@
+table 'Care PatientActivities'
+	isHidden
+	lineageTag: be3d3fea-a962-4215-aff0-485917182169
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: a1d2e90a-f122-4d45-a7ff-01ad8bd55438
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ActivityDate
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 846c9390-7659-40d9-b715-1c17024e78f8
+		summarizeBy: none
+		sourceColumn: ActivityDate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Steps
+		dataType: double
+		isHidden
+		lineageTag: e80564ff-e053-4a91-bbc2-2836d9f4a359
+		summarizeBy: sum
+		sourceColumn: Steps
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Care PatientActivities' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientActivities = Source{[Schema="Care",Item="PatientActivities"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientActivities,{"TenantId"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Id", "PatientId", "ActivityDate", "Steps", "Source"}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns",{"Id", "Source"}),
+				    #"Sorted Rows" = Table.Sort(#"Removed Columns1",{{"ActivityDate", Order.Descending}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Sorted Rows",{{"ActivityDate", type date}}),
+				    #"Grouped Rows" = Table.Group(#"Changed Type", {"PatientId", "ActivityDate"}, {{"Steps", each List.Sum([Steps]), type nullable number}}),
+				    #"Grouped by ID" = Table.Group(#"Grouped Rows", {"PatientId"}, {
+				        {"AllDates", (t) =>
+				            let
+				                MinDate = List.Min(t[ActivityDate]),
+				                MaxDate = List.Max(t[ActivityDate]),
+				                Count = Duration.Days(MaxDate - MinDate) + 1,
+				                DateList = List.Dates(MinDate, Count, #duration(1, 0, 0, 0)),
+				                DateTable = Table.FromList(DateList, Splitter.SplitByNothing(), {"ActivityDate"}),
+				                Join = Table.NestedJoin(DateTable, {"ActivityDate"}, t, {"ActivityDate"}, "Data", JoinKind.LeftOuter),
+				                Expand = Table.ExpandTableColumn(Join, "Data", {"Steps"})
+				            in
+				                Expand, type table [ActivityDate=date, Steps=nullable number]
+				        }
+				    }),
+				    #"Expanded AllDates" = Table.ExpandTableColumn(#"Grouped by ID", "AllDates", {"ActivityDate", "Steps"}),
+				    #"Replaced Nulls" = Table.ReplaceValue(#"Expanded AllDates", null, 0, Replacer.ReplaceValue, {"Steps"}),
+				    #"Final Type" = Table.TransformColumnTypes(#"Replaced Nulls",{{"ActivityDate", type date}, {"Steps", type number}})
+				in
+				    #"Final Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

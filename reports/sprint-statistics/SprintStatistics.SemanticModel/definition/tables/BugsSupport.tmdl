@@ -1,0 +1,453 @@
+table BugsSupport
+	lineageTag: 95a9c8f1-35c2-49df-b729-87488aecc85d
+
+	column Key
+		dataType: string
+		lineageTag: 46ee498b-6c43-46ea-91bc-3be3ab72f2da
+		summarizeBy: none
+		sourceColumn: Key
+		sortByColumn: PriorityOrder
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Priority
+		dataType: string
+		lineageTag: 3c046977-8a57-4df8-9104-f4a2342503d6
+		summarizeBy: none
+		sourceColumn: Priority
+		sortByColumn: PriorityOrder
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 1f63f385-e789-497a-b698-17d05e2ecdbc
+		summarizeBy: none
+		sourceColumn: Status
+		sortByColumn: StatusOrder
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Assignee
+		dataType: string
+		lineageTag: 65820673-9de3-4e78-a6a9-a8dbac1e6e37
+		summarizeBy: none
+		sourceColumn: Assignee
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Task category'
+		dataType: string
+		lineageTag: 69704105-cf04-445a-90fe-4320a39fbab9
+		summarizeBy: none
+		sourceColumn: Task category
+
+		annotation SummarizationSetBy = Automatic
+
+	column PriorityOrder
+		dataType: int64
+		formatString: 0
+		lineageTag: 8a28d646-2bb2-4ca1-9444-f5e041508dd8
+		summarizeBy: sum
+		sourceColumn: PriorityOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column StatusOrder
+		dataType: int64
+		formatString: 0
+		lineageTag: 61338ef6-2576-4c56-a065-c15031c46eea
+		summarizeBy: sum
+		sourceColumn: StatusOrder
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Issue Type'
+		dataType: string
+		lineageTag: e593d7f2-3513-4761-a04e-f42e6d14ac65
+		summarizeBy: none
+		sourceColumn: Issue Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column AssigneeResponseTime =
+			
+			var _firstResponse = CALCULATE(
+			    MIN(Comments[Created]),
+			    FILTER(
+			        Comments,
+			        Comments[Key] = BugsSupport[Key] &&
+			        Comments[Author] = BugsSupport[Assignee]
+			    )
+			)
+			
+			var _responseTime = DATEDIFF(BugsSupport[Created], _firstResponse, HOUR)
+			
+			RETURN _responseTime
+		formatString: 0
+		lineageTag: 9111f623-b9e6-40f3-a17c-56da347d02c8
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReporterResponseTime =
+			
+			var _firstResponse = CALCULATE(
+			    MIN(Comments[Created]),
+			    FILTER(
+			        Comments,
+			        Comments[Key] = BugsSupport[Key] &&
+			        Comments[Author] = BugsSupport[Reporter]
+			    )
+			)
+			
+			var _responseTime = DATEDIFF(BugsSupport[Created], _firstResponse, HOUR)
+			
+			RETURN _responseTime
+		formatString: 0
+		lineageTag: f525edda-1091-4365-a970-59e2a86361ff
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column TooLateRespond =
+			
+			var _responsetime = BugsSupport[AssigneeResponseTime]
+			
+			var _priority = BugsSupport[Priority]
+			
+			return
+			SWITCH(
+			    TRUE(),
+			    _priority = "Highest", IF(_responsetime > 2,"Too Late Response","in time"),
+			    _priority = "High", IF(_responsetime > 8,"Too Late Response","in time"),
+			    _priority = "Medium", IF(_responsetime>24,"Too Late Response","in time"),
+			    _priority = "Low", IF(_responsetime>48,"Too Late Response","in time"),
+			    _priority = "Lowest", IF(_responsetime>48,"Too Late Response","in time"),
+			    blank()
+			)
+		lineageTag: 8bc2fe2c-f769-4be7-8a3f-eac2b5520616
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column SolutionTime = ```
+			
+			VAR EndDate = COALESCE(BugsSupport[Done], BugsSupport[Won't do], TODAY())
+			RETURN 
+			DATEDIFF(BugsSupport[Created], EndDate, DAY)
+			```
+		formatString: 0
+		lineageTag: 29a2e323-dceb-4351-8643-6a973ef11614
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column TooLateSolution =
+			
+			var _solutionTime = BugsSupport[SolutionTime]
+			
+			var _priority = BugsSupport[Priority]
+			
+			return
+			SWITCH(
+			    TRUE(),
+			    _priority = "Highest", IF(_solutionTime > 1,"Too Late Solution","in time"),
+			    _priority = "High", IF(_solutionTime > 3,"Too Late Solution","in time"),
+			    _priority = "Medium", IF(_solutionTime>7,"Too Late Solution","in time"),
+			    _priority = "Low", IF(_solutionTime>14,"Too Late Solution","in time"),
+			    _priority = "Lowest", IF(_solutionTime>14,"Too Late Solution","in time"),
+			    blank()
+			)
+		lineageTag: 33f25b6b-d458-41db-a881-cbc6ac63fde1
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Age =
+			
+			var _start = BugsSupport[CreatedDate]
+			
+			var _today = TODAY()
+			
+			var _age = DATEDIFF(_start, _today, DAY)
+			
+			return IF(not BugsSupport[Status] in {"Done", "Won't do"}, _age, BLANK())
+		lineageTag: 3a832f77-0996-414f-94db-373363a7bd78
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column CreatedDate = DATEVALUE(BugsSupport[Created])
+		formatString: General Date
+		lineageTag: 902f4444-97d4-4e09-889e-43157b09c71e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column DoneDate = DATEVALUE(BugsSupport[Done])
+		formatString: General Date
+		lineageTag: 7ce4e3a9-de85-43db-aef1-1982862511bd
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column WontDoDate = DATEVALUE(BugsSupport[Won't do])
+		formatString: General Date
+		lineageTag: fb17edc3-9878-497d-9be9-679247f3b331
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column isWaitingForResponse = ```
+			
+			VAR _currentkey = 'BugsSupport'[Key]
+			VAR _pendingCount = 
+			    CALCULATE(
+			        COUNTROWS('Comments'),
+			        'Comments'[Key] = _currentkey,
+			        'Comments'[IsAwaitingResponse] = "Awaiting Response"
+			    )
+			RETURN 
+			    IF(_pendingCount > 0, 1, 0)
+			```
+		formatString: 0
+		lineageTag: 3087074a-6782-49eb-86df-b58958c7ad77
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Summary
+		dataType: string
+		lineageTag: 58fbbca3-27d5-4151-9cdc-856f9536876f
+		summarizeBy: none
+		sourceColumn: Summary
+
+		annotation SummarizationSetBy = Automatic
+
+	column isSelfTicket = BugsSupport[Assignee] = BugsSupport[Reporter]
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: a273cd71-700b-4a07-8754-2c6a60b35008
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column CreatedSprint
+		dataType: int64
+		formatString: 0
+		lineageTag: 0b5bfff7-e68c-4795-8fcd-d4b8706c79fd
+		summarizeBy: sum
+		sourceColumn: CreatedSprint
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	column Resolved
+		dataType: double
+		lineageTag: 3effda76-5dc4-444c-b523-aa5c674b0eb2
+		summarizeBy: sum
+		sourceColumn: Resolved
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Created
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 456cfa9c-60a0-451a-83cd-a9393ad7ec1e
+		summarizeBy: none
+		sourceColumn: Created
+
+		annotation SummarizationSetBy = Automatic
+
+	column Done
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: afb2efa6-66f3-4c00-991c-e65bd943fbf5
+		summarizeBy: none
+		sourceColumn: Done
+
+		annotation SummarizationSetBy = Automatic
+
+	column DoneSprint
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c21dbbd-24d5-41d9-839d-8ccb195c0a9d
+		summarizeBy: sum
+		sourceColumn: DoneSprint
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Won''t do'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 369b01b9-701b-43de-a259-5dbe9d629ecf
+		summarizeBy: none
+		sourceColumn: Won't do
+
+		annotation SummarizationSetBy = Automatic
+
+	column WontDoSprint
+		dataType: int64
+		formatString: 0
+		lineageTag: 62021908-5e16-475f-9465-0f5e6965b139
+		summarizeBy: sum
+		sourceColumn: WontDoSprint
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	column Reporter
+		dataType: string
+		lineageTag: 87da581c-843c-46c7-a16c-92cc0e7b9520
+		summarizeBy: none
+		sourceColumn: Reporter
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'In Progress'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 15d6db5c-06c1-4ebd-91f9-f10aedc0ab3f
+		summarizeBy: none
+		sourceColumn: In Progress
+
+		annotation SummarizationSetBy = Automatic
+
+	column InProgressSprint
+		dataType: int64
+		formatString: 0
+		lineageTag: 2697a5f4-78ab-4020-a9ff-bca1f9abdd05
+		summarizeBy: sum
+		sourceColumn: InProgressSprint
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	column CreatedCurrentSprint =
+			
+			var _max = MAX(Tasks[SprintNumber])
+			
+			var _result = _max = BugsSupport[CreatedSprint]
+			
+			RETURN IF(_result = TRUE(), "New", "Old")
+		lineageTag: f4e54abb-b94c-443b-80ed-b03937d389c2
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BugsSupport = m
+		mode: import
+		source =
+				let
+				    SprintOffset = 1,
+				    GlobalMax = List.Max(List.Transform(Sprints[SprintText], each try Number.From(Text.Select(_, {"0".."9"})) otherwise 0)),
+				    TargetMaxNum = GlobalMax - SprintOffset,
+				    TargetPrevNum = TargetMaxNum - 1,
+				    SprintsBuffered = Table.Buffer(
+				        Table.TransformColumnTypes(
+				            Table.SelectColumns(Sprints, {"SprintNumber", "StartDate"}),
+				            {{"StartDate", type datetime}, {"SprintNumber", type number}}
+				        )
+				    ),
+				    GetSprint = (transitionDate) =>
+				        if transitionDate = null then null
+				        else
+				            let
+				                tDate = DateTime.From(transitionDate),
+				                matches = Table.SelectRows(SprintsBuffered, each [StartDate] <= tDate),
+				                result = if Table.IsEmpty(matches) then null else List.Max(matches[SprintNumber])
+				            in
+				                result,
+				    Workbook = fnTrackerWorkbook("Tracker_export.xlsx"),
+				    BugsSupport_Sheet = Workbook{[Item="BugsSupport",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(BugsSupport_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{
+				        {"Key", type text},
+				        {"Issue Type", type text},
+				        {"Priority", type text},
+				        {"Status", type text},
+				        {"Assignee", type text},
+				        {"Reporter", type text},
+				        {"Created", type datetime},
+				        {"Summary", type text},
+				        {"Status Transition.date", type datetime},
+				        {"Status Transition.to", type text},
+				        {"Task category", type text}
+				    }),
+				    // The sheet has one row per status change: split it into ticket attributes and transition dates
+				    StaticColumns =
+				        Table.Distinct(
+				            Table.SelectColumns(
+				                #"Changed Type",
+				                {"Key", "Issue Type", "Priority", "Status", "Assignee", "Reporter", "Task category", "Created", "Summary"}
+				            )
+				        ),
+				    #"Filtered Statuses" = Table.SelectRows(#"Changed Type", each
+				        [Status Transition.to] = "In Progress" or
+				        [Status Transition.to] = "In Review" or
+				        [Status Transition.to] = "Done" or
+				        [Status Transition.to] = "Won't do" or
+				        [Status Transition.to] = "Blocked"
+				    ),
+				    TransitionAgg = Table.Group(
+				        #"Filtered Statuses",
+				        {"Key"},
+				        {
+				            {"In Progress", each let t = Table.SelectRows(_, each [Status Transition.to] = "In Progress")[Status Transition.date] in if List.Count(t) > 0 then List.Min(t) else null, type nullable datetime},
+				            {"In Review", each let t = Table.SelectRows(_, each [Status Transition.to] = "In Review")[Status Transition.date] in if List.Count(t) > 0 then List.Min(t) else null, type nullable datetime},
+				            {"Done", each let t = Table.SelectRows(_, each [Status Transition.to] = "Done")[Status Transition.date] in if List.Count(t) > 0 then List.Max(t) else null, type nullable datetime},
+				            {"Won't do", each let t = Table.SelectRows(_, each [Status Transition.to] = "Won't do")[Status Transition.date] in if List.Count(t) > 0 then List.Max(t) else null, type nullable datetime},
+				            {"Blocked", each let t = Table.SelectRows(_, each [Status Transition.to] = "Blocked")[Status Transition.date] in if List.Count(t) > 0 then List.Max(t) else null, type nullable datetime}
+				        }
+				    ),
+				    FinalTable = Table.NestedJoin(StaticColumns, {"Key"}, TransitionAgg, {"Key"}, "Transitions", JoinKind.LeftOuter),
+				    #"Expanded Transitions" = Table.ExpandTableColumn(FinalTable, "Transitions", {"In Progress","In Review","Done","Won't do","Blocked"}),
+				    #"Formatted Names" = Table.TransformColumns(#"Expanded Transitions", {
+				        {"Assignee", each if _ = null then null else let proper = Text.Proper(_), parts = Text.Split(proper, " "), firstName = parts{0}, result = if firstName = "Daniel" and List.Count(parts) > 1 then firstName & " " & Text.Start(parts{1}, 1) else firstName in result, type text},
+				        {"Reporter", each if _ = null then null else let proper = Text.Proper(Text.Trim(_)), partsRaw = Text.Split(proper, " "), parts = if Text.StartsWith(partsRaw{0}, "Dr") then List.Skip(partsRaw,1) else partsRaw, firstName = parts{0}, result = if firstName = "Daniel" and List.Count(parts) > 1 then firstName & " " & Text.Start(parts{1}, 1) else firstName in result, type text}
+				    }),
+				    #"Filtered Rows" = Table.SelectRows(#"Formatted Names", each ([Key] <> null)),
+				    #"Added Sprints" = Table.AddColumn(#"Filtered Rows", "CustomSprints", each [
+				        DoneSprint = GetSprint([Done]),
+				        WontDoSprint = GetSprint([#"Won't do"]),
+				        CreatedSprint = GetSprint([Created]),
+				        InProgressSprint = GetSprint([#"In Progress"])
+				    ]),
+				    #"Expanded Custom Sprints" = Table.ExpandRecordColumn(#"Added Sprints", "CustomSprints", {"DoneSprint", "WontDoSprint", "CreatedSprint", "InProgressSprint"}),
+				    #"Added Priority Order" = Table.AddColumn(#"Expanded Custom Sprints", "PriorityOrder", each
+				        let p = Text.Lower(Text.Trim(Text.From([Priority]))) in
+				        if p = "lowest" then 1 else if p = "low" then 2 else if p = "medium" then 3 else if p = "high" then 4 else if p = "highest" then 5 else 6, Int64.Type),
+				    #"Added Status Order" = Table.AddColumn(#"Added Priority Order", "StatusOrder", each
+				        let s = Text.Lower(Text.Trim(Text.From([Status]))) in
+				        if s = "to do" or s = "todo" then 1 else if s = "in progress" then 2 else if s = "in review" then 3 else if s = "waiting for deployment" then 4 else if s = "blocked" then 5 else 6, Int64.Type),
+				    #"Sorted Rows" = Table.Sort(#"Added Status Order",{{"PriorityOrder", Order.Ascending}, {"StatusOrder", Order.Ascending}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Sorted Rows",null,"N/A",Replacer.ReplaceValue,{"Task category"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Replaced Value",{"In Review", "Blocked"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Key", "Priority", "Issue Type", "Status", "Assignee", "Task category","Reporter", "Created", "CreatedSprint", "In Progress", "InProgressSprint", "Done", "DoneSprint", "Won't do", "WontDoSprint", "PriorityOrder", "StatusOrder"}),
+				    #"Added Resolved" = Table.AddColumn(#"Reordered Columns", "Resolved", each [DoneSprint] ?? [WontDoSprint], type nullable number),
+				    // Only the development team, and only tickets that are open or were closed in the two reported sprints
+				    #"Filtered Rows1" = Table.SelectRows(#"Added Resolved", each ([Assignee] = "Marta" or [Assignee] = "Tomas" or [Assignee] = "Victor" or [Assignee] = "Daniel O" or [Assignee] = "Sofia" or [Assignee] = "Pablo")),
+				    #"Filtered by Target Sprints" = Table.SelectRows(#"Filtered Rows1", each [Resolved] = null or [Resolved] = TargetMaxNum or [Resolved] = TargetPrevNum),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Filtered by Target Sprints",{{"CreatedSprint", Int64.Type}, {"InProgressSprint", Int64.Type}, {"DoneSprint", Int64.Type}, {"WontDoSprint", Int64.Type}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

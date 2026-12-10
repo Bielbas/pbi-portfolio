@@ -1,0 +1,118 @@
+table 'Care PatientDiagnoses'
+	isHidden
+	lineageTag: 001ba527-4eeb-4700-9293-9a1055320845
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: acbec66a-c11d-4c95-8ade-0783596020cf
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: c0ea857d-92ed-4172-992e-633b7be3a58b
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column OwnerId
+		dataType: string
+		isHidden
+		lineageTag: d835fb8c-0dec-4a33-b9c0-f522883628c6
+		summarizeBy: none
+		sourceColumn: OwnerId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiagnoseOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 17d82b17-1a50-4930-b704-38ab3ef841e9
+		summarizeBy: none
+		sourceColumn: DiagnoseOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiseaseCodeICD
+		dataType: string
+		isHidden
+		lineageTag: 8b5b3851-61f5-4ff1-9343-4129ff3c0f0a
+		summarizeBy: none
+		sourceColumn: DiseaseCodeICD
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column StatusCode
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 865e0f26-d6ce-49b0-9b72-53efd7046b67
+		summarizeBy: count
+		sourceColumn: StatusCode
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		isHidden
+		lineageTag: baa8ffa5-f09c-4165-b93f-75c1acadf057
+		summarizeBy: none
+		sourceColumn: Name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ModifiedOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: bc3cedbd-1c55-412c-a421-44ce2bd028d6
+		summarizeBy: none
+		sourceColumn: ModifiedOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientDiagnoses' = m
+		mode: import
+		queryGroup: Used
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientDiagnoses = Source{[Schema="Care",Item="PatientDiagnoses"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientDiagnoses,{"Notes"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Id", "PatientId", "DiseaseCodeICD", "DiseaseId", "TenantId", "StatusCode", "StateCode", "DiagnoseOnUTC", "OwnerId", "ModifiedOnUTC", "CreatedOnUTC", "Name"}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns",{"DiseaseId", "TenantId", "StateCode", "CreatedOnUTC"}),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Removed Columns1",{"Id", "PatientId", "OwnerId", "DiagnoseOnUTC", "DiseaseCodeICD", "StatusCode", "Name","ModifiedOnUTC"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Reordered Columns1", {"PatientId"}, #"Care Patients", {"Id"}, "Care Patients", JoinKind.Inner),
+				    #"Removed Columns2" = Table.RemoveColumns(#"Merged Queries",{"Care Patients"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Removed Columns2", each ([Name] <> "Uso de tabaco"))
+				in
+				    #"Filtered Rows"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

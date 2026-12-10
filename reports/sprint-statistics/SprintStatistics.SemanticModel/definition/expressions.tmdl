@@ -1,0 +1,52 @@
+expression DataFolder = "\\Mac\Home\Desktop\pbi\data\sprint-statistics\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: aa9ead83-afa1-4eb2-820a-53640b5d3d61
+
+	annotation PBI_ResultType = Text
+
+expression DataAnchorDate = #date(2026, 12, 10) meta [IsParameterQuery=true, Type="Date", IsParameterQueryRequired=true]
+	lineageTag: a1a3023d-e348-4355-8af1-0468bc102183
+
+	annotation PBI_ResultType = Date
+
+expression fnTrackerWorkbook =
+		(workbookName as text) as table =>
+		let
+		    // Demo stand-in for Excel.Workbook(<file on SharePoint>). It returns the same navigation table
+		    // (Item, Kind, Data) with one raw sheet per export, so the report queries keep their original steps.
+		    // Every sheet is read from a synthetic CSV file; "workbookName" only documents the original source.
+		    Files = Folder.Files(DataFolder),
+		    ReadSheet = (fileName as text) as table =>
+		        Csv.Document(Files{[Name = fileName]}[Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    SchemaTable = Table.PromoteHeaders(ReadSheet("_schema.csv"), [PromoteAllScalars = true]),
+		    // Keep the demo "alive": dates move forward by the days passed since the data was generated
+		    ShiftDays = Duration.Days(Date.From(DateTime.LocalNow()) - DataAnchorDate),
+		    LoadSheet = (sheetName as text) as table =>
+		        let
+		            Columns = Table.SelectRows(SchemaTable, each [Item] = sheetName),
+		            Raw = ReadSheet("Jira." & sheetName & ".csv"),
+		            WithNulls = Table.ReplaceValue(Raw, "", null, Replacer.ReplaceValue, Table.ColumnNames(Raw)),
+		            // Date cells arrive as real date/time values, as they do from Excel; the header row stays text
+		            DateColumns = List.Transform(List.PositionOf(Columns[Type], "datetime", Occurrence.All), each "Column" & Text.From(_ + 1)),
+		            WithDates = Table.TransformColumns(
+		                WithNulls,
+		                List.Transform(
+		                    DateColumns,
+		                    (columnName) => {
+		                        columnName,
+		                        (value) =>
+		                            if value = null then null
+		                            else (try DateTime.FromText(value, [Format = "yyyy-MM-ddTHH:mm:ss", Culture = "en-US"]) + #duration(ShiftDays, 0, 0, 0) otherwise value)
+		                    }
+		                )
+		            )
+		        in
+		            WithDates,
+		    Sheets = Table.Distinct(Table.SelectColumns(SchemaTable, {"Item"})),
+		    WithKind = Table.AddColumn(Sheets, "Kind", each "Sheet", type text),
+		    Catalog = Table.AddColumn(WithKind, "Data", each LoadSheet([Item]), type table)
+		in
+		    Catalog
+	lineageTag: bf1149bb-1146-42d2-af04-9372fc696e2a
+
+	annotation PBI_ResultType = Function
+

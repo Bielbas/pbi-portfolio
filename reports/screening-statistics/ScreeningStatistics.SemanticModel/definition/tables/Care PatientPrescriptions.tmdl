@@ -1,0 +1,73 @@
+table 'Care PatientPrescriptions'
+	isHidden
+	lineageTag: bee2d363-880a-45ea-9d91-9d63f94b3c0a
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 7fc4f545-7e6b-4083-a6dc-a33ccbf811e9
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: a5f5356f-1402-4736-89a5-4f10b029444b
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PrescribedOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 1effa286-fc8a-481e-87fa-b663039a628b
+		summarizeBy: none
+		sourceColumn: PrescribedOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Notes
+		dataType: string
+		isHidden
+		lineageTag: 3395555d-3c78-4ddf-830b-d4091ab1e349
+		summarizeBy: none
+		sourceColumn: Notes
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientPrescriptions' = m
+		mode: import
+		queryGroup: Used
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientPrescriptions = Source{[Schema="Care",Item="PatientPrescriptions"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientPrescriptions,{"CreatedOnUTC", "ModifiedOnUTC", "TenantId"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Removed Columns", each ([PrescriptionType] = "3F9A6C21-8D47-4E15-B2A0-7C5E1D9F4B63" or [PrescriptionType] = "3f9a6c21-8d47-4e15-b2a0-7c5e1d9f4b63")),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"PrescriptionType"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns1",{"Id", "PatientId", "PrescribedOnUTC", "StatusCode", "StateCode", "PrescriptionNumber", "Notes", "TreatmentDurationDays"}),
+				    #"Removed Columns2" = Table.RemoveColumns(#"Reordered Columns",{"StatusCode", "StateCode", "PrescriptionNumber", "TreatmentDurationDays"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Columns2", {"PatientId"}, #"Care Patients", {"Id"}, "Care Patients", JoinKind.Inner),
+				    #"Removed Columns3" = Table.RemoveColumns(#"Merged Queries",{"Care Patients"}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Removed Columns3", each Text.Contains([Notes], "SIS"))
+				in
+				    #"Filtered Rows1"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

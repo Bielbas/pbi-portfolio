@@ -1,0 +1,17 @@
+table xRefreshTime
+	lineageTag: 7c2f2d11-6450-46f3-a103-ec0ea90ba83d
+
+	column Value
+		lineageTag: 6bd69444-e768-483a-9236-4401e3e332a7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition xRefreshTime = calculated
+		mode: import
+		source = {FORMAT(utcnow(), "dd MMM yyyy, HH:mm")}
+
+	annotation PBI_Id = 1a3394fa896b4ce8a171c9e727c5036c
+

@@ -1,0 +1,77 @@
+table 'Care PatientDiabetes'
+	isHidden
+	lineageTag: e5885fac-32f8-46a1-8d15-40106cdd5c9a
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 54d85744-9b51-4288-ac30-25812db44908
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiabetesDiagnosisId
+		dataType: string
+		isHidden
+		lineageTag: 78860b17-2735-4650-9b9a-b3f39235b713
+		summarizeBy: none
+		sourceColumn: DiabetesDiagnosisId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: 200f5d6c-ff22-4ab3-8c03-fc701577ae85
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiabetesDiagnosisId_ES =
+			
+			SWITCH('Care PatientDiabetes'[DiabetesDiagnosisId],
+			"Type I", "Tipo I",
+			"Type II", "Tipo II",
+			'Care PatientDiabetes'[DiabetesDiagnosisId]
+			)
+		isHidden
+		lineageTag: 082d705b-cd86-454b-841c-60453ada1064
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientDiabetes' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientDiabetes = Source{[Schema="Care",Item="PatientDiabetes"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientDiabetes,{"CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Removed Columns","4C9E2B70-A1D5-4F38-8E06-7B3A5D9C1F24","Type I",Replacer.ReplaceText,{"DiabetesDiagnosisId"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","9A1D6F35-2C84-4E7B-B5C0-1E8F3A7D4B69","Type II",Replacer.ReplaceText,{"DiabetesDiagnosisId"}),
+				    #"Replaced Value2" = Table.ReplaceValue(#"Replaced Value1","E3B7C0A9-5F16-4D82-9A4E-8C2D6B1F7035",null,Replacer.ReplaceValue,{"DiabetesDiagnosisId"}),
+				    #"Replaced Value5" = Table.ReplaceValue(#"Replaced Value2","2F6A8D14-C7B3-4950-A1E9-5D0C3B7F8E26","Gestational",Replacer.ReplaceText,{"DiabetesDiagnosisId"}),
+				    #"Replaced Value6" = Table.ReplaceValue(#"Replaced Value5","7D0B4E92-3A6C-4F15-8B27-C9E1A5D3F604","Other",Replacer.ReplaceText,{"DiabetesDiagnosisId"}),
+				    #"Replaced Value7" = Table.ReplaceValue(#"Replaced Value6","B5E2C7A1-8D49-4036-9F7C-0A3D6E1B4C85","Other",Replacer.ReplaceText,{"DiabetesDiagnosisId"}),
+				    #"Replaced Value8" = Table.ReplaceValue(#"Replaced Value7","1E9F3B6D-0C57-4A82-B4D1-7F2A8C5E3091","Other",Replacer.ReplaceText,{"DiabetesDiagnosisId"}),
+				    #"Replaced Value9" = Table.ReplaceValue(#"Replaced Value8","C8A4D0F7-6B21-4E93-A5B8-3D7E9C1F2A46","Other",Replacer.ReplaceText,{"DiabetesDiagnosisId"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Replaced Value9", each ([DiabetesDiagnosisId] <> null))
+				in
+				    #"Filtered Rows"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

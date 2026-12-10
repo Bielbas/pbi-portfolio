@@ -1,0 +1,119 @@
+table 'Care PatientBloodPressure'
+	isHidden
+	lineageTag: 003d3b74-beed-4554-843f-be00d82a2c1e
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: d38e58f5-ecac-4a33-8dbf-7b3c1aebf0bc
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: 669cf664-eb5b-4365-8f5b-65607c4964dc
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Diastolic
+		dataType: double
+		isHidden
+		lineageTag: 9c12e971-600f-4923-bf58-7dc91b8222fa
+		summarizeBy: sum
+		sourceColumn: Diastolic
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Systolic
+		dataType: double
+		isHidden
+		lineageTag: dc6dfdf6-d3a0-496e-816c-807effff4dab
+		summarizeBy: sum
+		sourceColumn: Systolic
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IsFirst = ```
+			
+			'Care PatientBloodPressure'[BloodPressureOnUTC] = CALCULATE(
+			                                                                MIN('Care PatientBloodPressure'[BloodPressureOnUTC]),
+			                                                                ALLEXCEPT('Care PatientBloodPressure', 'Care PatientBloodPressure'[PatientId])
+			                                                            )
+			
+			```
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 914a750b-7d1a-49fb-afd0-7b231c828128
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsCurrent = ```
+			
+			'Care PatientBloodPressure'[BloodPressureOnUTC] = CALCULATE(
+			                                                                MAX('Care PatientBloodPressure'[BloodPressureOnUTC]),
+			                                                                ALLEXCEPT('Care PatientBloodPressure', 'Care PatientBloodPressure'[PatientId]),
+			                                                                'Care PatientBloodPressure'[IsFirst] = FALSE()
+			                                                            )
+			
+			```
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: fc7c7d12-56ca-466a-91f4-e4440a91f342
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column BloodPressureOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 5a32e64c-7598-46ff-a760-6ef48117c7fa
+		summarizeBy: none
+		sourceColumn: BloodPressureOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'Care PatientBloodPressure' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientBloodPressure = Source{[Schema="Care",Item="PatientBloodPressure"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientBloodPressure,{"Pulse", "StatusCode", "TenantId"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Id", "PatientId", "BloodPressureOnUTC", "Diastolic", "Systolic"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns",{{"BloodPressureOnUTC", type date}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

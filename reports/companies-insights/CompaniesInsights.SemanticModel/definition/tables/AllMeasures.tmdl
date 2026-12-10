@@ -1,0 +1,4679 @@
+table AllMeasures
+	isHidden
+	lineageTag: 951e6075-a093-423b-9840-50ea6c30fff6
+
+	measure CompanySelected = ```
+			
+			VAR L1_raw = SELECTEDVALUE('Core Companies'[Level1])
+			VAR L2_raw = SELECTEDVALUE('Core Companies'[Level2])
+			VAR L3_raw = SELECTEDVALUE('Core Companies'[Level3])
+			
+			VAR L1 = IF(OR(L1_raw = "", L1_raw = "---"), BLANK(), L1_raw)
+			VAR L2 = IF(OR(L2_raw = "", L2_raw = "---"), BLANK(), L2_raw)
+			VAR L3 = IF(OR(L3_raw = "", L3_raw = "---"), BLANK(), L3_raw)
+			
+			VAR Final =
+			    COALESCE(L3, L2, L1)
+			
+			var _culture = LEFT(USERCULTURE(),2)
+			
+			RETURN
+			IF(
+			    ISBLANK(Final),
+			    IF(_culture = "es", "Entero Medora", "Whole Medora"),
+			    Final
+			)
+			
+			```
+		isHidden
+		displayFolder: Titles
+		lineageTag: 5c5b595b-cf64-40fb-9969-4454ca0b32ab
+
+	measure AgeRangeColor = ```
+			
+			VAR TotalRows = 
+			    CALCULATE(
+			        COUNTROWS('Care Patients'),
+			        REMOVEFILTERS('Directory Persons'[ageBins], 'Directory Persons'[ageBins_ES])
+			    )
+			
+			VAR CurrentShare = 
+			    round(DIVIDE(
+			        COUNTROWS('Care Patients'),
+			        TotalRows
+			    )*100,0)
+			
+			VAR MaxShare = 
+			    MAXX(
+			        FILTER(
+			            ALL('Directory Persons'[ageBins], 'Directory Persons'[ageBins_ES]),
+			            'Directory Persons'[ageBins] <> "not specified" && 'Directory Persons'[ageBins] <> "Not specified"
+			        ),
+			        round(CALCULATE(
+			            DIVIDE(
+			                COUNTROWS('Care Patients'),
+			                TotalRows
+			            ))*100,0
+			        )
+			    )
+			
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        SELECTEDVALUE('Directory Persons'[ageBins]) = "Not specified" || SELECTEDVALUE('Directory Persons'[ageBins_ES]) = "No especificado", "#AAAAAA", 
+			        CurrentShare = MaxShare, "#FF0029",                                 
+			        "#6B8DB8" 
+			    )
+			```
+		isHidden
+		displayFolder: Age
+		lineageTag: b3905b4f-6c7d-4195-b63d-dc333981c25b
+
+	measure Activity7days = ```
+			
+			var logged = CALCULATE(DISTINCTCOUNT('Care Patients'[Id]), NOT ISBLANK('Core Users'[LastLoginOnUTC]), 'Core Users'[IsPatientNotTester] = "Yes", 'Care Patients'[HasActivePlanToday] = "Yes", 'Core Users'[LastLoginOnUTC] > UTCNOW() - 7)
+			var loggedshare = DIVIDE(logged,CALCULATE(DISTINCTCOUNT('Care Patients'[Id]), NOT ISBLANK('Core Users'[LastLoginOnUTC]), 'Core Users'[IsPatientNotTester] = "Yes", 'Care Patients'[HasActivePlanToday] = "Yes"))
+			
+			RETURN 
+			IF(ISBLANK(loggedshare),0,loggedshare)
+			```
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Activity
+		lineageTag: dadd3596-f6f3-48bc-8408-590625aa7b2b
+
+	measure Activity30days = ```
+			
+			var logged = 
+			CALCULATE(
+			    DISTINCTCOUNT(
+			        'Care Patients'[Id]), 
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]), 
+			        'Core Users'[IsPatientNotTester] = "Yes", 
+			        'Care Patients'[HasActivePlanToday] = "Yes", 
+			        'Core Users'[LastLoginOnUTC] > UTCNOW() - 30
+			        )
+			
+			var loggedshare = 
+			DIVIDE(
+			    logged,
+			    CALCULATE(
+			        DISTINCTCOUNT(
+			            'Care Patients'[Id]), 
+			            NOT ISBLANK('Core Users'[LastLoginOnUTC]), 
+			            'Core Users'[IsPatientNotTester] = "Yes", 
+			            'Care Patients'[HasActivePlanToday] = "Yes"
+			            )
+			        )
+			
+			RETURN
+			IF(ISBLANK(loggedshare),0,loggedshare)
+			```
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Activity
+		lineageTag: fe341d15-bbea-4348-9113-c9d021a8ded1
+
+	measure BPInNormFirst =
+			
+			VAR UsersInNorm =
+			    FILTER(
+			        'Care PatientBloodPressure',
+			        'Care PatientBloodPressure'[IsFirst] = TRUE
+			            && 'Care PatientBloodPressure'[Systolic] <= 120
+			            && 'Care PatientBloodPressure'[Diastolic] <= 80
+			            && 'Care PatientBloodPressure'[Systolic] <> 0
+			            && 'Care PatientBloodPressure'[Diastolic] <> 0
+			    )
+			VAR UsersTotal =
+			    CALCULATE(
+			        COUNTROWS('Care PatientBloodPressure'),
+			        'Care PatientBloodPressure'[IsFirst] = TRUE
+			            && 'Care PatientBloodPressure'[Systolic] <> 0
+			            && 'Care PatientBloodPressure'[Diastolic] <> 0
+			    )
+			RETURN
+			    IF(ISBLANK(COUNTROWS(UsersInNorm)), 0, DIVIDE(COUNTROWS(UsersInNorm),UsersTotal))
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: BP
+		lineageTag: 55741508-bb49-478f-9d3f-dfc2d3127d19
+
+	measure BMIInNormCurrentPct = ```
+			
+			VAR _countofch =
+			    CALCULATE(
+			        COUNTROWS('Care Patients'),
+			        NOT ISBLANK('Care Patients'[CurrentBMI]) && NOT ISBLANK('Care Patients'[FirstBMI])
+			    )
+			
+			VAR _countofbmi =
+			    CALCULATE(
+			        COUNTROWS('Care Patients'),
+			        'Care Patients'[CurrentBMI] <= 24.9 && 'Care Patients'[CurrentBMI] > 18.5,
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        NOT ISBLANK('Care Patients'[CurrentBMI])
+			    )
+			
+			var _share = _countofbmi/_countofch
+			
+			RETURN 
+			IF(ISBLANK([BMIInNormFirstPct]), _share, IF(ISBLANK(_share),0,_share))
+			
+			```
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: BMI
+		lineageTag: d12b162e-fb0e-4bed-8f48-1316e293b2ae
+
+	measure HabitSmokingShareNow = ```
+			
+			var _smokes = 
+			CALCULATE(
+			    DISTINCTCOUNT('Care PatientHabits'[PatientId]),
+			    'Care PatientHabits'[Name] = "smokes",
+			    'Care PatientHabits'[HasHabit] = TRUE()
+			)+0
+			var _allusers = [UsersTotalEverWithPlan]
+			RETURN DIVIDE(_smokes, _allusers)
+			```
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Habits
+		lineageTag: 1f4bd3e9-c011-4121-802d-e148cf32f839
+
+	measure HabitDrinkingShareNow = ```
+			
+			var _drinks = 
+			CALCULATE(
+			    DISTINCTCOUNT('Care PatientHabits'[PatientId]),
+			    'Care PatientHabits'[Name] = "drinks",
+			    'Care PatientHabits'[HasHabit] = TRUE(),
+			    'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care Patients'[HasActivePlanToday] = "Yes"
+			)+0
+			var _allusers = [UsersTotalEverWithPlan]
+			
+			RETURN DIVIDE(_drinks, _allusers)
+			```
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Habits
+		lineageTag: e9108595-13e6-40c1-af6d-462aaf9327de
+
+	measure UserCountExpected =
+			
+			var activeusers = CALCULATE(
+			    DISTINCTCOUNTNOBLANK('Directory Persons'[Id]),
+			    'Core Users'[LastLoginOnUTC] <> BLANK(),
+			    'Care Patients'[HasActivePlanToday] = "Yes",
+			    'Core Users'[IsPatientNotTester] = "Yes"
+			)
+			
+			var userstotal = activeusers + [UserCountOnboardingAwaitingTotal]
+			
+			RETURN userstotal
+		isHidden
+		displayFolder: UserCount
+		lineageTag: 67c2d83f-6db7-406b-accd-6714c1c14f0e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure PercentOnboarded =
+			
+			var x = [UsersTotalActive]/[UserCountExpected]
+			
+			RETURN IF(ISBLANK(x),0,x)
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Ungrouped
+		lineageTag: 3ec4ad43-9d40-44fd-92c8-5bf516836863
+
+	measure DiabetesShareDiagnosed =
+			
+			VAR DiabetesCount = [DiabetesCountDiagnosed]
+			VAR TotalCount = [UsersTotalEverWithPlan]
+			RETURN
+			DIVIDE(DiabetesCount, TotalCount)
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Glucose
+		lineageTag: 007d86af-d886-48cc-99ec-0150b62590da
+
+	measure xEmptyMeasure = ```
+			"  " 
+			```
+		isHidden
+		displayFolder: xExtras
+		lineageTag: 412943da-cc66-4f6a-a085-6819483fbfd2
+
+	measure UserCountOnboardingAwaitingTotal =
+			
+			var usersnewonboarding = CALCULATE(
+			COUNT('Support EnrollmentRequests'[Id]),
+			'Support EnrollmentRequests'[StatusCode] = 0
+			)
+			var usersoldonboarding = CALCULATE(
+			    COUNT('Care Patients'[Id]),
+			    FILTER('Core Users', 'Core Users'[LastLoginOnUTC] = BLANK()),
+			    'Care Patients'[HasActivePlanToday] = "Yes",
+			    'Core Users'[IsPatientNotTester] = "Yes",
+			    'Care PatientPlanTerms'[StatusCode] in {0,1}
+			)
+			
+			var users = usersoldonboarding + usersnewonboarding
+			RETURN IF(ISBLANK(users), 0,users)
+		formatString: 0
+		isHidden
+		displayFolder: UserCount
+		lineageTag: a134d76b-6d42-4772-a4ef-c0ce6d7691c0
+
+	measure AppointmentsGroupClasses_text = ```
+			
+			VAR result = COALESCE(COUNTROWS('Care PatientTaskParticipants'), 0)
+			var _culture = left(USERCULTURE(),2)
+			var _times = IF(_culture = "es", " veces", " times")
+			RETURN
+			IF(result = 0, 0, if(result < 1.5, FORMAT(result, "0") & " time",
+			    FORMAT(result, "0") & _times))
+			
+			```
+		formatString: 0
+		isHidden
+		displayFolder: Appointments
+		lineageTag: 147b1818-b20f-48bc-9dbc-d3c4746ae3aa
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure BMIInNormFirstPct = ```
+			
+			VAR countofch =
+			    CALCULATE(
+			        [UsersTotalEverWithPlan],
+			        NOT ISBLANK('Care Patients'[FirstBMI]) && NOT ISBLANK('Care Patients'[CurrentBMI])
+			    )
+			
+			VAR countofbmi =
+			    CALCULATE(
+			        COUNTROWS('Care Patients'),
+			        'Care Patients'[FirstBMI] < 25 && 'Care Patients'[FirstBMI] > 18.5,
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        NOT ISBLANK('Care Patients'[CurrentBMI])
+			    )
+			
+			RETURN countofbmi / countofch
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		isHidden
+		displayFolder: BMI
+		lineageTag: f7df2eab-0438-4711-a5fd-2fcb32cccad8
+
+	measure BPInNormCurrent =
+			
+			VAR UsersInNorm =
+			    FILTER(
+			        'Care PatientBloodPressure',
+			        'Care PatientBloodPressure'[IsCurrent] = TRUE
+			            && 'Care PatientBloodPressure'[Systolic] <= 120
+			            && 'Care PatientBloodPressure'[Diastolic] <= 80
+			            && 'Care PatientBloodPressure'[Systolic] <> 0
+			            && 'Care PatientBloodPressure'[Diastolic] <> 0
+			    )
+			VAR UsersTotal =
+			    CALCULATE(
+			        COUNTROWS('Care PatientBloodPressure'),
+			        'Care PatientBloodPressure'[IsCurrent] = TRUE
+			            && 'Care PatientBloodPressure'[Systolic] <> 0
+			            && 'Care PatientBloodPressure'[Diastolic] <> 0
+			    )
+			RETURN
+			    IF(ISBLANK(COUNTROWS(UsersInNorm)), 0, DIVIDE(COUNTROWS(UsersInNorm),UsersTotal))
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: BP
+		lineageTag: 6734dace-1283-4a11-94ee-cf21ceb45e8e
+
+	measure BPAvgResult_text =
+			
+			var systolic = AVERAGE('Care PatientBloodPressure'[Systolic])
+			var diastolic = AVERAGE('Care PatientBloodPressure'[Diastolic])
+			
+			RETURN IF(ISBLANK(systolic),blank(),FORMAT(systolic, "0") & "/" & FORMAT(diastolic,"0") & " mmHg")
+		isHidden
+		displayFolder: BP
+		lineageTag: b06b61c1-c4f8-4745-94d7-9795f8cf7237
+
+	measure BPColor = ```
+			
+			VAR systolic = 
+			    AVERAGEX(
+			        FILTER(
+			            'Care PatientBloodPressure',
+			            'Care PatientBloodPressure'[Systolic] <> 0 &&
+			            'Care PatientBloodPressure'[Diastolic] <> 0
+			        ),
+			        'Care PatientBloodPressure'[Systolic]
+			    )
+			VAR diastolic = 
+			    AVERAGEX(
+			        FILTER(
+			            'Care PatientBloodPressure',
+			            'Care PatientBloodPressure'[Systolic] <> 0 &&
+			            'Care PatientBloodPressure'[Diastolic] <> 0
+			        ),
+			        'Care PatientBloodPressure'[Diastolic]
+			    )
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(systolic) || ISBLANK(diastolic), "#000000",
+			    systolic <= 120 && diastolic <= 80, "#337180",
+			    "#FF0029"                      
+			)
+			
+			```
+		isHidden
+		displayFolder: BP
+		lineageTag: 4712bffa-5ac3-4a86-b238-0a9bba425cc2
+
+	measure xButtonTransparencyGlucose =
+			
+			IF(
+			    CALCULATE(
+			        COUNTROWS('Care DeviceReadings'),
+			        ALL('Care Patients'[HasDiabetesType2Diagnosed])
+			    ) > 0,
+			    "#FFFFFF00",
+			    "#337180"
+			)
+		isHidden
+		displayFolder: xExtras
+		lineageTag: 7d194cb9-b468-4550-9548-535869918a15
+
+	measure UserCountTester =
+			
+			var usercount = CALCULATE(COUNT('Core Users'[Id]), 'Core UserRoles'[RoleId] = "A93F2D60-7B18-4C5E-9D02-1F6E8B3A4C75")
+			
+			RETURN IF(ISBLANK(usercount), 0, usercount)
+		formatString: 0
+		isHidden
+		displayFolder: UserCount
+		lineageTag: 0da54a6c-2226-43aa-b7cb-c3c78af3af14
+
+	measure UserCountOnboardingAwaitingNewMethod =
+			
+			CALCULATE(
+			COUNT('Support EnrollmentRequests'[Id]),
+			'Support EnrollmentRequests'[StatusCode] = 0
+			)
+		formatString: 0
+		isHidden
+		displayFolder: UserCount
+		lineageTag: 9c269c8a-3b2c-4240-8ee4-1cac8e2ca20f
+
+	measure DiabetesSharePersonal =
+			
+			VAR DiabetesCount = CALCULATE([UsersTotalEverWithPlan], 'Care Patients'[HasDiabetesDeclared] = "Yes")
+			VAR TotalCount = [UsersTotalEverWithPlan]
+			RETURN
+			DIVIDE(DiabetesCount, TotalCount)
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Glucose
+		lineageTag: 3ddd7b84-71f2-49de-9ce5-a8b5c8900493
+
+	measure Hba1cCount = CALCULATE(COUNTROWS('Care PatientLabTests'), NOT ISBLANK('Care PatientLabTests'[Hba1c]) || not ISBLANK('Care PatientLabTests'[Hba1cLabTest]))
+		formatString: 0
+		isHidden
+		displayFolder: Glucose
+		lineageTag: 51f0bde2-b2ae-4fd2-ac9e-3b2a49c43a40
+
+	measure StagesTotal = ```
+			
+			COUNTROWS(
+			    SUMMARIZE(
+			        FILTER(
+			            'Care PatientProgramStages',
+			            'Care PatientProgramStages'[CreatedOnUTC] >= MIN('Calendar'[Date]) &&
+			            'Care PatientProgramStages'[CreatedOnUTC] < MAX('Calendar'[Date]) + 1
+			        ),
+			        'Care PatientProgramStages'[PatientId],
+			        'Care PatientProgramStages'[ProgramStageId]
+			    )
+			)
+			
+			```
+		formatString: 0
+		isHidden
+		displayFolder: Stages
+		lineageTag: 018fbe9e-7a50-4890-96a0-4d1d85761011
+
+	measure ActivityInactiveMoreThan2Weeks =
+			
+			var inactive = CALCULATE(COUNTROWS('Care Patients'), 'Core Users'[LastLoginOnUTC] < TODAY() - 14, NOT ISBLANK('Core Users'[LastLoginOnUTC]))
+			var allusers = CALCULATE(COUNTROWS('Care Patients'), NOT ISBLANK('Core Users'[LastLoginOnUTC]))
+			
+			RETURN IF(ISBLANK(inactive),0,DIVIDE(inactive,allusers))
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Activity
+		lineageTag: 175f96d8-7022-4244-b615-da525cb4c0da
+
+	measure BMItransitionColor = ```
+			
+			VAR countofch =
+			    CALCULATE(
+			        COUNTROWS('Care Patients'),
+			        NOT ISBLANK('Care Patients'[FirstBMI]) && NOT ISBLANK('Care Patients'[CurrentBMI])
+			    )
+			
+			VAR countofbmi =
+			    CALCULATE(
+			        COUNTROWS('Care Patients'),
+			        'Care Patients'[FirstBMI] < 25 && 'Care Patients'[FirstBMI] > 18.5,
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        NOT ISBLANK('Care Patients'[CurrentBMI])
+			    )
+			
+			var firstbmi = IF(ISBLANK(countofbmi), 0, countofbmi / countofch)
+			
+			VAR countofch2 =
+			    CALCULATE(
+			        COUNTROWS('Care Patients'),
+			        NOT ISBLANK('Care Patients'[CurrentBMI]) && NOT ISBLANK('Care Patients'[FirstBMI])
+			    )
+			
+			VAR countofbmi2 =
+			    CALCULATE(
+			        COUNTROWS('Care Patients'),
+			        'Care Patients'[CurrentBMI] < 25 && 'Care Patients'[CurrentBMI] > 18.5,
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        NOT ISBLANK('Care Patients'[CurrentBMI])
+			    )
+			
+			var currentbmi = IF(ISBLANK(countofbmi2), 0, countofbmi2 / countofch2)
+			
+			return
+			SWITCH(
+			    TRUE(),
+			    firstbmi = currentbmi, "#000000",
+			    firstbmi > currentbmi, "#800015",
+			    "#337180"                      
+			)
+			
+			
+			
+			```
+		isHidden
+		displayFolder: BMI
+		lineageTag: 92383b8c-4d82-49e3-8dfe-7a7351d4b41b
+
+	measure DiabetesCountDiagnosed =
+			
+			VAR DiabetesCount =
+			    CALCULATE(
+			        [UsersTotalEverWithPlan],
+			        'Care Patients'[HasDiabetesDiagnosed] = "Yes"
+			    )
+			
+			RETURN
+			DiabetesCount
+		formatString: 0
+		isHidden
+		displayFolder: Glucose
+		lineageTag: 228b8218-f22a-46e6-a5d6-a0644185a066
+
+	measure StepsChange = ```
+			
+			VAR _today =
+			    TODAY()
+			
+			VAR _currentStart =
+			    _today - 29
+			
+			VAR _previousStart =
+			    _today - 59
+			
+			VAR _previousEnd =
+			    _today - 30
+			
+			VAR _current =
+			    CALCULATE(
+			        AVERAGE('Care PatientActivities'[Steps]),
+			        FILTER(
+			            ALL('Care PatientActivities'[ActivityDate]),
+			            'Care PatientActivities'[ActivityDate] >= _currentStart &&
+			            'Care PatientActivities'[ActivityDate] <= _today
+			        )
+			    )
+			
+			VAR _previous =
+			    CALCULATE(
+			        AVERAGE('Care PatientActivities'[Steps]),
+			        FILTER(
+			            ALL('Care PatientActivities'[ActivityDate]),
+			            'Care PatientActivities'[ActivityDate] >= _previousStart &&
+			            'Care PatientActivities'[ActivityDate] <= _previousEnd
+			        )
+			    )
+			
+			RETURN 
+			IF(
+			    OR(ISBLANK(_current), ISBLANK(_previous)),
+			    BLANK(),
+			    DIVIDE(_current - _previous, _previous)
+			)
+			```
+		isHidden
+		displayFolder: Steps
+		lineageTag: 387a6ae4-70ce-40ea-894b-1b5b75d9cb6e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure StepsChangeFormatted =
+			
+			VAR _change = [StepsChange]
+			VAR _format = FORMAT(_change, "+0%;-0%;0%")
+			RETURN
+			IF(
+			    ISBLANK(_change),
+			    "--",
+			    IF(
+			        _change > 0,
+			        UNICHAR(9650) & " " & _format,
+			        UNICHAR(9660) & " " & _format
+			    )
+			)
+		isHidden
+		displayFolder: Steps
+		lineageTag: 80b1f598-0338-4810-be88-0f8f1aa1e662
+
+	measure LoginActivity = ```
+			
+			VAR _startDate = MIN('Calendar'[Date])
+			VAR _endDate = MAX('Calendar'[Date])
+			
+			VAR _testerIds = 
+			    CALCULATETABLE(
+			        VALUES('Core UserRoles'[UserId]), 
+			        'Core UserRoles'[RoleId] = "A93F2D60-7B18-4C5E-9D02-1F6E8B3A4C75"
+			    )
+			
+			VAR _logins =
+			    CALCULATE(
+			        DISTINCTCOUNT('Core UserEvents'[UserId]),
+			        'Core UserEvents'[CreatedOnUTC] >= _startDate,
+			        'Core UserEvents'[CreatedOnUTC] <= _endDate,
+			        'Core UserEvents'[Type] = "Login",
+			        'Core UserRoles'[RoleId] = "5E0B7C1A-2D94-4F6B-8A31-C7E90D4B6F12",
+			        NOT('Core UserEvents'[UserId] IN _testerIds),
+			        'Care PatientPlanTerms'[StartsOnUTC] <= _endDate,
+			        'Care PatientPlanTerms'[DueOnUTC] >= _startDate
+			    )
+			
+			VAR _totalUsers =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[id]),
+			        'Core Users'[LastLoginOnUTC] <> BLANK(),
+			        'Core UserRoles'[RoleId] = "5E0B7C1A-2D94-4F6B-8A31-C7E90D4B6F12",
+			        NOT('Core Users'[Id] IN _testerIds),
+			        'Care PatientPlanTerms'[StartsOnUTC] <= _endDate,
+			        'Care PatientPlanTerms'[DueOnUTC] >= _startDate
+			    )
+			
+			RETURN DIVIDE(_logins, _totalUsers)
+			```
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Activity
+		lineageTag: 7ceb5a91-6434-4001-bbce-f634d273dfa8
+
+	measure BMIOverweightShare = ```
+			
+			VAR _overweight =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]),
+			        FILTER(
+			            'Care Patients',
+			            VAR _bmi =
+			                COALESCE(
+			                    'Care Patients'[CurrentBMI],
+			                    'Care Patients'[FirstBMI]
+			                )
+			            RETURN
+			                _bmi > 24.9 &&
+			                _bmi <= 29.9
+			        )
+			    )
+			
+			VAR _allusers =  [UsersTotalEverWithPlan]
+			
+			RETURN DIVIDE(_overweight, _allusers, 0)
+			
+			```
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: BMI
+		lineageTag: 71cf0c87-cc01-42ab-8a19-1a4934b2c9b1
+
+	measure BMIObesityShare = ```
+			
+			VAR _overweight =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]),
+			        FILTER(
+			            'Care Patients',
+			            VAR _bmi =
+			                COALESCE(
+			                    'Care Patients'[CurrentBMI],
+			                    'Care Patients'[FirstBMI]
+			                )
+			            RETURN
+			                _bmi > 29.9
+			        )
+			    )
+			
+			VAR _allusers = [UsersTotalEverWithPlan]
+			
+			RETURN DIVIDE(_overweight, _allusers, 0)
+			
+			```
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: BMI
+		lineageTag: 36e87a56-1ee4-4882-a115-32da09a89280
+
+	measure xTextActiveUsers =
+			
+			VAR _culture = LEFT(USERCULTURE(), 2)
+			
+			RETURN
+			IF(
+			    ISFILTERED('Care Patients'[HasActivePlanToday]),
+			    IF(
+			        _culture = "es",
+			        "Basado en usuarios activos",
+			        "Based on active users"
+			    ),
+			    IF(
+			        _culture = "es",
+			        "Basado en todos los usuarios",
+			        "Based on all activated users"
+			    )
+			)
+		isHidden
+		displayFolder: xExtras
+		lineageTag: 44f6a705-5ecf-409e-bab6-b0e2453c3b43
+
+	measure HypertensionCountDiagnosed =
+			
+			VAR _HypertensionCount =
+			    CALCULATE(
+			        [UsersTotalEverWithPlan],
+			        'Care PatientDiagnoses'[DiseaseCodeICD] IN {
+			            "BA00.Z","JA23","BA04.Z","BA04.Y","KB45","9C61.01","BA00.Y",
+			            "DB98.7Z","DB98.7Y","BA00.2","BA00.1","8D60.Z","8D60.Y",
+			            "MC80.00","BA02/GB6Z","BB01.Z","DB98.70","DB98.74","DB99.3",
+			            "BA02","JA24.Z","BB01.0","5A72.0","BA00.0","QA0A.6","BA04.2",
+			            "BA01/BD1Z","BA04.1","BB01.2","BB01.4","CA25.Z/DB98.74","KB42",
+			            "8B2Z","JA24.0","BD74.0","BB00.1","BB01.3","BB01.2/CB0Z","JA22.1",
+			            "BA04.Y/5A71.01","JA24.1","BB01.0/DB98.7Z","BB01.4/2A2Z","8B22.8",
+			            "JA65.2","BB01.1","KA00.0","9B71.1","CA25.1/DB98.74","CA25.0/DB98.74"
+			        },
+			        'Care PatientDiagnoses'[StatusCode] = 0
+			    )
+			
+			return _HypertensionCount
+		formatString: 0
+		isHidden
+		displayFolder: BP
+		lineageTag: bfb6c909-1b0f-43ed-9939-479c0a9d1083
+
+	measure HypertensionSharePersonal =
+			
+			VAR _HypertensionCount =
+			   DISTINCTCOUNT('Care PatientConditions'[PatientId])
+			VAR _TotalCount = [UsersTotalEverWithPlan]
+			RETURN
+			DIVIDE(_HypertensionCount, _TotalCount)
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: BP
+		lineageTag: 6c10397d-5f86-44af-9b44-9c9c2853deee
+
+	measure HypertensionShareDiagnosed =
+			
+			VAR _HypertensionCount = [HypertensionCountDiagnosed]
+			VAR _TotalCount = [UsersTotalEverWithPlan]
+			RETURN
+			DIVIDE(_HypertensionCount, _TotalCount)
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: BP
+		lineageTag: fdef8c2a-821e-454e-9263-a548af9c5300
+
+	measure HabitSmokingShareChange =
+			
+			VAR _WasSmoking =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientHabits'[PatientId]),
+			        'Care PatientHabits'[Name] = "smokes",
+			        'Care PatientHabits'[OldHasHabit] = TRUE,
+			        'Core Users'[IsPatientNotTester] = "Yes"
+			    ) + 0
+			
+			VAR _Smokes =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientHabits'[PatientId]),
+			        'Care PatientHabits'[Name] = "smokes",
+			        'Care PatientHabits'[HasHabit] = TRUE,
+			        'Core Users'[IsPatientNotTester] = "Yes"
+			    ) + 0
+			
+			VAR _Base =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]),
+			        'Care PatientHabits'[Name] = "smokes",
+			        'Core Users'[IsPatientNotTester] = "Yes"
+			    ) + 0
+			
+			VAR _ShareNow = DIVIDE(_Smokes, _Base)
+			VAR _ShareBefore = DIVIDE(_WasSmoking, _Base)
+			
+			RETURN
+			_ShareNow - _ShareBefore
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Habits
+		lineageTag: 6e351641-2d40-4f11-83b3-a039d32bf008
+
+	measure HabitDrinkingShareChange =
+			
+			VAR _WasDrinking =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientHabits'[PatientId]),
+			        'Care PatientHabits'[Name] = "drinks",
+			        'Care PatientHabits'[OldHasHabit] = TRUE,
+			        'Core Users'[IsPatientNotTester] = "Yes"
+			    ) + 0
+			
+			VAR _Drinks =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientHabits'[PatientId]),
+			        'Care PatientHabits'[Name] = "drinks",
+			        'Care PatientHabits'[HasHabit] = TRUE,
+			        'Core Users'[IsPatientNotTester] = "Yes"
+			    ) + 0
+			
+			VAR _Base =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]),
+			        'Care PatientHabits'[Name] = "drinks",
+			        'Core Users'[IsPatientNotTester] = "Yes"
+			    ) + 0
+			
+			VAR _ShareNow = DIVIDE(_Drinks, _Base)
+			VAR _ShareBefore = DIVIDE(_WasDrinking, _Base)
+			
+			RETURN
+			_ShareNow - _ShareBefore
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Habits
+		lineageTag: 8ffb7d90-541b-4dc2-bd44-09bc7ab17d23
+
+	measure HabitDrinkingShareFormatted =
+			
+			var _change = [HabitDrinkingShareChange] * 100
+			var _format = FORMAT(_change, "+0pp;-0pp;---")
+			
+			RETURN
+			    IF(
+			        _change > 0.5,
+			        UNICHAR(9650) & " " & _format,
+			        IF(_change < 0.5 && _change > -0.5, _format,
+			        UNICHAR(9660) & " " & _format)
+			    )
+		isHidden
+		displayFolder: Habits
+		lineageTag: 8f55bb0e-918d-4793-8d63-5cbe817e8c82
+
+	measure HabitSmokingShareFormatted =
+			
+			var _change = [HabitSmokingShareChange] * 100
+			var _format = FORMAT(_change, "+0pp;-0pp;---")
+			
+			RETURN
+			    IF(
+			        _change > 0.5,
+			        UNICHAR(9650) & " " & _format,
+			        IF(_change < 0.5 && _change > -0.5, _format,
+			        UNICHAR(9660) & " " & _format)
+			    )
+		isHidden
+		displayFolder: Habits
+		lineageTag: 67382a4e-3f12-4c01-8d2f-10323e93ff13
+
+	measure BMIOverweightChange = ```
+			
+			VAR _overweightFirst =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]),
+			        FILTER(
+			            'Care Patients',
+			            VAR _bmi = 'Care Patients'[FirstBMI]
+			            RETURN
+			                _bmi > 24.9 &&
+			                _bmi <= 29.9
+			        )
+			    )
+			
+			VAR _allusers = [UsersTotalEverWithPlan]
+			var _overweightShareFirst = DIVIDE(_overweightFirst, _allusers)
+			var _overweightNow = [BMIOverweightShare]
+			
+			RETURN _overweightNow - _overweightShareFirst
+			
+			```
+		isHidden
+		displayFolder: BMI
+		lineageTag: 63ec5537-7604-4de5-81ac-41652c6fea44
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure BMIOverweightChangeFormatted =
+			
+			VAR _change = [BMIOverweightChange] * 100
+			VAR _format = FORMAT(_change, "+0pp;-0pp;---")
+			
+			RETURN
+			    IF(
+			        _change > 0.5,
+			        UNICHAR(9650) & " " & _format,
+			        IF(
+			            _change < -0.5,
+			            UNICHAR(9660) & " " & _format,
+			            _format
+			        )
+			    )
+		isHidden
+		displayFolder: BMI
+		lineageTag: 2eb9c8c5-b75b-466b-8dc1-28433b02e294
+
+	measure BMIObesityChange = ```
+			
+			VAR _obesityFirst =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]),
+			        FILTER(
+			            'Care Patients',
+			            VAR _bmi = 'Care Patients'[FirstBMI]
+			            RETURN
+			                _bmi > 29.9
+			        ),
+			        'Core Users'[IsPatientNotTester] = "Yes"
+			    )
+			
+			VAR _allusers = [UsersTotalEverWithPlan]
+			var _obesityShare = DIVIDE(_obesityFirst, _allusers)
+			var _obesityNow = [BMIObesityShare]
+			
+			RETURN _obesityNow - _obesityShare
+			
+			```
+		isHidden
+		displayFolder: BMI
+		lineageTag: da3c18a7-9acd-4f19-9900-41c766213662
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure BMIObesityChangeFormatted =
+			
+			VAR _change = [BMIObesityChange] * 100
+			VAR _format = FORMAT(_change, "+0pp;-0pp;---")
+			
+			RETURN
+			    IF(
+			        _change > 0.5,
+			        UNICHAR(9650) & " " & _format,
+			        IF(
+			            _change < -0.5,
+			            UNICHAR(9660) & " " & _format,
+			            _format
+			        )
+			    )
+		isHidden
+		displayFolder: BMI
+		lineageTag: 4cc442aa-6aba-49aa-82ec-e777a969d589
+
+	measure StagesActivityPercent = ```
+			
+			VAR _today = TODAY()
+			VAR _startDate = MIN('Calendar'[Date])
+			VAR _endDate = MIN(MAX('Calendar'[Date]), _today)
+			VAR _shouldCalculate = _startDate <= _today
+			
+			VAR _usersWithStageProgress =
+			    IF(
+			        _shouldCalculate,
+			        CALCULATE(
+			            DISTINCTCOUNT('Care PatientProgramStages'[PatientId]),
+			            'Care PatientProgramStages'[CreatedOnUTC] >= _startDate,
+			            'Care PatientProgramStages'[CreatedOnUTC] <= _endDate
+			        ),
+			        BLANK()
+			    )
+			
+			VAR _totalUsers =
+			    IF(
+			        _shouldCalculate,
+			        CALCULATE(
+			            COUNTROWS('Care Patients'),
+			            'Core Users'[LastLoginOnUTC] <> BLANK(),
+			            FILTER(
+			                'Core UserRoles',
+			                'Core UserRoles'[RoleId] = "5E0B7C1A-2D94-4F6B-8A31-C7E90D4B6F12"
+			            ),
+			            FILTER(
+			                'Core UserRoles',
+			                'Core UserRoles'[RoleId] <> "A93F2D60-7B18-4C5E-9D02-1F6E8B3A4C75"
+			            ),
+			            'Care PatientPlanTerms'[StartsOnUTC] <= _endDate,
+			            'Care PatientPlanTerms'[DueOnUTC] >= _startDate
+			        ),
+			        BLANK()
+			    )
+			
+			RETURN 
+			    IF(
+			        _shouldCalculate, 
+			        DIVIDE(_usersWithStageProgress, _totalUsers, 0), 
+			        BLANK()
+			    )
+			```
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Stages
+		lineageTag: 5a64dfb4-55cd-4c5f-b34d-0f7b23a04884
+
+	measure StagesUsersCount =
+			
+			VAR _startDate = MIN('Calendar'[Date])
+			VAR _endDate = MIN(MAX('Calendar'[Date]), TODAY())
+			RETURN
+			CALCULATE(
+			    DISTINCTCOUNT('Care PatientProgramStages'[PatientId]),
+			    FILTER(
+			        'Care PatientProgramStages',
+			        'Care PatientProgramStages'[CreatedOnUTC] >= _startDate &&
+			        'Care PatientProgramStages'[CreatedOnUTC] <= _endDate
+			    )
+			)
+		formatString: 0
+		isHidden
+		displayFolder: Stages
+		lineageTag: ed84d44e-406f-4571-8722-6c78b5c0848b
+
+	measure 'HDL Color' =
+			
+			VAR v = AVERAGE('Care PatientLabTests'[HDL])
+			VAR gender = SELECTEDVALUE('Care Patients'[Gender])
+			VAR hasGenderFilter = ISFILTERED('Care Patients'[Gender])
+			
+			RETURN
+			IF(
+			    NOT hasGenderFilter,
+			    "#000000",
+			    SWITCH(
+			        TRUE(),
+			
+			        gender = "Male" && v < 40, "#BF001F",
+			        gender = "Male" && v < 60, "#E8B424",
+			        gender = "Male", "#004E60",
+			
+			        gender = "Female" && v < 50, "#BF001F",
+			        gender = "Female" && v < 60, "#E8B424",
+			        gender = "Female", "#004E60",
+			
+			        "#000000"
+			    )
+			)
+		isHidden
+		displayFolder: LabTests
+		lineageTag: 23957c12-67b3-4ce8-9827-dc8c4c57c4ca
+
+	measure UsersTotalActive = ```
+			
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]),
+			        'Care Patients'[HasActivePlanToday] = "Yes", 'Core Users'[IsPatientNotTester] = "Yes", NOT ISBLANK('Core Users'[LastLoginOnUTC]), 'Care PatientPlanTerms'[StatusCode] = 1
+			    )
+			```
+		formatString: 0
+		isHidden
+		displayFolder: UserCount
+		lineageTag: 6018e0d9-6472-45b9-ad71-c3b652a7a9c8
+
+	measure UsersHadActivePlan =
+			
+			var _users = CALCULATE(DISTINCTCOUNT('Directory Persons'[GovernmentId]), 'Core Users'[IsPatientNotTester] = "Yes", 'Care Patients'[HasActivePlanToday] = "No", 'Care PatientPlanTerms'[DueOnUTC] <= TODAY(), 'Care PatientPlanTerms'[StatusCode] in {0,1})
+			
+			var _deactivated = [usersPlanDeactivated] + [usersPlanNoLongerWorks] + [usersPlanViolation]
+			
+			var usersoldonboarding = CALCULATE(
+			    COUNT('Care Patients'[Id]),
+			    FILTER('Core Users', 'Core Users'[LastLoginOnUTC] = BLANK()),
+			    'Care Patients'[HasActivePlanToday] = "Yes",
+			    'Core Users'[IsPatientNotTester] = "Yes"
+			)
+			
+			var _old = CALCULATE(DISTINCTCOUNT('Care Patients'[Id]), ISBLANK('Core Users'[LastLoginOnUTC]), 'Care PatientPlanTerms'[StatusCode] = 4)
+			
+			
+			RETURN _users
+		formatString: 0
+		isHidden
+		displayFolder: UserCount
+		lineageTag: 0ae298ac-4a5a-4f63-a826-e3568dfe4c76
+
+	measure AgeTopShare = ```
+			
+			VAR _activePatients = 
+			    CALCULATETABLE(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC])
+			    )
+			
+			VAR _totalRows = 
+			    COUNTROWS(_activePatients)
+			
+			VAR _ageBinTable =
+			    ADDCOLUMNS(
+			        FILTER(
+			            ALL('Directory Persons'[ageBins]),
+			            NOT 'Directory Persons'[ageBins] IN {"not specified", "Not specified"} &&
+			            NOT ISBLANK('Directory Persons'[ageBins])
+			        ),
+			        "RoundedShare",
+			        VAR _currentBin = 'Directory Persons'[ageBins]
+			        VAR _rowsInBin = 
+			            COUNTROWS(
+			                FILTER(_activePatients, RELATED('Directory Persons'[ageBins]) = _currentBin)
+			            )
+			        RETURN
+			        ROUND( DIVIDE(_rowsInBin, _totalRows) * 100, 0 )
+			    )
+			
+			VAR _maxShare = MAXX(_ageBinTable, [RoundedShare])
+			
+			VAR _topCategory =
+			    CONCATENATEX(
+			        FILTER(_ageBinTable, [RoundedShare] = _maxShare),
+			        'Directory Persons'[ageBins],
+			        " y ",
+			        'Directory Persons'[ageBins],
+			        ASC
+			    )
+			
+			RETURN
+			    IF(ISBLANK(_topCategory), "--", _topCategory & " años")
+			```
+		isHidden
+		displayFolder: Age
+		lineageTag: e46ed0c5-08c7-4cf7-9d58-105b5d172613
+
+	measure FoodTotalCount = ```
+			
+			var _food = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientMeals'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes"
+			    )
+			
+			return _food
+			```
+		formatString: 0
+		isHidden
+		displayFolder: Food
+		lineageTag: eed8301f-8919-40c5-a425-64581edfab8b
+
+	measure WeightTotalCount = ```
+			
+			var _weight = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientWeights'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes"
+			    )
+			
+			return _weight
+			```
+		formatString: 0
+		isHidden
+		displayFolder: Weight
+		lineageTag: 908dccdd-2236-4a24-86b0-bf9880661802
+
+	measure WeightAvgWeightChange =
+			
+			var _avgWeightChange = AVERAGE('Care Patients'[WeightChange])
+			
+			RETURN _avgWeightChange
+		isHidden
+		displayFolder: Weight
+		lineageTag: adb95fe8-5ed8-4a1c-a709-96d5de957083
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure GenderMale =
+			
+			var _male = CALCULATE([UsersTotalActive], 'Care Patients'[Gender] = "Male")
+			
+			RETURN _male
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 6524d335-901b-4c0e-9985-9013375b7559
+
+	measure GenderFemale =
+			
+			var _female = CALCULATE([UsersTotalActive], 'Care Patients'[Gender] = "Female")
+			
+			RETURN _female
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 4ef7ef48-fd82-44f8-a2d4-460a485125f4
+
+	measure HypertensionShareOverall = ```
+			
+			VAR _listDiagnosed = 
+			    CALCULATETABLE(
+			        SELECTCOLUMNS(
+			            'Care Patients', 
+			            "PatientID", 'Care Patients'[Id]
+			        ),
+			        'Care PatientDiagnoses'[DiseaseCodeICD] IN {
+			            "BA00.Z","JA23","BA04.Z","BA04.Y","KB45","9C61.01","BA00.Y",
+			            "DB98.7Z","DB98.7Y","BA00.2","BA00.1","8D60.Z","8D60.Y",
+			            "MC80.00","BA02/GB6Z","BB01.Z","DB98.70","DB98.74","DB99.3",
+			            "BA02","JA24.Z","BB01.0","5A72.0","BA00.0","QA0A.6","BA04.2",
+			            "BA01/BD1Z","BA04.1","BB01.2","BB01.4","CA25.Z/DB98.74","KB42",
+			            "8B2Z","JA24.0","BD74.0","BB00.1","BB01.3","BB01.2/CB0Z","JA22.1",
+			            "BA04.Y/5A71.01","JA24.1","BB01.0/DB98.7Z","BB01.4/2A2Z","8B22.8",
+			            "JA65.2","BB01.1","KA00.0","9B71.1","CA25.1/DB98.74","CA25.0/DB98.74"
+			        },
+			        'Care PatientDiagnoses'[StatusCode] = 0,
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        not ISBLANK('Core Users'[LastLoginOnUTC])
+			    )
+			
+			VAR _uniqueHypertensionCount = COUNTROWS(_listDiagnosed)
+			
+			VAR _totalCount = [UsersTotalActive] 
+			
+			RETURN
+			    DIVIDE(_uniqueHypertensionCount, _totalCount, 0)
+			```
+		isHidden
+		displayFolder: BP
+		lineageTag: e45a1fba-64b2-430d-a0ec-ff46c11af9a5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure DiabetesShareOverall = ```
+			
+			VAR _listDiagnosed = 
+			    CALCULATETABLE(
+			        SELECTCOLUMNS(
+			            'Care Patients', 
+			            "PatientID", 'Care Patients'[Id]
+			        ),
+			        'Care PatientDiagnoses'[DiseaseCodeICD] IN {"5A11", "5A11.0"},
+			        'Care PatientDiagnoses'[StatusCode] = 0,
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        not ISBLANK('Core Users'[LastLoginOnUTC])
+			    )
+			
+			VAR _uniqueDiabetesCount = COUNTROWS(_listDiagnosed)
+			
+			VAR _totalCount = [UsersTotalActive]
+			
+			RETURN
+			    DIVIDE(_uniqueDiabetesCount, _totalCount, 0)
+			```
+		isHidden
+		displayFolder: Glucose
+		lineageTag: 342b38d7-18de-47d2-bcda-64abbc530c14
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure GlucoseGlugoMeasures = ```
+			
+			var _measures = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care DeviceReadings'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientDevice'[DeviceName] = "gluGo"
+			    )
+			
+			RETURN _measures
+			```
+		formatString: 0
+		isHidden
+		displayFolder: Glucose
+		lineageTag: 289e5a3c-32ba-46f4-9421-f63062bcbbec
+
+	measure AgeMaxShare = ```
+			
+			VAR _activePatients = 
+			    CALCULATETABLE(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC])
+			    )
+			
+			VAR _totalRows = 
+			    COUNTROWS(_activePatients)
+			
+			VAR _ageBinTable =
+			    ADDCOLUMNS(
+			        FILTER(
+			            ALL('Directory Persons'[ageBins]),
+			            NOT 'Directory Persons'[ageBins] IN {"not specified", "Not specified"} &&
+			            NOT ISBLANK('Directory Persons'[ageBins])
+			        ),
+			        "RoundedShare",
+			        VAR _currentBin = 'Directory Persons'[ageBins]
+			        VAR _rowsInBin = 
+			            COUNTROWS(
+			                FILTER(_activePatients, RELATED('Directory Persons'[ageBins]) = _currentBin)
+			            )
+			        RETURN
+			        ROUND( DIVIDE(_rowsInBin, _totalRows) * 100, 0 )
+			    )
+			
+			VAR _maxShare = MAXX(_ageBinTable, [RoundedShare])
+			
+			VAR _sumOfMaxShares = 
+			    SUMX(
+			        FILTER(_ageBinTable, [RoundedShare] = _maxShare),
+			        [RoundedShare]
+			    )
+			
+			RETURN 
+			    IF(ISBLANK(_sumOfMaxShares), 0, _sumOfMaxShares)
+			```
+		isHidden
+		displayFolder: Age
+		lineageTag: 34514948-8939-4410-bb75-794c11ea192e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure BMIChangeOverall
+		isHidden
+		displayFolder: BMI
+		lineageTag: c055bc16-b950-4246-ab08-4e430f710e55
+
+	measure AppointmentsMedicalTotal = ```
+			
+			var _app = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientTasks'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT 'Care PatientTasks'[StatusCode] in {4,5}
+			    )
+			
+			return _app
+			```
+		formatString: 0
+		isHidden
+		displayFolder: Appointments
+		lineageTag: 84ccefb2-61c5-4259-a8ef-47ffec63bc93
+
+	measure AgeTopShareCobrex = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _totalCobrexUsers = 
+			    CALCULATE(
+			        COUNTROWS('Care Patients'),
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _ageBinTable =
+			    ADDCOLUMNS(
+			        FILTER(
+			            ALL('Directory Persons'[ageBins]),
+			            NOT 'Directory Persons'[ageBins] IN {"not specified", "Not specified"} &&
+			            NOT ISBLANK('Directory Persons'[ageBins])
+			        ),
+			        "RoundedShare",
+			        VAR _currentBin = 'Directory Persons'[ageBins]
+			        VAR _countInBin = 
+			            CALCULATE(
+			                COUNTROWS('Care Patients'),
+			                'Care Patients'[HasActivePlanToday] = "Yes",
+			                'Core Users'[IsPatientNotTester] = "Yes",
+			                NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			                'Directory Persons'[ageBins] = _currentBin,
+			                _cobrexScope,
+			                REMOVEFILTERS('Core Companies')
+			            )
+			        RETURN
+			        ROUND( DIVIDE(_countInBin, _totalCobrexUsers) * 100, 0 )
+			    )
+			
+			VAR _maxShare = MAXX(_ageBinTable, [RoundedShare])
+			
+			VAR _topCategory =
+			    CONCATENATEX(
+			        FILTER(_ageBinTable, [RoundedShare] = _maxShare),
+			        'Directory Persons'[ageBins],
+			        " y ",
+			        'Directory Persons'[ageBins],
+			        ASC
+			    )
+			
+			RETURN
+			    IF(ISBLANK(_topCategory), "--", _topCategory & " años")
+			```
+		isHidden
+		displayFolder: Age
+		lineageTag: d9d7e8d1-3f65-4d1a-b01b-1888012d9e34
+
+	measure AgeMaxShareCobrex = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[FullPath], "Cobrex")
+			    )
+			
+			VAR _totalCobrexUsers = 
+			    CALCULATE(
+			        COUNTROWS('Care Patients'),
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _ageBinTable =
+			    ADDCOLUMNS(
+			        FILTER(
+			            ALL('Directory Persons'[ageBins]),
+			            NOT 'Directory Persons'[ageBins] IN {"not specified", "Not specified"} &&
+			            NOT ISBLANK('Directory Persons'[ageBins])
+			        ),
+			        "RoundedShare",
+			        VAR _currentBin = 'Directory Persons'[ageBins]
+			        VAR _countInBin = 
+			            CALCULATE(
+			                COUNTROWS('Care Patients'),
+			                'Care Patients'[HasActivePlanToday] = "Yes",
+			                'Core Users'[IsPatientNotTester] = "Yes",
+			                NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			                'Directory Persons'[ageBins] = _currentBin,
+			                _cobrexScope,
+			                REMOVEFILTERS('Core Companies')
+			            )
+			        RETURN
+			        ROUND( DIVIDE(_countInBin, _totalCobrexUsers) * 100, 0 )
+			    )
+			
+			VAR _maxShare = MAXX(_ageBinTable, [RoundedShare])
+			
+			VAR _sumOfMaxShares = 
+			    SUMX(
+			        FILTER(_ageBinTable, [RoundedShare] = _maxShare),
+			        [RoundedShare]
+			    )
+			
+			RETURN 
+			    IF(ISBLANK(_sumOfMaxShares), 0, _sumOfMaxShares)
+			```
+		isHidden
+		displayFolder: Age
+		lineageTag: aad5bca0-466d-41c6-af41-2729ddb51c1c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Activity7daysCobrex = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _logged = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Core Users'[Id]), 
+			        'Core Users'[LastLoginOnUTC] > UTCNOW() - 7,
+			        'Core Users'[IsPatientNotTester] = "Yes", 
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _totalActiveUsers = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]), 
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]), 
+			        'Core Users'[IsPatientNotTester] = "Yes", 
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			RETURN 
+			    DIVIDE(_logged, _totalActiveUsers, 0)
+			```
+		isHidden
+		displayFolder: Activity
+		lineageTag: a54fb6be-ef5b-45d4-8d53-288e63394b96
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Activity30daysCobrex = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _logged = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Core Users'[Id]), 
+			        'Core Users'[LastLoginOnUTC] > UTCNOW() - 30,
+			        'Core Users'[IsPatientNotTester] = "Yes", 
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _totalActiveUsers = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]), 
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]), 
+			        'Core Users'[IsPatientNotTester] = "Yes", 
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			RETURN 
+			    DIVIDE(_logged, _totalActiveUsers, 0)
+			```
+		isHidden
+		displayFolder: Activity
+		lineageTag: 357157c3-c91e-4fbf-91d9-7782593fbbd1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure UsersNewUsersLastWeek =
+			
+			var _users =    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]),
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        'Care PatientPlanTerms'[StartsOnUTC] >= TODAY() - 7,
+			        'Care PatientPlanTerms'[StartsOnUTC] <= TODAY(),
+			        'Care PatientPlanTerms'[StatusCode] = 1
+			    )
+			
+			return IF(NOT ISBLANK(_users),UNICHAR(9650) & " +" & _users & " semana pasada", BLANK())
+		isHidden
+		displayFolder: UserCount
+		lineageTag: ceec63c8-7e1a-4f99-9a24-2f551373247a
+
+	measure UsersNewUsersLastWeekCobrex = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _users = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]),
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        'Care PatientPlanTerms'[StartsOnUTC] >= TODAY() - 7,
+			        'Care PatientPlanTerms'[StartsOnUTC] <= TODAY(),
+			        'Care PatientPlanTerms'[StatusCode] = 1,
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			RETURN 
+			    IF(
+			        NOT ISBLANK(_users) && _users > 0, 
+			        UNICHAR(9650) & " +" & _users & " semana pasada", 
+			        BLANK()
+			    )
+			```
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 818e346d-913d-462e-9d25-2125183348a5
+
+	measure StepsAvg = AVERAGE('Care PatientActivities'[Steps])
+		formatString: 0
+		isHidden
+		displayFolder: Steps
+		lineageTag: 728bce3d-20f3-4da2-9c26-8a9be9178411
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Activity7to14daysCobrex = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _totalActiveUsers = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]), 
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]), 
+			        'Core Users'[IsPatientNotTester] = "Yes", 
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _currentLogged = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Core UserEvents'[UserId]), 
+			        'Core UserEvents'[CreatedOnUTC] > UTCNOW() - 7,
+			        'Core UserEvents'[Type] = "Login",
+			        'Core Users'[IsPatientNotTester] = "Yes", 
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _priorLogged = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Core UserEvents'[UserId]), 
+			        'Core UserEvents'[CreatedOnUTC] > UTCNOW() - 14,
+			        'Core UserEvents'[CreatedOnUTC] <= UTCNOW() - 7,
+			        'Core UserEvents'[Type] = "Login",
+			        'Core Users'[IsPatientNotTester] = "Yes", 
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _currentSharePercent = ROUND( DIVIDE(_currentLogged, _totalActiveUsers, 0) * 100, 2 )
+			VAR _priorSharePercent = ROUND( DIVIDE(_priorLogged, _totalActiveUsers, 0) * 100, 2 )
+			
+			VAR _changePP = _currentSharePercent - _priorSharePercent
+			VAR _format = FORMAT(_changePP, "+0 pp;-0 pp;0 pp")
+			
+			RETURN
+			    IF(
+			        _changePP > 0,
+			        UNICHAR(9650) & " " & _format,
+			        IF(_changePP < 0, UNICHAR(9660) & " " & _format, "0 pp")
+			    )
+			```
+		isHidden
+		displayFolder: Activity
+		lineageTag: e3901834-ff17-4bf0-b5fb-96e656aeee3a
+
+	measure Activity30to60daysCobrex = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _totalActiveUsers = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]), 
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]), 
+			        'Core Users'[IsPatientNotTester] = "Yes", 
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _currentLogged = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Core UserEvents'[UserId]), 
+			        'Core UserEvents'[CreatedOnUTC] > UTCNOW() - 30,
+			        'Core UserEvents'[Type] = "Login",
+			        'Core Users'[IsPatientNotTester] = "Yes", 
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _priorLogged = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Core UserEvents'[UserId]), 
+			        'Core UserEvents'[CreatedOnUTC] > UTCNOW() - 60,
+			        'Core UserEvents'[CreatedOnUTC] <= UTCNOW() - 30,
+			        'Core UserEvents'[Type] = "Login",
+			        'Core Users'[IsPatientNotTester] = "Yes", 
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _currentSharePercent = ROUND( DIVIDE(_currentLogged, _totalActiveUsers, 0) * 100, 2 )
+			VAR _priorSharePercent = ROUND( DIVIDE(_priorLogged, _totalActiveUsers, 0) * 100, 2 )
+			
+			VAR _changePP = _currentSharePercent - _priorSharePercent
+			VAR _format = FORMAT(_changePP, "+0 pp;-0 pp;0 pp")
+			
+			RETURN
+			    IF(
+			        _changePP > 0,
+			        UNICHAR(9650) & " " & _format,
+			        IF(_changePP < 0, UNICHAR(9660) & " " & _format, "0 pp")
+			    )
+			```
+		isHidden
+		displayFolder: Activity
+		lineageTag: bc326665-e86b-4f8e-a1b5-0289816b5fe6
+
+	measure Activity7to14daysShare = ```
+			
+			VAR _totalActiveUsers = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]), 
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]), 
+			        'Core Users'[IsPatientNotTester] = "Yes", 
+			        'Care Patients'[HasActivePlanToday] = "Yes"
+			    )
+			
+			VAR _currentLogged = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Core UserEvents'[UserId]), 
+			        'Core UserEvents'[CreatedOnUTC] > UTCNOW() - 7,
+			        'Core UserEvents'[Type] = "Login",
+			        'Core Users'[IsPatientNotTester] = "Yes", 
+			        'Care Patients'[HasActivePlanToday] = "Yes"
+			    )
+			
+			VAR _priorLogged = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Core UserEvents'[UserId]), 
+			        'Core UserEvents'[CreatedOnUTC] > UTCNOW() - 14,
+			        'Core UserEvents'[CreatedOnUTC] <= UTCNOW() - 7,
+			        'Core UserEvents'[Type] = "Login",
+			        'Core Users'[IsPatientNotTester] = "Yes", 
+			        'Care Patients'[HasActivePlanToday] = "Yes"
+			    )
+			
+			VAR _currentSharePercent = ROUND( DIVIDE(_currentLogged, _totalActiveUsers, 0) * 100, 2 )
+			VAR _priorSharePercent = ROUND( DIVIDE(_priorLogged, _totalActiveUsers, 0) * 100, 2 )
+			
+			VAR _changePP = _currentSharePercent - _priorSharePercent
+			VAR _format = FORMAT(_changePP, "+0 pp;-0 pp;0 pp")
+			
+			RETURN
+			    IF(
+			        _changePP > 0,
+			        UNICHAR(9650) & " " & _format,
+			        IF(_changePP < 0, UNICHAR(9660) & " " & _format, "0 pp")
+			    )
+			```
+		isHidden
+		displayFolder: Activity
+		lineageTag: 4f563726-0451-448a-9e8c-122cdaccecb3
+
+	measure Activity30to60daysShare = ```
+			
+			VAR _totalActiveUsers = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]), 
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]), 
+			        'Core Users'[IsPatientNotTester] = "Yes", 
+			        'Care Patients'[HasActivePlanToday] = "Yes"
+			    )
+			
+			VAR _currentLogged = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Core UserEvents'[UserId]), 
+			        'Core UserEvents'[CreatedOnUTC] > UTCNOW() - 30,
+			        'Core UserEvents'[Type] = "Login",
+			        'Core Users'[IsPatientNotTester] = "Yes", 
+			        'Care Patients'[HasActivePlanToday] = "Yes"
+			    )
+			
+			VAR _priorLogged = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Core UserEvents'[UserId]), 
+			        'Core UserEvents'[CreatedOnUTC] > UTCNOW() - 60,
+			        'Core UserEvents'[CreatedOnUTC] <= UTCNOW() - 30,
+			        'Core UserEvents'[Type] = "Login",
+			        'Core Users'[IsPatientNotTester] = "Yes", 
+			        'Care Patients'[HasActivePlanToday] = "Yes"
+			    )
+			
+			VAR _currentSharePercent = ROUND( DIVIDE(_currentLogged, _totalActiveUsers, 0) * 100, 2 )
+			VAR _priorSharePercent = ROUND( DIVIDE(_priorLogged, _totalActiveUsers, 0) * 100, 2 )
+			
+			VAR _changePP = _currentSharePercent - _priorSharePercent
+			VAR _format = FORMAT(_changePP, "+0 pp;-0 pp;0 pp")
+			
+			RETURN
+			    IF(
+			        _changePP > 0,
+			        UNICHAR(9650) & " " & _format,
+			        IF(_changePP < 0, UNICHAR(9660) & " " & _format, "0 pp")
+			    )
+			```
+		isHidden
+		displayFolder: Activity
+		lineageTag: 6bee0f40-8a80-43d0-a8cd-776ecb3bb08a
+
+	measure FoodTotalCountCobrex = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[FullPath], "Cobrex")
+			    )
+			
+			VAR _food = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientMeals'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			RETURN 
+			    _food
+			```
+		formatString: 0
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 42bba8b2-2c03-44f5-9e88-e6b026e6f74a
+
+	measure FoodCountCobrexLast30Days = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[FullPath], "Cobrex")
+			    )
+			
+			VAR _food = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientMeals'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientMeals'[FoodDate] >= TODAY() - 29,
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			RETURN 
+			    _food
+			```
+		formatString: 0
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 0d1b5dc9-e0dc-442c-b0ba-b937f18cf1be
+
+	measure FoodTotalCountLast30Days = ```
+			
+			var _food = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientMeals'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientMeals'[FoodDate] >= TODAY() - 29
+			    )
+			
+			return _food
+			```
+		formatString: 0
+		isHidden
+		displayFolder: Food
+		lineageTag: 9e24280b-81ae-47ff-918f-c0a0a9044eff
+
+	measure WeightTotalCountLast30Days = ```
+			
+			var _weight = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientWeights'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientWeights'[WeightOnUTC] >= TODAY() - 29
+			    )
+			
+			return _weight
+			```
+		formatString: 0
+		isHidden
+		displayFolder: Weight
+		lineageTag: 12ee37f1-bbcf-487b-991b-6141be5e94a4
+
+	measure WeightCountCobrexLast30Days = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[FullPath], "Cobrex")
+			    )
+			
+			VAR _food = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientWeights'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientWeights'[WeightOnUTC] >= TODAY() - 29,
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			RETURN 
+			    _food
+			```
+		formatString: 0
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 7b2d50a5-3e93-457d-9321-113b3988304c
+
+	measure WeightCountCobrex = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[FullPath], "Cobrex")
+			    )
+			
+			VAR _food = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientWeights'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			RETURN 
+			    _food
+			```
+		formatString: 0
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: ed5e8399-66d7-4cc7-a089-43658d72058b
+
+	measure AppointmentsMedicalTotalCobrexLast30Days = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[FullPath], "Cobrex")
+			    )
+			
+			VAR _food = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientTasks'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientTasks'[StartsOnUTC] >= TODAY() - 29,
+			        NOT 'Care PatientTasks'[StatusCode] in {4,5},
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			RETURN 
+			    _food
+			```
+		formatString: 0
+		isHidden
+		displayFolder: Appointments
+		lineageTag: ca2acda9-e615-41f6-a7c0-384ed31a2c6d
+
+	measure AppointmentsMedicalTotalCobrex = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[FullPath], "Cobrex")
+			    )
+			
+			VAR _food = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientTasks'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT 'Care PatientTasks'[StatusCode] in {4,5},
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			RETURN 
+			    _food
+			```
+		formatString: 0
+		isHidden
+		displayFolder: Appointments
+		lineageTag: d5875595-3e2a-43a5-af58-4e10446a2b2b
+
+	measure AppointmentsMedicalTotalLast30Days = ```
+			
+			var _app = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientTasks'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT 'Care PatientTasks'[StatusCode] in {4,5},
+			        'Care PatientTasks'[StartsOnUTC] >= TODAY() - 29
+			    )
+			
+			return _app
+			```
+		formatString: 0
+		isHidden
+		displayFolder: Appointments
+		lineageTag: 47c10205-f362-4631-91dd-8d4ebdafb679
+
+	measure WeightAvgWeightChangeCobrex = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[FullPath], "Cobrex")
+			    )
+			
+			VAR _avg = 
+			    CALCULATE(
+			        AVERAGE('Care Patients'[WeightChange]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			RETURN 
+			    _avg
+			```
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 41866927-5fe3-4173-ba25-0d8c2fbf5e59
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure UsersWith2Weights =
+			
+			CALCULATE(
+			    DISTINCTCOUNT('Care Patients'[Id]),
+			    not ISBLANK('Care Patients'[WeightChange]),
+			    'Core Users'[IsPatientNotTester] = "Yes"
+			)
+		formatString: 0
+		isHidden
+		displayFolder: Weight
+		lineageTag: 354aa5e0-73ed-4e9c-b584-d3bb559c136f
+
+	measure UsersWith2WeightsCobrex = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[FullPath], "Cobrex")
+			    )
+			var _users = CALCULATE(
+			    DISTINCTCOUNT('Care Patients'[Id]),
+			    not ISBLANK('Care Patients'[WeightChange]),
+			    'Core Users'[IsPatientNotTester] = "Yes",
+			    _cobrexScope,
+			    REMOVEFILTERS('Core Companies')
+			)
+			
+			RETURN _users
+			```
+		formatString: 0
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: b59e5325-2742-4cb2-a9eb-23809704363f
+
+	measure HabitDrinkingShareCobrex =
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _drinks =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientHabits'[PatientId]),
+			        'Care PatientHabits'[Name] = "drinks",
+			        'Care PatientHabits'[HasHabit] = TRUE(),
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies'),
+			        'Care Patients'[HasActivePlanToday] = "Yes"
+			    ) + 0
+			
+			VAR _totalUsers =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]),
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies'),
+			        'Care Patients'[HasActivePlanToday] = "Yes"
+			    )
+			
+			RETURN
+			DIVIDE(_drinks, _totalUsers)
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 06156b26-4ef0-4cbb-b261-c07b944a27cf
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure HabitSmokingShareCobrex =
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _drinks =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientHabits'[PatientId]),
+			        'Care PatientHabits'[Name] = "smokes",
+			        'Care PatientHabits'[HasHabit] = TRUE(),
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies'),
+			        'Core Users'[IsPatientNotTester] = "Yes"
+			    ) + 0
+			
+			VAR _totalUsers =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]),
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			RETURN
+			DIVIDE(_drinks, _totalUsers)
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 2d5f36a0-fbb8-4cc0-acbe-cb3980c68f78
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure HabitSmokingShareCobrexFormatted =
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _WasSmoking =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientHabits'[PatientId]),
+			        'Care PatientHabits'[Name] = "smokes",
+			        'Care PatientHabits'[OldHasHabit] = TRUE,
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies'),
+			        'Care Patients'[HasActivePlanToday] = "Yes"
+			    ) + 0
+			
+			VAR _Smokes =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientHabits'[PatientId]),
+			        'Care PatientHabits'[Name] = "smokes",
+			        'Care PatientHabits'[HasHabit] = TRUE,
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies'),
+			        'Care Patients'[HasActivePlanToday] = "Yes"
+			    ) + 0
+			
+			VAR _Base =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]),
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies'),
+			        'Care Patients'[HasActivePlanToday] = "Yes"
+			    ) + 0
+			
+			VAR _ShareNow = DIVIDE(_Smokes, _Base)
+			VAR _ShareBefore = DIVIDE(_WasSmoking, _Base)
+			VAR _Change = (_ShareNow - _ShareBefore) * 100
+			VAR _Format = FORMAT(_Change, "+0pp;-0pp;---")
+			
+			RETURN
+			IF(
+			    _Change > 0.5,
+			    UNICHAR(9650) & " " & _Format,
+			    IF(_Change < 0.5 && _Change > -0.5, _Format,
+			        UNICHAR(9660) & " " & _Format)
+			)
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 52b4f634-ce13-47d4-9917-b9bd601bf81e
+
+	measure HabitDrinkingShareCobrexFormatted =
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _WasSmoking =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientHabits'[PatientId]),
+			        'Care PatientHabits'[Name] = "drinks",
+			        'Care PatientHabits'[OldHasHabit] = TRUE,
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies'),
+			        'Care Patients'[HasActivePlanToday] = "Yes"
+			    ) + 0
+			
+			VAR _Smokes =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientHabits'[PatientId]),
+			        'Care PatientHabits'[Name] = "drinks",
+			        'Care PatientHabits'[HasHabit] = TRUE,
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies'),
+			        'Care Patients'[HasActivePlanToday] = "Yes"
+			    ) + 0
+			
+			VAR _Base =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]),
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies'),
+			        'Care Patients'[HasActivePlanToday] = "Yes"
+			    ) + 0
+			
+			VAR _ShareNow = DIVIDE(_Smokes, _Base)
+			VAR _ShareBefore = DIVIDE(_WasSmoking, _Base)
+			VAR _Change = (_ShareNow - _ShareBefore) * 100
+			VAR _Format = FORMAT(_Change, "+0pp;-0pp;---")
+			
+			RETURN
+			IF(
+			    _Change > 0.5,
+			    UNICHAR(9650) & " " & _Format,
+			    IF(_Change < 0.5 && _Change > -0.5, _Format,
+			        UNICHAR(9660) & " " & _Format)
+			)
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: badade19-f0a3-4c4a-abdc-4f88ab40182e
+
+	measure BMIOverweightShareCobrex = ```
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _activeCobrexUsers = 
+			    CALCULATETABLE(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _totalUsersCount = COUNTROWS(_activeCobrexUsers)
+			
+			VAR _usersWithStatus = 
+			    ADDCOLUMNS(
+			        _activeCobrexUsers,
+			        "@isOverweight",
+			        VAR _bmi = 
+			            COALESCE(
+			                'Care Patients'[CurrentBMI], 
+			                'Care Patients'[FirstBMI]
+			            )
+			        RETURN
+			            IF(_bmi > 24.9 && _bmi <= 29.9, 1, 0)
+			    )
+			
+			VAR _overweightCount = SUMX(_usersWithStatus, [@isOverweight])
+			
+			RETURN 
+			    DIVIDE(_overweightCount, _totalUsersCount, 0)
+			```
+		formatString: 0.00
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 25999922-fbd0-41db-a95b-58779691c051
+
+	measure BMIObesityShareCobrex = ```
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _activeCobrexUsers = 
+			    CALCULATETABLE(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _totalUsersCount = COUNTROWS(_activeCobrexUsers)
+			
+			VAR _usersWithStatus = 
+			    ADDCOLUMNS(
+			        _activeCobrexUsers,
+			        "@isObese",
+			        VAR _bmi = 
+			            COALESCE(
+			                'Care Patients'[CurrentBMI], 
+			                'Care Patients'[FirstBMI]
+			            )
+			        RETURN
+			            IF(_bmi > 29.9, 1, 0)
+			    )
+			
+			VAR _obeseCount = SUMX(_usersWithStatus, [@isObese])
+			
+			RETURN 
+			    DIVIDE(_obeseCount, _totalUsersCount, 0)
+			```
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 981a932f-c4e5-4ee6-aa26-78c5d8002eee
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure BMIOverweightObesityChange = ```
+			
+			VAR _overweightObesityFirst =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        FILTER(
+			            'Care Patients',
+			            'Care Patients'[FirstBMI] > 24.9
+			        )
+			    )
+			
+			VAR _overweightObesityNow =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        FILTER(
+			            'Care Patients',
+			            COALESCE(
+			                'Care Patients'[CurrentBMI],
+			                'Care Patients'[FirstBMI]
+			            ) > 24.9
+			        )
+			    )
+			
+			VAR _allusers =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC])
+			    )
+			
+			VAR _shareFirst = DIVIDE(_overweightObesityFirst, _allusers, 0)
+			VAR _shareNow = DIVIDE(_overweightObesityNow, _allusers, 0)
+			
+			VAR _change = (_shareNow - _shareFirst) * 100
+			VAR _diffCount = _overweightObesityNow - _overweightObesityFirst
+			
+			VAR _format = FORMAT(_change, "+0pp;-0pp;---")
+			VAR _countFormat = 
+			    " (" & FORMAT(_diffCount, "0") & " " & 
+			    IF(ABS(_diffCount) = 1, "usuario", "usuarios") & ")"
+			    
+			RETURN
+			IF(
+			    _change > 0.5,
+			    UNICHAR(9650) & " " & _format & " " & _countFormat,
+			    IF(
+			        _change < -0.5,
+			        UNICHAR(9660) & " " & _format & " " & _countFormat,
+			        _format & " " & _countFormat
+			    )
+			)
+			```
+		isHidden
+		displayFolder: BMI
+		lineageTag: 30388514-e092-409c-99c9-385f7bbf140a
+
+	measure BMIOverweightObesityChangeCobrex = ```
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _activeCobrexUsers = 
+			    CALCULATETABLE(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _totalUsersCount = COUNTROWS(_activeCobrexUsers)
+			
+			VAR _overweightObesityFirstCount = 
+			    SUMX(
+			        _activeCobrexUsers,
+			        IF('Care Patients'[FirstBMI] > 24.9, 1, 0)
+			    )
+			
+			VAR _overweightObesityNowCount =
+			    SUMX(
+			        _activeCobrexUsers,
+			        VAR _bmi =
+			            COALESCE(
+			                'Care Patients'[CurrentBMI],
+			                'Care Patients'[FirstBMI]
+			            )
+			        RETURN IF(_bmi > 24.9, 1, 0)
+			    )
+			
+			VAR _shareFirst = DIVIDE(_overweightObesityFirstCount, _totalUsersCount, 0)
+			VAR _shareNow = DIVIDE(_overweightObesityNowCount, _totalUsersCount, 0)
+			
+			VAR _change = (_shareNow - _shareFirst) * 100
+			VAR _diffCount = _overweightObesityNowCount - _overweightObesityFirstCount
+			
+			VAR _format = FORMAT(_change, "+0pp;-0pp;---")
+			VAR _countFormat = 
+			    " (" & FORMAT(_diffCount, "0") & " " & 
+			    IF(ABS(_diffCount) = 1, "usuario", "usuarios") & ")"
+			RETURN
+			IF(
+			    _change > 0.5,
+			    UNICHAR(9650) & " " & _format & " " & _countFormat,
+			    IF(
+			        _change < -0.5,
+			        UNICHAR(9660) & " " & _format & " " & _countFormat,
+			        _format & " " & _countFormat
+			    )
+			)
+			```
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 7a302a8d-71bb-4747-b547-f8dc3e73d004
+
+	measure CholesterolElevatedEarliestShare = ```
+			
+			VAR _activeUsers = 
+			    FILTER(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes" &&
+			        RELATED('Core Users'[IsPatientNotTester]) = "Yes" &&
+			        NOT ISBLANK(RELATED('Core Users'[LastLoginOnUTC]))
+			    )
+			
+			VAR _allUsersCount = COUNTROWS(_activeUsers)
+			
+			VAR _usersWithStatus = 
+			    ADDCOLUMNS(
+			        _activeUsers,
+			        "@isElevated",
+			        VAR _userId = 'Care Patients'[Id]
+			        VAR _gender = 'Care Patients'[Gender]
+			
+			        VAR _firstChol = 
+			            MAXX(
+			                TOPN(1, 
+			                    FILTER('Care PatientLabTests', 
+			                        'Care PatientLabTests'[PatientId] = _userId && 
+			                        NOT ISBLANK('Care PatientLabTests'[CholesterolTotal])
+			                    ), 
+			                    'Care PatientLabTests'[LabTestDate], ASC
+			                ), 
+			                'Care PatientLabTests'[CholesterolTotal]
+			            )
+			
+			        VAR _firstHDL = 
+			            MAXX(
+			                TOPN(1, 
+			                    FILTER('Care PatientLabTests', 
+			                        'Care PatientLabTests'[PatientId] = _userId && 
+			                        NOT ISBLANK('Care PatientLabTests'[HDL])
+			                    ), 
+			                    'Care PatientLabTests'[LabTestDate], ASC
+			                ), 
+			                'Care PatientLabTests'[HDL]
+			            )
+			
+			        VAR _firstTrig = 
+			            MAXX(
+			                TOPN(1, 
+			                    FILTER('Care PatientLabTests', 
+			                        'Care PatientLabTests'[PatientId] = _userId && 
+			                        NOT ISBLANK('Care PatientLabTests'[Triglycerides])
+			                    ), 
+			                    'Care PatientLabTests'[LabTestDate], ASC
+			                ), 
+			                'Care PatientLabTests'[Triglycerides]
+			            )
+			
+			        RETURN
+			        IF(
+			            (_firstChol > 200 && NOT ISBLANK(_firstChol)) ||
+			            (_gender = "Male" && _firstHDL < 40 && NOT ISBLANK(_firstHDL)) ||
+			            (_gender = "Female" && _firstHDL < 50 && NOT ISBLANK(_firstHDL)) ||
+			            (_firstTrig > 150 && NOT ISBLANK(_firstTrig)),
+			            1, 0
+			        )
+			    )
+			
+			VAR _elevatedCount = SUMX(_usersWithStatus, [@isElevated])
+			
+			RETURN 
+			DIVIDE(_elevatedCount, _allUsersCount, 0)
+			```
+		isHidden
+		displayFolder: LabTests
+		lineageTag: 2fd4f7be-663c-43a0-ae08-510a22563a7d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure CholesterolElevatedLatestShare = ```
+			
+			VAR _activeUsers = 
+			    FILTER(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes" &&
+			        RELATED('Core Users'[IsPatientNotTester]) = "Yes" &&
+			        NOT ISBLANK(RELATED('Core Users'[LastLoginOnUTC]))&&
+			        CALCULATE(
+			            COUNTROWS('Care PatientPlanTerms'), 
+			            'Care PatientPlanTerms'[StatusCode] = 1
+			        ) > 0
+			    )
+			
+			VAR _allUsersCount = COUNTROWS(_activeUsers)
+			
+			VAR _usersWithStatus = 
+			    ADDCOLUMNS(
+			        _activeUsers,
+			        "@isElevated",
+			        VAR _userId = 'Care Patients'[Id]
+			        VAR _gender = 'Care Patients'[Gender]
+			
+			        VAR _lastChol = 
+			            MAXX(
+			                TOPN(1, 
+			                    FILTER('Care PatientLabTests', 
+			                        'Care PatientLabTests'[PatientId] = _userId && 
+			                        NOT ISBLANK('Care PatientLabTests'[CholesterolTotal])
+			                    ), 
+			                    'Care PatientLabTests'[LabTestDate], DESC
+			                ), 
+			                'Care PatientLabTests'[CholesterolTotal]
+			            )
+			
+			        VAR _lastHDL = 
+			            MAXX(
+			                TOPN(1, 
+			                    FILTER('Care PatientLabTests', 
+			                        'Care PatientLabTests'[PatientId] = _userId && 
+			                        NOT ISBLANK('Care PatientLabTests'[HDL])
+			                    ), 
+			                    'Care PatientLabTests'[LabTestDate], DESC
+			                ), 
+			                'Care PatientLabTests'[HDL]
+			            )
+			
+			        VAR _lastTrig = 
+			            MAXX(
+			                TOPN(1, 
+			                    FILTER('Care PatientLabTests', 
+			                        'Care PatientLabTests'[PatientId] = _userId && 
+			                        NOT ISBLANK('Care PatientLabTests'[Triglycerides])
+			                    ), 
+			                    'Care PatientLabTests'[LabTestDate], DESC
+			                ), 
+			                'Care PatientLabTests'[Triglycerides]
+			            )
+			
+			        RETURN
+			        IF(
+			            (_lastChol > 200 && NOT ISBLANK(_lastChol)) ||
+			            (_gender = "Male" && _lastHDL < 40 && NOT ISBLANK(_lastHDL)) ||
+			            (_gender = "Female" && _lastHDL < 50 && NOT ISBLANK(_lastHDL)) ||
+			            (_lastTrig > 150 && NOT ISBLANK(_lastTrig)),
+			            1, 0
+			        )
+			    )
+			
+			VAR _elevatedCount = SUMX(_usersWithStatus, [@isElevated])
+			
+			RETURN 
+			DIVIDE(_elevatedCount, _allUsersCount, 0)
+			```
+		isHidden
+		displayFolder: LabTests
+		lineageTag: 9a769ca0-710d-49f5-a5d9-36459e9414e0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure CholesterolElevatedShareFormatted = ```
+			
+			VAR _diff = [CholesterolElevatedLatestShare] - [CholesterolElevatedEarliestShare]
+			VAR _change = _diff * 100
+			VAR _format = FORMAT(_change, "+0pp;-0pp;---")
+			VAR _diffCount = [CholesterolElevatedUsersDiff]
+			VAR _countFormat = 
+			    " (" & FORMAT(_diffCount, "0") & " " & 
+			    IF(ABS(_diffCount) = 1, "usuario", "usuarios") & ")"
+			RETURN
+			    IF(
+			        _change > 0.5,
+			        UNICHAR(9650) & " " & _format & _countFormat,
+			        IF(
+			            _change < 0.5 && _change > -0.5, 
+			            _format,
+			            UNICHAR(9660) & " " & _format & _countFormat
+			        )
+			    )
+			```
+		isHidden
+		displayFolder: LabTests
+		lineageTag: 84caf750-d9c1-4abd-b795-d24628718244
+
+	measure CholesterolElevatedLatestShareCobrex = ```
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _activeCobrexUsers = 
+			    CALCULATETABLE(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientPlanTerms'[StatusCode] = 1,
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _totalUsersCount = COUNTROWS(_activeCobrexUsers)
+			
+			VAR _usersWithStatus = 
+			    ADDCOLUMNS(
+			        _activeCobrexUsers,
+			        "@isElevated",
+			        VAR _userId = 'Care Patients'[Id]
+			        VAR _gender = 'Care Patients'[Gender]
+			
+			        VAR _lastChol = 
+			            CALCULATE(
+			                MAXX(
+			                    TOPN(1, 
+			                        FILTER('Care PatientLabTests', 
+			                            NOT ISBLANK('Care PatientLabTests'[CholesterolTotal])
+			                        ), 
+			                        'Care PatientLabTests'[LabTestDate], DESC
+			                    ), 
+			                    'Care PatientLabTests'[CholesterolTotal]
+			                ),
+			                'Care PatientLabTests'[PatientId] = _userId,
+			                REMOVEFILTERS('Core Companies')
+			            )
+			
+			        VAR _lastHDL = 
+			            CALCULATE(
+			                MAXX(
+			                    TOPN(1, 
+			                        FILTER('Care PatientLabTests', 
+			                            NOT ISBLANK('Care PatientLabTests'[HDL])
+			                        ), 
+			                        'Care PatientLabTests'[LabTestDate], DESC
+			                    ), 
+			                    'Care PatientLabTests'[HDL]
+			                ),
+			                'Care PatientLabTests'[PatientId] = _userId,
+			                REMOVEFILTERS('Core Companies')
+			            )
+			
+			        VAR _lastTrig = 
+			            CALCULATE(
+			                MAXX(
+			                    TOPN(1, 
+			                        FILTER('Care PatientLabTests', 
+			                            NOT ISBLANK('Care PatientLabTests'[Triglycerides])
+			                        ), 
+			                        'Care PatientLabTests'[LabTestDate], DESC
+			                    ), 
+			                    'Care PatientLabTests'[Triglycerides]
+			                ),
+			                'Care PatientLabTests'[PatientId] = _userId,
+			                REMOVEFILTERS('Core Companies')
+			            )
+			
+			        RETURN
+			        IF(
+			            (_lastChol > 200 && NOT ISBLANK(_lastChol)) ||
+			            (_gender = "Male" && _lastHDL < 40 && NOT ISBLANK(_lastHDL)) ||
+			            (_gender = "Female" && _lastHDL < 50 && NOT ISBLANK(_lastHDL)) ||
+			            (_lastTrig > 150 && NOT ISBLANK(_lastTrig)),
+			            1, 0
+			        )
+			    )
+			
+			VAR _elevatedCount = SUMX(_usersWithStatus, [@isElevated])
+			
+			RETURN 
+			DIVIDE(_elevatedCount, _totalUsersCount, 0)
+			```
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 308dbee6-cafa-456e-ad50-13c41f82e4b6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure CholesterolElevatedEarliestShareCobrex = ```
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _activeCobrexUsers = 
+			    CALCULATETABLE(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _totalUsersCount = COUNTROWS(_activeCobrexUsers)
+			
+			VAR _usersWithStatus = 
+			    ADDCOLUMNS(
+			        _activeCobrexUsers,
+			        "@isElevated",
+			        VAR _userId = 'Care Patients'[Id]
+			        VAR _gender = 'Care Patients'[Gender]
+			
+			        VAR _firstChol = 
+			            CALCULATE(
+			                MAXX(
+			                    TOPN(1, 
+			                        FILTER('Care PatientLabTests', 
+			                            NOT ISBLANK('Care PatientLabTests'[CholesterolTotal])
+			                        ), 
+			                        'Care PatientLabTests'[LabTestDate], ASC
+			                    ), 
+			                    'Care PatientLabTests'[CholesterolTotal]
+			                ),
+			                'Care PatientLabTests'[PatientId] = _userId,
+			                REMOVEFILTERS('Core Companies')
+			            )
+			
+			        VAR _firstHDL = 
+			            CALCULATE(
+			                MAXX(
+			                    TOPN(1, 
+			                        FILTER('Care PatientLabTests', 
+			                            NOT ISBLANK('Care PatientLabTests'[HDL])
+			                        ), 
+			                        'Care PatientLabTests'[LabTestDate], ASC
+			                    ), 
+			                    'Care PatientLabTests'[HDL]
+			                ),
+			                'Care PatientLabTests'[PatientId] = _userId,
+			                REMOVEFILTERS('Core Companies')
+			            )
+			
+			        VAR _firstTrig = 
+			            CALCULATE(
+			                MAXX(
+			                    TOPN(1, 
+			                        FILTER('Care PatientLabTests', 
+			                            NOT ISBLANK('Care PatientLabTests'[Triglycerides])
+			                        ), 
+			                        'Care PatientLabTests'[LabTestDate], ASC
+			                    ), 
+			                    'Care PatientLabTests'[Triglycerides]
+			                ),
+			                'Care PatientLabTests'[PatientId] = _userId,
+			                REMOVEFILTERS('Core Companies')
+			            )
+			
+			        RETURN
+			        IF(
+			            (_firstChol > 200 && NOT ISBLANK(_firstChol)) ||
+			            (_gender = "Male" && _firstHDL < 40 && NOT ISBLANK(_firstHDL)) ||
+			            (_gender = "Female" && _firstHDL < 50 && NOT ISBLANK(_firstHDL)) ||
+			            (_firstTrig > 150 && NOT ISBLANK(_firstTrig)),
+			            1, 0
+			        )
+			    )
+			
+			VAR _elevatedCount = SUMX(_usersWithStatus, [@isElevated])
+			
+			RETURN 
+			DIVIDE(_elevatedCount, _totalUsersCount, 0)
+			```
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: dc310f13-1957-43f3-aeae-206921df2597
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure CholesterolElevatedShareCobrexFormatted = ```
+			
+			VAR _diff = [CholesterolElevatedLatestShareCobrex] - [CholesterolElevatedEarliestShareCobrex]
+			VAR _change = _diff * 100
+			VAR _format = FORMAT(_change, "+0pp;-0pp;---")
+			VAR _diffCount = [CholesterolElevatedUsersDiffCobrex]
+			VAR _countFormat = 
+			    " (" & FORMAT(_diffCount, "0") & " " & 
+			    IF(ABS(_diffCount) = 1, "usuario", "usuarios") & ")"
+			RETURN
+			    IF(
+			        _change > 0.5,
+			        UNICHAR(9650) & " " & _format & _countFormat,
+			        IF(
+			            _change < 0.5 && _change > -0.5, 
+			            _format,
+			            UNICHAR(9660) & " " & _format &_countFormat
+			        )
+			    )
+			```
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 08c5cabf-000b-4b8e-b3ef-5057d5cd636a
+
+	measure HypertensionShareCobrex = ```
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _activeCobrexUsers = 
+			    CALCULATETABLE(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientPlanTerms'[StatusCode] = 1,
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _totalUsersCount = COUNTROWS(_activeCobrexUsers)
+			
+			VAR _diagnosedCount = 
+			    SUMX(
+			        _activeCobrexUsers,
+			        VAR _userId = 'Care Patients'[Id]
+			        RETURN
+			        IF(
+			            CALCULATE(
+			                COUNTROWS('Care PatientDiagnoses'),
+			                'Care PatientDiagnoses'[PatientId] = _userId,
+			                'Care PatientDiagnoses'[DiseaseCodeICD] IN {
+			                    "BA00.Z","JA23","BA04.Z","BA04.Y","KB45","9C61.01","BA00.Y",
+			                    "DB98.7Z","DB98.7Y","BA00.2","BA00.1","8D60.Z","8D60.Y",
+			                    "MC80.00","BA02/GB6Z","BB01.Z","DB98.70","DB98.74","DB99.3",
+			                    "BA02","JA24.Z","BB01.0","5A72.0","BA00.0","QA0A.6","BA04.2",
+			                    "BA01/BD1Z","BA04.1","BB01.2","BB01.4","CA25.Z/DB98.74","KB42",
+			                    "8B2Z","JA24.0","BD74.0","BB00.1","BB01.3","BB01.2/CB0Z","JA22.1",
+			                    "BA04.Y/5A71.01","JA24.1","BB01.0/DB98.7Z","BB01.4/2A2Z","8B22.8",
+			                    "JA65.2","BB01.1","KA00.0","9B71.1","CA25.1/DB98.74","CA25.0/DB98.74"
+			                },
+			                'Care PatientDiagnoses'[StatusCode] = 0
+			            ) > 0,
+			            1, 0
+			        )
+			    )
+			
+			RETURN 
+			    DIVIDE(_diagnosedCount, _totalUsersCount, 0)
+			```
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 8c7a78e6-5561-4f8b-b4cb-cb618ad8e17d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure DiabetesShareCobrex = ```
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _activeCobrexUsers = 
+			    CALCULATETABLE(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientPlanTerms'[StatusCode] = 1,
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _totalUsersCount = COUNTROWS(_activeCobrexUsers)
+			
+			VAR _diagnosedCount = 
+			    SUMX(
+			        _activeCobrexUsers,
+			        VAR _userId = 'Care Patients'[Id]
+			        RETURN
+			        IF(
+			            CALCULATE(
+			                COUNTROWS('Care PatientDiagnoses'),
+			                'Care PatientDiagnoses'[PatientId] = _userId,
+			                'Care PatientDiagnoses'[DiseaseCodeICD] IN {"5A11", "5A11.0"},
+			                'Care PatientDiagnoses'[StatusCode] = 0
+			            ) > 0,
+			            1, 0
+			        )
+			    )
+			
+			RETURN 
+			    DIVIDE(_diagnosedCount, _totalUsersCount, 0)
+			```
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 3c112410-3928-4969-8992-6be9fba3cfcf
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure HabitSmokingShareNowActive = ```
+			
+			var _smokes = 
+			CALCULATE(
+			    DISTINCTCOUNT('Care PatientHabits'[PatientId]),
+			    'Care PatientHabits'[Name] = "smokes",
+			    'Care PatientHabits'[HasHabit] = TRUE(),
+			    'Care Patients'[HasActivePlanToday] = "Yes",
+			    'Core Users'[IsPatientNotTester] = "Yes"
+			)+0
+			
+			var _allusers =CALCULATE(DISTINCTCOUNT('Care Patients'[Id]), not ISBLANK('Core Users'[LastLoginOnUTC]), 'Care Patients'[HasActivePlanToday] = "Yes", 'Core Users'[IsPatientNotTester] = "Yes")
+			
+			return DIVIDE(_smokes, _allusers, 0)
+			```
+		isHidden
+		displayFolder: Habits
+		lineageTag: b7ace9f7-7fb8-4004-8bb2-3f66a8821382
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure HabitDrinkingShareNowActive = ```
+			
+			var _smokes = 
+			CALCULATE(
+			    DISTINCTCOUNT('Care PatientHabits'[PatientId]),
+			    'Care PatientHabits'[Name] = "drinks",
+			    'Care PatientHabits'[HasHabit] = TRUE(),
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes"
+			)+0
+			
+			var _allusers =CALCULATE(DISTINCTCOUNT('Care Patients'[Id]), not ISBLANK('Core Users'[LastLoginOnUTC]), 'Care Patients'[HasActivePlanToday] = "Yes", 'Core Users'[IsPatientNotTester] = "Yes")
+			
+			return DIVIDE(_smokes, _allusers, 0)
+			```
+		isHidden
+		displayFolder: Habits
+		lineageTag: 3cfdfa8f-d30b-4cba-926d-a43929fe8c91
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure HbA1cAvg =
+			
+			AVERAGEX(
+			    VALUES('Care Patients'),
+			    COALESCE([LatestHbA1c], [firsthba1c])
+			)
+		isHidden
+		displayFolder: Glucose
+		lineageTag: 76adf0b6-8c60-4abe-a460-acdf89640e95
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure xButtonTransparencyDiabetes = ```
+			
+			IF(
+			    CALCULATE([UsersTotalActive], 'Care Patients'[HasDiabetesType2Diagnosed] = "Yes")> 0, 
+			"#FFFFFF00", "#337180"
+			)
+			```
+		isHidden
+		displayFolder: xExtras
+		lineageTag: 0281594a-b119-47c8-acec-6857bd5a315e
+
+	measure CholesterolElevatedChange = [CholesterolElevatedLatestShare] - [CholesterolElevatedEarliestShare]
+		isHidden
+		displayFolder: LabTests
+		lineageTag: 8e5dfdde-d0de-4c64-8453-5a3096fd2a77
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CompanySelected - Diabetes' = ```
+			
+			VAR L1_raw = SELECTEDVALUE('Core Companies'[Level1])
+			VAR L2_raw = SELECTEDVALUE('Core Companies'[Level2])
+			VAR L3_raw = SELECTEDVALUE('Core Companies'[Level3])
+			
+			VAR L1 = IF(OR(L1_raw = "", L1_raw = "---"), BLANK(), L1_raw)
+			VAR L2 = IF(OR(L2_raw = "", L2_raw = "---"), BLANK(), L2_raw)
+			VAR L3 = IF(OR(L3_raw = "", L3_raw = "---"), BLANK(), L3_raw)
+			
+			VAR Final =
+			    COALESCE(L3, L2, L1)
+			var _culture = LEFT(USERCULTURE(),2)
+			
+			RETURN
+			IF(
+			    ISBLANK(Final),
+			    IF(_culture = "es", "Entero Medora - solo diabetes ", "Whole Medora - only diabetes"),
+			    IF(_culture = "es", Final & " - solo diabetes", Final & " - only diabetes")
+			)
+			
+			```
+		isHidden
+		displayFolder: Titles
+		lineageTag: 4bf8d4b3-a170-4515-98e1-e56e216e4156
+
+	measure UsersTotal = ```
+			
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes", NOT ISBLANK('Core Users'[LastLoginOnUTC])
+			    )
+			```
+		formatString: 0
+		isHidden
+		displayFolder: UserCount
+		lineageTag: a1050042-06a2-4606-8a5e-e72a1861a1d7
+
+	measure GlucoseAvg =
+			
+			AVERAGEX(
+			    VALUES('Care Patients'),
+			    COALESCE([LatestGlucose], [FirstGlucose])
+			)
+		isHidden
+		displayFolder: Glucose
+		lineageTag: 16a434f2-09bb-4322-b71d-be50e566c3fb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Hba1cChange =
+			
+			var _now = [HbA1cAvg]
+			var _first = AVERAGEX(VALUES('Care Patients'), 'Care Patients'[FirstHba1c])
+			var _change = (_now - _first)
+			var _format = FORMAT(_change, "+0.0pp;-0.0pp;--")
+			
+			return _format
+		isHidden
+		displayFolder: Glucose
+		lineageTag: 433fbf92-4658-48f1-928e-a2ba4245341f
+
+	measure GlucoseChange = ```
+			
+			var _now = [GlucoseAvg]
+			var _first = AVERAGEX(VALUES('Care Patients'), 'Care Patients'[FirstGlucose])
+			var _change = (_now - _first)
+			var _format = FORMAT(_change, "+0;-0;--")
+			var _x = 
+			    IF(
+			        _change > 0.5,
+			        _format & " " & UNICHAR(9650),
+			        IF(
+			            _change < 0.5 && _change > -0.5,
+			            _format,
+			            _format & " " & UNICHAR(9660)
+			        )
+			    )
+			
+			return _x
+			```
+		isHidden
+		displayFolder: Glucose
+		lineageTag: de8b6de1-fe65-48c8-b6c8-23d0ec27bc05
+
+	measure GlucoseChangeColor =
+			
+			var _now = [GlucoseAvg]
+			var _first = AVERAGEX(VALUES('Care Patients'), 'Care Patients'[FirstGlucose])
+			var _change = (_now - _first)
+			
+			RETURN _change
+		formatString: 0
+		isHidden
+		displayFolder: Glucose
+		lineageTag: 65a275eb-d2c2-496d-9211-920e65346e38
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Hba1cChangeColor =
+			
+			var _now = [HbA1cAvg]
+			var _first = AVERAGEX(VALUES('Care Patients'), 'Care Patients'[FirstHba1c])
+			var _change = (_now - _first)
+			
+			RETURN _change
+		formatString: 0
+		isHidden
+		displayFolder: Glucose
+		lineageTag: e8d584bf-48ce-4676-a984-7029090a2358
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'CompanySelected - DiabetesII' = ```
+			
+			VAR L1_raw = SELECTEDVALUE('Core Companies'[Level1])
+			VAR L2_raw = SELECTEDVALUE('Core Companies'[Level2])
+			VAR L3_raw = SELECTEDVALUE('Core Companies'[Level3])
+			
+			VAR L1 = IF(OR(L1_raw = "", L1_raw = "---"), BLANK(), L1_raw)
+			VAR L2 = IF(OR(L2_raw = "", L2_raw = "---"), BLANK(), L2_raw)
+			VAR L3 = IF(OR(L3_raw = "", L3_raw = "---"), BLANK(), L3_raw)
+			
+			VAR Final =
+			    COALESCE(L3, L2, L1)
+			
+			var _culture = LEFT(USERCULTURE(),2)
+			
+			RETURN
+			IF(
+			    ISBLANK(Final),
+			    IF(_culture = "es", "Entero Medora - solo diabetes tipo II ", "Whole Medora - only diabetes Type II"),
+			    IF(_culture = "es", Final & " - solo diabetes tipo II", Final & " - only diabetes type II")
+			)
+			
+			```
+		isHidden
+		displayFolder: Titles
+		lineageTag: d8f1d303-c3be-476e-9cfe-0f862434f9f3
+
+	measure DiabetesCountDiagnosedTypeII =
+			
+			VAR _DiabetesCount =
+			    CALCULATE(
+			       [UsersTotalActive],
+			        'Care PatientDiagnoses'[DiseaseCodeICD] IN {"5A11", "5A11.0"},
+			        'Care PatientDiagnoses'[StatusCode] = 0, 'Care PatientDiagnoses'[PriorityFlag] = 1
+			    )
+			var _allusers = [UsersTotalActive]
+			
+			RETURN _DiabetesCount / _allusers
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Glucose
+		lineageTag: 37e868b8-821a-4cad-ac07-52f1e085d349
+
+	measure DiabetesDeclaredAndDiagnosedShare =
+			
+			var _declared = CALCULATE([UsersTotalEverWithPlan], 'Care Patients'[HasDiabetesDeclared] = "Yes")
+			
+			var _diagnosed = CALCULATE([UsersTotalEverWithPlan], 'Care Patients'[declaredAndDiagnosed] = "Yes")
+			
+			RETURN _diagnosed/_declared
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Glucose
+		lineageTag: 0dbe17bf-6dd5-4369-9370-268824b4a997
+
+	measure DiabetesCountDeclaredORDiagnosed = CALCULATE([UsersTotal], 'Care Patients'[HasDiabetesDeclaredORDiagnosed] = "Yes")
+		formatString: 0
+		isHidden
+		displayFolder: Glucose
+		lineageTag: b1dff1a7-e971-4907-bf3d-985d16970c5c
+
+	measure UsersDeactivated =
+			
+			CALCULATE(
+			    DISTINCTCOUNTNOBLANK('Care Patients'[Id]),
+			    'Care PatientPlanTerms'[PlanLengthDays] < 60,
+			    'Care Patients'[HasActivePlanToday] = "No",
+			    'Care PatientPlanTerms'[Name] IN {
+			        "Laura Benavides",
+			        "Camila Rojas",
+			        "System Admin",
+			        "Andrea Molina",
+			        "Marta Kowal",
+			        "Piotr Lis"
+			    }
+			    ||
+			    'Care PatientPlanTerms'[StatusCode] = 1
+			)
+		formatString: 0
+		isHidden
+		displayFolder: UserCount\inactive
+		lineageTag: d90de87b-9583-4a00-ad5a-5fc5fcbbf15b
+
+	measure UsersWithExpiredLicense = IF([UsersHadActivePlan] - [UsersDeactivated]>=0, [UsersHadActivePlan] - [UsersDeactivated], BLANK())
+		formatString: 0
+		isHidden
+		displayFolder: UserCount\inactive
+		lineageTag: 3c7dd40d-e3d2-4bd7-8d1e-a3bc7700802b
+
+	measure usersPlanDeactivated =
+			
+			CALCULATE(
+			    [UsersTotal],
+			    'Care PatientPlanTerms'[StateCode] = 1,
+			    'Care PatientPlanTerms'[StatusCode] = 2
+			)
+		formatString: 0
+		isHidden
+		displayFolder: UserCount\inactive
+		lineageTag: 823073b0-3781-4b59-aa2d-2892d378757f
+
+	measure usersPlanViolation =
+			
+			CALCULATE(
+			    [UsersTotalNotTesters],
+			    'Care PatientPlanTerms'[StateCode] = 1,
+			    'Care PatientPlanTerms'[StatusCode] = 3
+			)
+		formatString: 0
+		isHidden
+		displayFolder: UserCount\inactive
+		lineageTag: a7da26c4-a8a2-4f7d-b605-f47a7a729f76
+
+	measure usersPlanNoLongerWorks =
+			
+			CALCULATE(
+			    [UsersTotal],
+			    'Care PatientPlanTerms'[StateCode] = 1,
+			    'Care PatientPlanTerms'[StatusCode] = 4
+			)
+		formatString: 0
+		isHidden
+		displayFolder: UserCount\inactive
+		lineageTag: b9a075de-760e-4156-8a83-d1b234e9b8bc
+
+	measure usersTotalDeactivated = [usersPlanDeactivated] + [usersPlanNoLongerWorks] + [usersPlanViolation]
+		formatString: 0
+		isHidden
+		displayFolder: UserCount\inactive
+		lineageTag: 310f7037-8116-424a-9275-f0c635006b13
+
+	measure usersTotalExpiredLicense =
+			
+			var _licenses = [UsersHadActivePlan]
+			
+			Var _deactivated = [usersTotalDeactivated]
+			
+			var _diff = [UsersHadActivePlan] - [usersTotalDeactivated]
+			RETURN IF(_diff >=0, _diff, BLANK())
+		formatString: 0
+		isHidden
+		displayFolder: UserCount\inactive
+		lineageTag: 3a64ccd5-0adf-456b-8239-83363fc7a22c
+
+	measure UserCountOnboardingDeactivatedLaidOff =
+			
+			VAR NewIds =
+			    CALCULATETABLE(
+			        SELECTCOLUMNS(
+			            VALUES('Support EnrollmentRequests'[GovernmentId]),
+			            "GovId", 'Support EnrollmentRequests'[GovernmentId]
+			        ),
+			        'Support EnrollmentRequests'[StatusCode] = 4
+			    )
+			VAR OldIds =
+			    CALCULATETABLE(
+			        SELECTCOLUMNS(
+			            VALUES('Directory Persons'[GovernmentId]),
+			            "GovId", 'Directory Persons'[GovernmentId]
+			        ),
+			        ISBLANK('Core Users'[LastLoginOnUTC]),
+			        'Care PatientPlanTerms'[StatusCode] = 4
+			    )
+			RETURN
+			    COUNTROWS( DISTINCT( UNION( NewIds, OldIds ) ) )
+		formatString: 0
+		isHidden
+		displayFolder: UserCount\inactive
+		lineageTag: abbc144f-ed2a-407d-a263-0fb4858eaaf2
+
+	measure UserCountOnboardingDeactivatedNotWilling =
+			
+			
+			VAR _newIds =
+			    CALCULATETABLE(
+			        VALUES('Support EnrollmentRequests'[GovernmentId]),
+			        'Support EnrollmentRequests'[StatusCode] = 3
+			    )
+			
+			VAR _oldIds =
+			    CALCULATETABLE(
+			        VALUES('Directory Persons'[GovernmentId]),
+			        ISBLANK('Core Users'[LastLoginOnUTC]),
+			        'Care PatientPlanTerms'[StatusCode] = 2,
+			        'Support EnrollmentRequests'[StateCode] = 1
+			    )
+			
+			RETURN
+			    COUNTROWS(
+			        DISTINCT(
+			            UNION(_newIds, _oldIds)
+			        )
+			    )
+		formatString: 0
+		isHidden
+		displayFolder: UserCount\inactive
+		lineageTag: a4cc59c3-5a61-4a87-b843-92af1a37e890
+
+	measure LicensedUsedAlready = [UsersTotalActive] + [UserCountOnboardingAwaitingTotal] + [UserCountOnboardingDeactivatedLaidOff] + [UserCountOnboardingDeactivatedNotWilling] + [usersPlanDeactivated] + [usersPlanNoLongerWorks] + [UsersHadActivePlan]
+		formatString: 0
+		isHidden
+		displayFolder: UserCount
+		lineageTag: 568a5a60-5efa-4421-bb1a-5a1ee8e3a3e3
+
+	measure UsersTotalNotTesters =
+			
+			CALCULATE(DISTINCTCOUNT('Directory Persons'[GovernmentId]), 'Core Users'[IsPatientNotTester] = "Yes")
+		formatString: 0
+		isHidden
+		displayFolder: UserCount
+		lineageTag: a675e64e-b352-4d31-8480-ddf253f3b96c
+
+	measure usersInactive =
+			
+			var _users = CALCULATE(DISTINCTCOUNT('Directory Persons'[GovernmentId]), 'Core Users'[IsPatientNotTester] = "Yes", 'Care Patients'[HasActivePlanToday] = "No")
+			
+			var _deactivated = [usersPlanDeactivated] + [usersPlanNoLongerWorks] + [usersPlanViolation]
+			
+			var usersoldonboarding = CALCULATE(
+			    COUNT('Care Patients'[Id]),
+			    FILTER('Core Users', 'Core Users'[LastLoginOnUTC] = BLANK()),
+			    'Care Patients'[HasActivePlanToday] = "Yes",
+			    'Core Users'[IsPatientNotTester] = "Yes"
+			)
+			
+			var _old = CALCULATE(DISTINCTCOUNT('Care Patients'[Id]), ISBLANK('Core Users'[LastLoginOnUTC]), 'Care PatientPlanTerms'[StatusCode] = 4)
+			
+			
+			RETURN _users - _deactivated - usersoldonboarding - _old
+		formatString: 0
+		isHidden
+		displayFolder: UserCount\inactive
+		lineageTag: 0b767e07-6287-4355-9571-0cc8d50f2eb6
+
+	measure today = TODAY()
+		formatString: General Date
+		isHidden
+		displayFolder: xExtras
+		lineageTag: b1b22e9a-e5e1-4682-94b5-3b6522a12f10
+
+	measure FirstBMICobrex = ```
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _activeCobrexUsers = 
+			    CALCULATETABLE(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies'),
+			        NOT ISBLANK('Care Patients'[FirstBMI]),
+			        NOT ISBLANK('Care Patients'[CurrentBMI])
+			    )
+			
+			RETURN 
+			    FORMAT(AVERAGEX(
+			        _activeCobrexUsers,
+			        'Care Patients'[FirstBMI]
+			    ), "0.0")
+			```
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 97d0563c-8a05-4a3f-bd4f-92a635350fea
+
+	measure CurrentBMICobrex = ```
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _activeCobrexUsers = 
+			    CALCULATETABLE(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies'),
+			        NOT ISBLANK('Care Patients'[FirstBMI]),
+			        NOT ISBLANK('Care Patients'[CurrentBMI])
+			    )
+			
+			RETURN 
+			    FORMAT(AVERAGEX(
+			        _activeCobrexUsers,
+			        'Care Patients'[CurrentBMI]
+			    ),"0.0")
+			```
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 2db27be8-af05-4898-9518-3c99b6907fcf
+
+	measure FirstBMIAvg =
+			
+			VAR _BMI = CALCULATE(AVERAGE('Care Patients'[FirstBMI]),
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        NOT ISBLANK('Care Patients'[FirstBMI]),
+			        NOT ISBLANK('Care Patients'[CurrentBMI])
+			    )
+			
+			RETURN  FORMAT(_BMI,"0.0")
+		isHidden
+		displayFolder: BMI
+		lineageTag: 082732e7-0b8e-43d2-972f-152cc8edf7ca
+
+	measure CurrentBMIAvg =
+			
+			VAR _BMI = CALCULATE(AVERAGE('Care Patients'[CurrentBMI]),
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        NOT ISBLANK('Care Patients'[FirstBMI]),
+			        NOT ISBLANK('Care Patients'[CurrentBMI])
+			    )
+			
+			RETURN  FORMAT(_BMI, "0.0")
+		isHidden
+		displayFolder: BMI
+		lineageTag: d6b2f14a-0606-4b2d-9280-97f9267c78ec
+
+	measure StepsAvgLast30Days =
+			
+			CALCULATE(
+			    AVERAGE('Care PatientActivities'[Steps]),
+			    FILTER(
+			        ALL('Care PatientActivities'[ActivityDate]),
+			        'Care PatientActivities'[ActivityDate] >= TODAY() - 29 &&
+			        'Care PatientActivities'[ActivityDate] <= TODAY()
+			    ),
+			    'Care Patients'[HasActivePlanToday] = "Yes",
+			    'Core Users'[IsPatientNotTester] = "Yes"
+			)
+		isHidden
+		displayFolder: Steps
+		lineageTag: 6c43988b-16cd-4b79-a372-67b947af61ee
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure StepsAvgLast30DaysCobrex =
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _filteredActivities =
+			    CALCULATETABLE(
+			        'Care PatientActivities',
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies'),
+			        FILTER(
+			            ALL('Care PatientActivities'[ActivityDate]),
+			            'Care PatientActivities'[ActivityDate] >= TODAY() - 29 &&
+			            'Care PatientActivities'[ActivityDate] <= TODAY()
+			        )
+			    )
+			
+			RETURN
+			    AVERAGEX(
+			        _filteredActivities,
+			        'Care PatientActivities'[Steps]
+			    )
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 853e2152-8213-44cf-a81b-4a282df2e1ae
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure StepsLast30DaysUsers =
+			
+			CALCULATE(
+			    DISTINCTCOUNT('Care PatientActivities'[PatientId]),
+			    FILTER(
+			        ALL('Care PatientActivities'[ActivityDate]),
+			        'Care PatientActivities'[ActivityDate] >= TODAY() - 29 &&
+			        'Care PatientActivities'[ActivityDate] <= TODAY()
+			    ),
+			    'Care Patients'[HasActivePlanToday] = "Yes",
+			    'Core Users'[IsPatientNotTester] = "Yes"
+			)
+		formatString: 0
+		isHidden
+		displayFolder: Steps
+		lineageTag: 04cd8d77-6729-4a29-ab80-1be59254909a
+
+	measure StepsLast30DaysCobrexUsers =
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			RETURN
+			CALCULATE(
+			    DISTINCTCOUNT('Care PatientActivities'[PatientId]),
+			    'Care Patients'[HasActivePlanToday] = "Yes",
+			    'Core Users'[IsPatientNotTester] = "Yes",
+			    NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			    _cobrexScope,
+			    REMOVEFILTERS('Core Companies'),
+			    FILTER(
+			        ALL('Care PatientActivities'[ActivityDate]),
+			        'Care PatientActivities'[ActivityDate] >= TODAY() - 29 &&
+			        'Care PatientActivities'[ActivityDate] <= TODAY()
+			    )
+			)
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: ba0e8925-b2fa-4eeb-98f9-32ea3f4e4032
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure CholesterolElevatedUsersDiff = ```
+			
+			VAR _activeUsers = 
+			    FILTER(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes" &&
+			        RELATED('Core Users'[IsPatientNotTester]) = "Yes" &&
+			        NOT ISBLANK(RELATED('Core Users'[LastLoginOnUTC]))
+			    )
+			
+			VAR _usersWithStatus =
+			    ADDCOLUMNS(
+			        _activeUsers,
+			
+			        "@isElevatedLatest",
+			        VAR _userId = 'Care Patients'[Id]
+			        VAR _gender = 'Care Patients'[Gender]
+			
+			        VAR _lastChol =
+			            MAXX(
+			                TOPN(1,
+			                    FILTER('Care PatientLabTests',
+			                        'Care PatientLabTests'[PatientId] = _userId &&
+			                        NOT ISBLANK('Care PatientLabTests'[CholesterolTotal])
+			                    ),
+			                    'Care PatientLabTests'[LabTestDate], DESC
+			                ),
+			                'Care PatientLabTests'[CholesterolTotal]
+			            )
+			
+			        VAR _lastHDL =
+			            MAXX(
+			                TOPN(1,
+			                    FILTER('Care PatientLabTests',
+			                        'Care PatientLabTests'[PatientId] = _userId &&
+			                        NOT ISBLANK('Care PatientLabTests'[HDL])
+			                    ),
+			                    'Care PatientLabTests'[LabTestDate], DESC
+			                ),
+			                'Care PatientLabTests'[HDL]
+			            )
+			
+			        VAR _lastTrig =
+			            MAXX(
+			                TOPN(1,
+			                    FILTER('Care PatientLabTests',
+			                        'Care PatientLabTests'[PatientId] = _userId &&
+			                        NOT ISBLANK('Care PatientLabTests'[Triglycerides])
+			                    ),
+			                    'Care PatientLabTests'[LabTestDate], DESC
+			                ),
+			                'Care PatientLabTests'[Triglycerides]
+			            )
+			
+			        RETURN
+			            IF(
+			                (_lastChol > 200 && NOT ISBLANK(_lastChol)) ||
+			                (_gender = "Male" && _lastHDL < 40 && NOT ISBLANK(_lastHDL)) ||
+			                (_gender = "Female" && _lastHDL < 50 && NOT ISBLANK(_lastHDL)) ||
+			                (_lastTrig > 150 && NOT ISBLANK(_lastTrig)),
+			                1, 0
+			            ),
+			
+			        "@isElevatedEarliest",
+			        VAR _userId2 = 'Care Patients'[Id]
+			        VAR _gender2 = 'Care Patients'[Gender]
+			
+			        VAR _firstChol =
+			            MAXX(
+			                TOPN(1,
+			                    FILTER('Care PatientLabTests',
+			                        'Care PatientLabTests'[PatientId] = _userId2 &&
+			                        NOT ISBLANK('Care PatientLabTests'[CholesterolTotal])
+			                    ),
+			                    'Care PatientLabTests'[LabTestDate], ASC
+			                ),
+			                'Care PatientLabTests'[CholesterolTotal]
+			            )
+			
+			        VAR _firstHDL =
+			            MAXX(
+			                TOPN(1,
+			                    FILTER('Care PatientLabTests',
+			                        'Care PatientLabTests'[PatientId] = _userId2 &&
+			                        NOT ISBLANK('Care PatientLabTests'[HDL])
+			                    ),
+			                    'Care PatientLabTests'[LabTestDate], ASC
+			                ),
+			                'Care PatientLabTests'[HDL]
+			            )
+			
+			        VAR _firstTrig =
+			            MAXX(
+			                TOPN(1,
+			                    FILTER('Care PatientLabTests',
+			                        'Care PatientLabTests'[PatientId] = _userId2 &&
+			                        NOT ISBLANK('Care PatientLabTests'[Triglycerides])
+			                    ),
+			                    'Care PatientLabTests'[LabTestDate], ASC
+			                ),
+			                'Care PatientLabTests'[Triglycerides]
+			            )
+			
+			        RETURN
+			            IF(
+			                (_firstChol > 200 && NOT ISBLANK(_firstChol)) ||
+			                (_gender2 = "Male" && _firstHDL < 40 && NOT ISBLANK(_firstHDL)) ||
+			                (_gender2 = "Female" && _firstHDL < 50 && NOT ISBLANK(_firstHDL)) ||
+			                (_firstTrig > 150 && NOT ISBLANK(_firstTrig)),
+			                1, 0
+			            )
+			    )
+			
+			VAR _latestCount = SUMX(_usersWithStatus, [@isElevatedLatest])
+			VAR _earliestCount = SUMX(_usersWithStatus, [@isElevatedEarliest])
+			
+			RETURN
+			_latestCount - _earliestCount
+			```
+		formatString: 0
+		isHidden
+		displayFolder: LabTests
+		lineageTag: 22164262-8a21-46a4-aa55-46878a51eb38
+
+	measure CholesterolElevatedUsersDiffCobrex =
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _activeCobrexUsers =
+			    CALCULATETABLE(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _usersWithStatus =
+			    ADDCOLUMNS(
+			        _activeCobrexUsers,
+			
+			        "LatestFlag",
+			        VAR _userId = 'Care Patients'[Id]
+			        VAR _gender = 'Care Patients'[Gender]
+			
+			        VAR _lastChol =
+			            MAXX(
+			                TOPN(
+			                    1,
+			                    FILTER(
+			                        'Care PatientLabTests',
+			                        'Care PatientLabTests'[PatientId] = _userId &&
+			                        NOT ISBLANK('Care PatientLabTests'[CholesterolTotal])
+			                    ),
+			                    'Care PatientLabTests'[LabTestDate], DESC
+			                ),
+			                'Care PatientLabTests'[CholesterolTotal]
+			            )
+			
+			        VAR _lastHDL =
+			            MAXX(
+			                TOPN(
+			                    1,
+			                    FILTER(
+			                        'Care PatientLabTests',
+			                        'Care PatientLabTests'[PatientId] = _userId &&
+			                        NOT ISBLANK('Care PatientLabTests'[HDL])
+			                    ),
+			                    'Care PatientLabTests'[LabTestDate], DESC
+			                ),
+			                'Care PatientLabTests'[HDL]
+			            )
+			
+			        VAR _lastTrig =
+			            MAXX(
+			                TOPN(
+			                    1,
+			                    FILTER(
+			                        'Care PatientLabTests',
+			                        'Care PatientLabTests'[PatientId] = _userId &&
+			                        NOT ISBLANK('Care PatientLabTests'[Triglycerides])
+			                    ),
+			                    'Care PatientLabTests'[LabTestDate], DESC
+			                ),
+			                'Care PatientLabTests'[Triglycerides]
+			            )
+			
+			        RETURN
+			            IF(
+			                (_lastChol > 200 && NOT ISBLANK(_lastChol)) ||
+			                (_gender = "Male" && _lastHDL < 40 && NOT ISBLANK(_lastHDL)) ||
+			                (_gender = "Female" && _lastHDL < 50 && NOT ISBLANK(_lastHDL)) ||
+			                (_lastTrig > 150 && NOT ISBLANK(_lastTrig)),
+			                1, 0
+			            ),
+			
+			        "EarliestFlag",
+			        VAR _userId2 = 'Care Patients'[Id]
+			        VAR _gender2 = 'Care Patients'[Gender]
+			
+			        VAR _firstChol =
+			            MAXX(
+			                TOPN(
+			                    1,
+			                    FILTER(
+			                        'Care PatientLabTests',
+			                        'Care PatientLabTests'[PatientId] = _userId2 &&
+			                        NOT ISBLANK('Care PatientLabTests'[CholesterolTotal])
+			                    ),
+			                    'Care PatientLabTests'[LabTestDate], ASC
+			                ),
+			                'Care PatientLabTests'[CholesterolTotal]
+			            )
+			
+			        VAR _firstHDL =
+			            MAXX(
+			                TOPN(
+			                    1,
+			                    FILTER(
+			                        'Care PatientLabTests',
+			                        'Care PatientLabTests'[PatientId] = _userId2 &&
+			                        NOT ISBLANK('Care PatientLabTests'[HDL])
+			                    ),
+			                    'Care PatientLabTests'[LabTestDate], ASC
+			                ),
+			                'Care PatientLabTests'[HDL]
+			            )
+			
+			        VAR _firstTrig =
+			            MAXX(
+			                TOPN(
+			                    1,
+			                    FILTER(
+			                        'Care PatientLabTests',
+			                        'Care PatientLabTests'[PatientId] = _userId2 &&
+			                        NOT ISBLANK('Care PatientLabTests'[Triglycerides])
+			                    ),
+			                    'Care PatientLabTests'[LabTestDate], ASC
+			                ),
+			                'Care PatientLabTests'[Triglycerides]
+			            )
+			
+			        RETURN
+			            IF(
+			                (_firstChol > 200 && NOT ISBLANK(_firstChol)) ||
+			                (_gender2 = "Male" && _firstHDL < 40 && NOT ISBLANK(_firstHDL)) ||
+			                (_gender2 = "Female" && _firstHDL < 50 && NOT ISBLANK(_firstHDL)) ||
+			                (_firstTrig > 150 && NOT ISBLANK(_firstTrig)),
+			                1, 0
+			            )
+			    )
+			
+			VAR _latestCount =
+			    SUMX(_usersWithStatus, [LatestFlag])
+			
+			VAR _earliestCount =
+			    SUMX(_usersWithStatus, [EarliestFlag])
+			
+			RETURN
+			    _latestCount - _earliestCount
+		formatString: 0
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 8f27ca07-2923-4465-bfbc-e5d3257a3664
+
+	measure FoodTotalCountLast30DaysUsers = ```
+			
+			var _food = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientMeals'[PatientId]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientMeals'[FoodDate] >= TODAY() - 29
+			    )
+			
+			return _food
+			```
+		formatString: 0
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 3896198e-1e13-42d1-9a7a-9913feab466e
+
+	measure FoodCountCobrexLast30DaysUsers = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[FullPath], "Cobrex")
+			    )
+			
+			VAR _food = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientMeals'[PatientId]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientMeals'[FoodDate] >= TODAY() - 29,
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			RETURN 
+			    _food
+			```
+		formatString: 0
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 24d2bd1e-c1e1-47e8-a7da-26157dd878e3
+
+	measure WeightCountCobrexLast30DaysUsers = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[FullPath], "Cobrex")
+			    )
+			
+			VAR _food = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientWeights'[PatientId]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientWeights'[WeightOnUTC] >= TODAY() - 29,
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			RETURN 
+			    _food
+			```
+		formatString: 0
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: c318f5c1-c7ae-474a-9636-ee06cfaea118
+
+	measure WeightTotalCountLast30DaysUsers = ```
+			
+			var _weight = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientWeights'[PatientId]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientWeights'[WeightOnUTC] >= TODAY() - 29
+			    )
+			
+			return _weight
+			```
+		formatString: 0
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: c0eb3735-5008-4450-8b86-c8db613ce086
+
+	measure FoodTotalUsers = ```
+			
+			var _food = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientMeals'[PatientId]),
+			        'Core Users'[IsPatientNotTester] = "Yes"
+			    )
+			
+			return IF(_food > 1,"(" & _food & " usuarios)","(" & _food & " usuario)")
+			```
+		isHidden
+		displayFolder: Food
+		lineageTag: 9928fe99-2cda-4302-abb8-6f5538591a71
+
+	measure FoodTotalCountCobrexUsers = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[FullPath], "Cobrex")
+			    )
+			
+			VAR _food = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientMeals'[PatientId]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			return IF(_food > 1,"(" & _food & " usuarios)","(" & _food & " usuario)")
+			```
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 5fc0bb66-a0e6-49ca-b4bf-4833a218a59d
+
+	measure WeightTotalCountUsers = ```
+			
+			var _weight = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientWeights'[PatientId]),
+			        'Core Users'[IsPatientNotTester] = "Yes"
+			    )
+			
+			return IF(_weight > 1,"(" & _weight & " usuarios)","(" & _weight & " usuario)")
+			```
+		isHidden
+		displayFolder: Weight
+		lineageTag: 8af1071b-85d3-40ae-a313-9cc349ee85b9
+
+	measure WeightCountCobrexUsers = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[FullPath], "Cobrex")
+			    )
+			
+			VAR _food = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientWeights'[PatientId]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			
+			return IF(_food > 1,"(" & _food & " usuarios)","(" & _food & " usuario)")
+			```
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 4a7d1d84-6d68-4498-95a3-b89decf016d2
+
+	measure AgeAvg =
+			
+			CALCULATE(AVERAGE('Directory Persons'[Age]),
+			'Care Patients'[HasActivePlanToday] = "Yes",
+			'Core Users'[IsPatientNotTester] = "Yes",
+			NOT ISBLANK('Core Users'[LastLoginOnUTC])
+			)
+		isHidden
+		displayFolder: Age
+		lineageTag: ff21b446-0c5a-4e36-b959-8d72e29f9335
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure AgeAvgCobrex = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[FullPath], "Cobrex")
+			    )
+			
+			VAR _totalCobrexUsers = 
+			    CALCULATE(
+			        AVERAGE('Directory Persons'[Age]),
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			RETURN _totalCobrexUsers
+			```
+		isHidden
+		displayFolder: Age
+		lineageTag: b91d2f07-f54a-41af-8f78-def603ce63ae
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure LoginActivityCobrex = ```
+			
+			VAR _startDate = MIN('Calendar'[Date])
+			VAR _endDate = MAX('Calendar'[Date])
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _activeCobrexUsers = 
+			    CALCULATETABLE(
+			        'Care Patients',
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        'Care PatientPlanTerms'[StartsOnUTC] <= _endDate,
+			        'Care PatientPlanTerms'[DueOnUTC] >= _startDate,
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _totalUsersCount = COUNTROWS(_activeCobrexUsers)
+			
+			VAR _logins =
+			    CALCULATE(
+			        DISTINCTCOUNT('Core UserEvents'[UserId]),
+			        'Core UserEvents'[CreatedOnUTC] >= _startDate,
+			        'Core UserEvents'[CreatedOnUTC] <= _endDate,
+			        'Core UserEvents'[Type] = "Login",
+			        KEEPFILTERS(_activeCobrexUsers)
+			    )
+			
+			RETURN 
+			    DIVIDE(_logins, _totalUsersCount, 0)
+			```
+		isHidden
+		displayFolder: Activity
+		lineageTag: c90804cf-f81e-426a-b485-d0267afbc73c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure AppointmentsUsers =
+			
+			var _x =CALCULATE(DISTINCTCOUNT('Care PatientTasks'[PatientId]), 'Core Users'[IsPatientNotTester] = "Yes",'Care PatientTasks'[StatusCode] in {1,2,3})
+			
+			RETURN IF(_x<2,"(" & _x & " usario)", "(" & _x & " usuarios)")
+		isHidden
+		displayFolder: Appointments
+		lineageTag: ec8c3489-964d-4257-a335-49b68764c111
+
+	measure AppointmentsUsers30Days = ```
+			
+			var _app = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientTasks'[PatientId]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT 'Care PatientTasks'[StatusCode] in {4,5},
+			        'Care PatientTasks'[StartsOnUTC] >= TODAY() - 29
+			    )
+			
+			return _app
+			```
+		formatString: 0
+		isHidden
+		displayFolder: Appointments
+		lineageTag: ff7b5793-d8e7-44de-942d-9278a9111f75
+
+	measure AppointmentsUsers30DaysCobrex = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[FullPath], "Cobrex")
+			    )
+			
+			VAR _food = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientTasks'[PatientId]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientTasks'[StartsOnUTC] >= TODAY() - 29,
+			        NOT 'Care PatientTasks'[StatusCode] in {4,5},
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			RETURN 
+			    _food
+			```
+		formatString: 0
+		isHidden
+		displayFolder: Appointments
+		lineageTag: c4e739d6-d686-4405-a127-a8f057254627
+
+	measure AppointmentsUsersCobrex = ```
+			
+			VAR _cobrexScope = 
+			    FILTER(
+			        ALL('Core Companies'), 
+			        CONTAINSSTRING('Core Companies'[FullPath], "Cobrex")
+			    )
+			
+			VAR _x = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientTasks'[PatientId]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        NOT 'Care PatientTasks'[StatusCode] in {4,5},
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies'),
+			        'Care PatientTasks'[StatusCode] in {1,2,3}
+			    )
+			
+			RETURN IF(_x<2,"(" & _x & " usario)", "(" & _x & " usuarios)")
+			```
+		isHidden
+		displayFolder: Appointments
+		lineageTag: 98461d10-3123-4627-bf27-ecabd1509af8
+
+	measure BMIooUsers =
+			
+			VAR _x =
+			    CALCULATE(
+			        DISTINCTCOUNT('Care Patients'[Id]),
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientPlanTerms'[StatusCode] = 1,
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        FILTER(
+			            'Care Patients',
+			            VAR _bmi =
+			                COALESCE(
+			                    'Care Patients'[CurrentBMI],
+			                    'Care Patients'[FirstBMI]
+			                )
+			            RETURN
+			                _bmi > 24.9
+			        )
+			    )
+			
+			RETURN IF(_x<2,"(" & _x & " usario)", "(" & _x & " usuarios)")
+		isHidden
+		displayFolder: BMI
+		lineageTag: 9e5975a8-8c49-4d68-8e42-094252a4e1bd
+
+	measure BMIooUsersCobrex = ```
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _activeCobrexUsers = 
+			    CALCULATETABLE(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientPlanTerms'[StatusCode] = 1,
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			
+			VAR _usersWithStatus = 
+			    ADDCOLUMNS(
+			        _activeCobrexUsers,
+			        "@isOverweight",
+			        VAR _bmi = 
+			            COALESCE(
+			                'Care Patients'[CurrentBMI], 
+			                'Care Patients'[FirstBMI]
+			            )
+			        RETURN
+			            IF(_bmi > 24.9, 1, 0)
+			    )
+			
+			VAR _x = SUMX(_usersWithStatus, [@isOverweight])
+			
+			RETURN IF(_x<2,"(" & _x & " usario)", "(" & _x & " usuarios)")
+			```
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: f08d63ba-2747-4098-a6e9-8404a6199c99
+
+	measure CholesterolElevatedLatestShareUsers = ```
+			
+			VAR _activeUsers = 
+			    FILTER(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes" &&
+			        RELATED('Core Users'[IsPatientNotTester]) = "Yes" &&
+			        NOT ISBLANK(RELATED('Core Users'[LastLoginOnUTC])) &&
+			        CALCULATE(
+			            COUNTROWS('Care PatientPlanTerms'), 
+			            'Care PatientPlanTerms'[StatusCode] = 1
+			        ) > 0
+			    )
+			
+			VAR _usersWithStatus = 
+			    ADDCOLUMNS(
+			        _activeUsers,
+			        "@isElevated",
+			        VAR _userId = 'Care Patients'[Id]
+			        VAR _gender = 'Care Patients'[Gender]
+			
+			        VAR _lastChol = 
+			            MAXX(
+			                TOPN(1, 
+			                    FILTER('Care PatientLabTests', 
+			                        'Care PatientLabTests'[PatientId] = _userId && 
+			                        NOT ISBLANK('Care PatientLabTests'[CholesterolTotal])
+			                    ), 
+			                    'Care PatientLabTests'[LabTestDate], DESC
+			                ), 
+			                'Care PatientLabTests'[CholesterolTotal]
+			            )
+			
+			        VAR _lastHDL = 
+			            MAXX(
+			                TOPN(1, 
+			                    FILTER('Care PatientLabTests', 
+			                        'Care PatientLabTests'[PatientId] = _userId && 
+			                        NOT ISBLANK('Care PatientLabTests'[HDL])
+			                    ), 
+			                    'Care PatientLabTests'[LabTestDate], DESC
+			                ), 
+			                'Care PatientLabTests'[HDL]
+			            )
+			
+			        VAR _lastTrig = 
+			            MAXX(
+			                TOPN(1, 
+			                    FILTER('Care PatientLabTests', 
+			                        'Care PatientLabTests'[PatientId] = _userId && 
+			                        NOT ISBLANK('Care PatientLabTests'[Triglycerides])
+			                    ), 
+			                    'Care PatientLabTests'[LabTestDate], DESC
+			                ), 
+			                'Care PatientLabTests'[Triglycerides]
+			            )
+			
+			        RETURN
+			        IF(
+			            (_lastChol > 200 && NOT ISBLANK(_lastChol)) ||
+			            (_gender = "Male" && _lastHDL < 40 && NOT ISBLANK(_lastHDL)) ||
+			            (_gender = "Female" && _lastHDL < 50 && NOT ISBLANK(_lastHDL)) ||
+			            (_lastTrig > 150 && NOT ISBLANK(_lastTrig)),
+			            1, 0
+			        )
+			    )
+			
+			VAR _x = SUMX(_usersWithStatus, [@isElevated])
+			
+			RETURN IF(_x<2,"(" & _x & " usario)", "(" & _x & " usuarios)")
+			```
+		isHidden
+		displayFolder: LabTests
+		lineageTag: c1b32529-00d3-4c8b-ad96-3f26f9c4937a
+
+	measure CholesterolElevatedLatestShareCobrexUsers = ```
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _activeCobrexUsers = 
+			    CALCULATETABLE(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientPlanTerms'[StatusCode] = 1,
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			
+			VAR _usersWithStatus = 
+			    ADDCOLUMNS(
+			        _activeCobrexUsers,
+			        "@isElevated",
+			        VAR _userId = 'Care Patients'[Id]
+			        VAR _gender = 'Care Patients'[Gender]
+			
+			        VAR _lastChol = 
+			            CALCULATE(
+			                MAXX(
+			                    TOPN(1, 
+			                        FILTER('Care PatientLabTests', 
+			                            NOT ISBLANK('Care PatientLabTests'[CholesterolTotal])
+			                        ), 
+			                        'Care PatientLabTests'[LabTestDate], DESC
+			                    ), 
+			                    'Care PatientLabTests'[CholesterolTotal]
+			                ),
+			                'Care PatientLabTests'[PatientId] = _userId,
+			                REMOVEFILTERS('Core Companies')
+			            )
+			
+			        VAR _lastHDL = 
+			            CALCULATE(
+			                MAXX(
+			                    TOPN(1, 
+			                        FILTER('Care PatientLabTests', 
+			                            NOT ISBLANK('Care PatientLabTests'[HDL])
+			                        ), 
+			                        'Care PatientLabTests'[LabTestDate], DESC
+			                    ), 
+			                    'Care PatientLabTests'[HDL]
+			                ),
+			                'Care PatientLabTests'[PatientId] = _userId,
+			                REMOVEFILTERS('Core Companies')
+			            )
+			
+			        VAR _lastTrig = 
+			            CALCULATE(
+			                MAXX(
+			                    TOPN(1, 
+			                        FILTER('Care PatientLabTests', 
+			                            NOT ISBLANK('Care PatientLabTests'[Triglycerides])
+			                        ), 
+			                        'Care PatientLabTests'[LabTestDate], DESC
+			                    ), 
+			                    'Care PatientLabTests'[Triglycerides]
+			                ),
+			                'Care PatientLabTests'[PatientId] = _userId,
+			                REMOVEFILTERS('Core Companies')
+			            )
+			
+			        RETURN
+			        IF(
+			            (_lastChol > 200 && NOT ISBLANK(_lastChol)) ||
+			            (_gender = "Male" && _lastHDL < 40 && NOT ISBLANK(_lastHDL)) ||
+			            (_gender = "Female" && _lastHDL < 50 && NOT ISBLANK(_lastHDL)) ||
+			            (_lastTrig > 150 && NOT ISBLANK(_lastTrig)),
+			            1, 0
+			        )
+			    )
+			
+			VAR _x = SUMX(_usersWithStatus, [@isElevated])
+			
+			RETURN IF(_x<2,"(" & _x & " usario)", "(" & _x & " usuarios)")
+			```
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 48f214fc-b81d-4c45-83e0-70613a6cb67e
+
+	measure HypertensionCobrexCountDiagnosed = ```
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _activeCobrexUsers = 
+			    CALCULATETABLE(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientPlanTerms'[StatusCode] = 1,
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _x = 
+			    SUMX(
+			        _activeCobrexUsers,
+			        VAR _userId = 'Care Patients'[Id]
+			        RETURN
+			        IF(
+			            CALCULATE(
+			                COUNTROWS('Care PatientDiagnoses'),
+			                'Care PatientDiagnoses'[PatientId] = _userId,
+			                'Care PatientDiagnoses'[DiseaseCodeICD] IN {
+			                    "BA00.Z","JA23","BA04.Z","BA04.Y","KB45","9C61.01","BA00.Y",
+			                    "DB98.7Z","DB98.7Y","BA00.2","BA00.1","8D60.Z","8D60.Y",
+			                    "MC80.00","BA02/GB6Z","BB01.Z","DB98.70","DB98.74","DB99.3",
+			                    "BA02","JA24.Z","BB01.0","5A72.0","BA00.0","QA0A.6","BA04.2",
+			                    "BA01/BD1Z","BA04.1","BB01.2","BB01.4","CA25.Z/DB98.74","KB42",
+			                    "8B2Z","JA24.0","BD74.0","BB00.1","BB01.3","BB01.2/CB0Z","JA22.1",
+			                    "BA04.Y/5A71.01","JA24.1","BB01.0/DB98.7Z","BB01.4/2A2Z","8B22.8",
+			                    "JA65.2","BB01.1","KA00.0","9B71.1","CA25.1/DB98.74","CA25.0/DB98.74"
+			                },
+			                'Care PatientDiagnoses'[StatusCode] = 0
+			            ) > 0,
+			            1, 0
+			        )
+			    )
+			
+			RETURN IF(_x<2,"(" & _x & " usario)", "(" & _x & " usuarios)")
+			```
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 2f41a91a-f5e6-4188-a845-c9c826997943
+
+	measure DiabetesCountDiagnosedTypeIIUsers =
+			
+			VAR _x =
+			    CALCULATE(
+			       [UsersTotalActive],
+			        'Care PatientDiagnoses'[DiseaseCodeICD] IN {"5A11", "5A11.0"},
+			        'Care PatientDiagnoses'[StatusCode] = 0, 'Care PatientDiagnoses'[PriorityFlag] = 1
+			    ) + 0
+			
+			RETURN IF(_x<2,"(" & _x & " usario)", "(" & _x & " usuarios)")
+		isHidden
+		displayFolder: Glucose
+		lineageTag: b2ccadc7-f909-47c9-9835-4c3c9e3cc8a7
+
+	measure DiabetesShareCobrexUsers = ```
+			
+			VAR _cobrexScope =
+			    FILTER(
+			        ALL('Core Companies'),
+			        CONTAINSSTRING('Core Companies'[Fullpath], "Cobrex")
+			    )
+			
+			VAR _activeCobrexUsers = 
+			    CALCULATETABLE(
+			        'Care Patients',
+			        'Care Patients'[HasActivePlanToday] = "Yes",
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientPlanTerms'[StatusCode] = 1,
+			        NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        _cobrexScope,
+			        REMOVEFILTERS('Core Companies')
+			    )
+			
+			VAR _x = 
+			    SUMX(
+			        _activeCobrexUsers,
+			        VAR _userId = 'Care Patients'[Id]
+			        RETURN
+			        IF(
+			            CALCULATE(
+			                COUNTROWS('Care PatientDiagnoses'),
+			                'Care PatientDiagnoses'[PatientId] = _userId,
+			                'Care PatientDiagnoses'[DiseaseCodeICD] IN {"5A11", "5A11.0"},
+			                'Care PatientDiagnoses'[StatusCode] = 0
+			            ) > 0,
+			            1, 0
+			        )
+			    )
+			
+			RETURN IF(_x<2,"(" & _x & " usario)", "(" & _x & " usuarios)")
+			```
+		isHidden
+		displayFolder: xPaginated_ClientHealthReport
+		lineageTag: 76bd6db5-69e6-427e-8481-7f030007424e
+
+	measure HypertensionCountDiagnosedUsers =
+			
+			VAR _HypertensionCount =
+			    CALCULATE(
+			        [UsersTotalActive],
+			        'Care PatientDiagnoses'[DiseaseCodeICD] IN {
+			            "BA00.Z","JA23","BA04.Z","BA04.Y","KB45","9C61.01","BA00.Y",
+			            "DB98.7Z","DB98.7Y","BA00.2","BA00.1","8D60.Z","8D60.Y",
+			            "MC80.00","BA02/GB6Z","BB01.Z","DB98.70","DB98.74","DB99.3",
+			            "BA02","JA24.Z","BB01.0","5A72.0","BA00.0","QA0A.6","BA04.2",
+			            "BA01/BD1Z","BA04.1","BB01.2","BB01.4","CA25.Z/DB98.74","KB42",
+			            "8B2Z","JA24.0","BD74.0","BB00.1","BB01.3","BB01.2/CB0Z","JA22.1",
+			            "BA04.Y/5A71.01","JA24.1","BB01.0/DB98.7Z","BB01.4/2A2Z","8B22.8",
+			            "JA65.2","BB01.1","KA00.0","9B71.1","CA25.1/DB98.74","CA25.0/DB98.74"
+			        },
+			        'Care PatientDiagnoses'[StatusCode] = 0
+			    )
+			
+			RETURN IF(_HypertensionCount<2,"(" & _HypertensionCount & " usario)", "(" & _HypertensionCount & " usuarios)")
+		isHidden
+		displayFolder: BP
+		lineageTag: d80050c9-06ce-4de3-a815-2cf72e52eaf1
+
+	measure AverageStageLength =
+			
+			var _stage = ROUND(AVERAGE('Care PatientProgramStages'[DaysBetweenStages]),0)
+			var _culture = LEFT(USERCULTURE(),2)
+			var _days = IF(_culture = "es", " días", " days")
+			RETURN _stage & _days
+		isHidden
+		displayFolder: Stages
+		lineageTag: 9dfa2637-ef7a-47f8-8675-f7c77c1b2afd
+
+	measure MessagesToMT = DISTINCTCOUNT('Care PatientMessages'[Id])
+		formatString: 0
+		isHidden
+		displayFolder: Appointments
+		lineageTag: 919a1ced-7203-4e62-a80d-d416faf198ad
+
+	measure MoodTotalCount = ```
+			
+			var _mood = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientMoods'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes"
+			    )
+			
+			return _mood
+			```
+		formatString: 0
+		isHidden
+		displayFolder: Mood
+		lineageTag: 547dedb8-c05e-4143-980a-989c370ad7cc
+
+	measure MoodTotalCountLast30Days = ```
+			
+			var _mood = 
+			    CALCULATE(
+			        DISTINCTCOUNT('Care PatientMoods'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientMoods'[CreatedOnUTC] >= today() - 29
+			    )
+			
+			return _mood
+			```
+		formatString: 0
+		isHidden
+		displayFolder: Mood
+		lineageTag: a15b6bed-392d-475b-a713-a6bef9a7754a
+
+	measure LabTestsCount = DISTINCTCOUNT('Care PatientLabTests'[Id])
+		formatString: 0
+		isHidden
+		displayFolder: LabTests
+		lineageTag: 206fca16-bbf8-45c6-85b2-876fc95903b4
+
+	measure avgCholesterolTotal = AVERAGE('Care PatientLabTests'[CholesterolTotal])
+		isHidden
+		displayFolder: LabTests
+		lineageTag: d1412a3b-46f6-4a78-abd9-b9417758d29e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure avgHDL = AVERAGE('Care PatientLabTests'[HDL])
+		isHidden
+		displayFolder: LabTests
+		lineageTag: 566649ad-d301-45b2-9adc-e541dcb9d750
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure avgTriglicerides = AVERAGE('Care PatientLabTests'[Triglycerides])
+		isHidden
+		displayFolder: LabTests
+		lineageTag: d49b421b-53e0-4e6f-980d-cd0f0acdf879
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure WeightUsersWith2Weights = COUNT('Care Patients'[WeightChange])
+		formatString: 0
+		isHidden
+		displayFolder: Weight
+		lineageTag: a4abb4b9-7fb0-4153-b7c5-eb5efde301b8
+
+	measure WeightChangeAvg = AVERAGE('Care Patients'[WeightChange])
+		isHidden
+		displayFolder: Weight
+		lineageTag: b17b9c46-4483-4263-80c5-e8fa703b5c79
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure avgGlucose = AVERAGE('Care DeviceReadings'[Measure])
+		isHidden
+		displayFolder: Glucose
+		lineageTag: adbc0814-c4af-4de5-9d0f-42de74da308e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure GlucoseDeviceCount = COUNT('Care PatientDevice'[Id])
+		formatString: 0
+		isHidden
+		displayFolder: Glucose
+		lineageTag: df095e41-89e9-4448-a642-ceb1bfe53913
+
+	measure glucoseMeasuresDevicesCount = COUNT('Care DeviceReadings'[Id])
+		formatString: 0
+		isHidden
+		displayFolder: Glucose
+		lineageTag: 550789a4-1b7f-47c9-a331-38cde9d3e4a7
+
+	measure GlucsePatientDeviceIdCount = DISTINCTCOUNT('Care DeviceReadings'[PatientDeviceId])
+		formatString: 0
+		isHidden
+		displayFolder: Glucose
+		lineageTag: c701e69f-54e3-4289-8dda-8815ee1aa9d4
+
+	measure FirstRegisteredUser =
+			
+			VAR _date =
+			    MIN('Directory Persons'[OnboardingCreatedUTC])
+			
+			RETURN
+			SWITCH(
+			    LEFT(USERCULTURE(), 2),
+			    "es", FORMAT(_date, "dd mmm yyyy", "es-ES"),
+			    FORMAT(_date, "dd mmm yyyy", "en-US")
+			)
+		isHidden
+		lineageTag: 96693d9a-16d7-486f-8406-7da6e2ede8f9
+
+	measure userculture = USERCULTURE()
+		isHidden
+		lineageTag: 22804954-1227-4e4f-9553-e1c0dc384ffa
+
+	measure UsersTotalEverWithPlan =
+			
+			VAR _active =
+			    CALCULATETABLE(
+			        VALUES('Care Patients'[Id]),
+			         NOT ISBLANK('Core Users'[LastLoginOnUTC]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientPlanTerms'[StatusCode] = 1
+			    )
+			VAR _hadPlan =
+			    CALCULATETABLE(
+			        VALUES('Care Patients'[Id]),
+			        'Core Users'[IsPatientNotTester] = "Yes",
+			        'Care PatientPlanTerms'[StartsOnUTC] <= TODAY(),
+			        'Care PatientPlanTerms'[DueOnUTC] <= TODAY(),
+			        'Care PatientPlanTerms'[StatusCode] IN {0, 1}
+			    )
+			RETURN
+			    COUNTROWS(DISTINCT(UNION(_active, _hadPlan)))
+		formatString: 0
+		isHidden
+		displayFolder: UserCount
+		lineageTag: 0d42634b-6a1d-4ca6-88ad-65bf57f7d0b8
+
+	measure _ShowPlanType =
+			
+			IF(
+			    TRIM([CompanySelected]) = "ASEGURA"
+			        && (MAX('Care PlanTerms'[PlanType]) = "basic"
+			            || MAX('Care PlanTerms'[PlanType_ES]) = "básico"),
+			    0,
+			    1
+			)
+		formatString: 0
+		isHidden
+		displayFolder: xExtras
+		lineageTag: 8f5e2e4b-0e37-44ab-9acb-23f9f96da09a
+
+	measure _Debug2 =
+			
+			"pt=[" & MAX('Care PlanTerms'[PlanType]) & "] ptes=[" & MAX('Care PlanTerms'[PlanType_ES]) & "]"
+		isHidden
+		displayFolder: xExtras
+		lineageTag: 0857118d-802c-4f0d-a045-f29b2c2a90c6
+
+	column Column
+		isHidden
+		formatString: 0
+		displayFolder: xExtras
+		lineageTag: 1121e292-4ed8-4286-8c50-c182e57d8565
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition AllMeasures = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = cbb5cf41017b4029b6185d4ad2edcc47
+

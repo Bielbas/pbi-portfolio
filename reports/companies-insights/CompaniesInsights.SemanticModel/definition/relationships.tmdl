@@ -1,0 +1,221 @@
+relationship d0efc7cb-0044-40dc-9d78-629f6a34d2e7
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Directory Persons'.CompanyId
+	toColumn: 'Core Companies'.Id
+
+	annotation PBI_IsFromSource = FS
+
+relationship 6ebc0dc8-295c-a677-bcd2-33f5ba5c3111
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: 'Care Patients'.PersonId
+	toColumn: 'Directory Persons'.Id
+
+relationship 1ce2e986-5044-de01-fdef-ad4e99ac5138
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: 'Core Users'.PersonId
+	toColumn: 'Directory Persons'.Id
+
+relationship 12922755-21a0-6a70-5e64-b69fa115af32
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Core UserRoles'.UserId
+	toColumn: 'Core Users'.Id
+
+relationship 2707c954-0886-9f07-9b8a-91e8b17d3442
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Care PatientPlanTerms'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship 7bc1d94d-f228-04b8-16f2-6d6a14db01d8
+	fromColumn: 'Care PatientPlanTerms'.PlanTermId
+	toColumn: 'Care PlanTerms'.Id
+
+relationship 32f50bf8-b8b7-42b4-c2f8-98ea2c8f6f8a
+	fromColumn: 'Care PatientWeights'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship 95ed59ab-1045-904a-7203-e34581602fe6
+	fromColumn: 'Care PatientBloodPressure'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship abbf3e10-a16e-2d4f-fca8-e9aa2229a1fb
+	fromColumn: 'Care DeviceReadings'.PatientDeviceId
+	toColumn: 'Care PatientDevice'.Id
+
+relationship 6a3b91ea-85de-aa4c-9ec1-ba85c36a805a
+	fromColumn: 'Care PatientDevice'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship 9d397691-5d96-2d44-77fe-b481ed8bbdf2
+	fromColumn: 'Care PatientMeals'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship 7fe501b8-9671-bfd1-e430-1e90694c8728
+	fromColumn: 'Care PatientTasks'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship 217a73d9-eef5-bc01-b400-bd8d253a9240
+	fromColumn: 'Care PatientProgramStages'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship 13d05b0b-da34-263a-de85-7765b9f9d1c8
+	fromColumn: 'Care PatientLabTests'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship 44ba7d7c-c589-07ce-f906-87e846d33a92
+	fromColumn: 'Care PatientMoods'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship 3a5b495c-10e7-a7c3-145e-a0dd66daf87c
+	fromColumn: 'Care PatientActivities'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship 232fb216-9db8-36e5-3bc8-88c0a1ac11ba
+	fromColumn: 'Care PatientHabits'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship 38f0014a-3b0f-fc1b-8d95-793b6c235e0a
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: 'Core ChangeLogDetails'.ChangeLogId
+	toColumn: 'Core ChangeLog'.Id
+
+relationship cb147b63-dfe4-11f2-b25c-3787f8cd78e0
+	fromColumn: 'Care PatientTaskParticipants'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship 1acd91a7-cad3-e9d7-7d62-e6cb999f5a24
+	fromColumn: 'Core ChangeLog'.RegardingEntityId
+	toColumn: 'Care PatientHabits'.Id
+
+relationship 29d845ac-c113-be60-c943-a7937708ed00
+	fromColumn: 'Support EnrollmentRequests'.CompanyId
+	toColumn: 'Core Companies'.Id
+
+relationship a4a88ce9-51dc-d2f9-14e7-5ad83ae17152
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Care PatientDiagnoses'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship 7ead48b7-a48a-0c87-f853-fd7672384a81
+	fromColumn: 'Care PatientMessages'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship 0609d6c7-aa8b-45cb-aa62-1a57757d8b4c
+	isActive: false
+	fromColumn: 'Care PatientTaskParticipants'.PatientTaskId
+	toColumn: 'Care PatientTasks'.Id
+
+	annotation PBI_IsFromSource = FS
+
+relationship 4f404d92-ceb9-86ba-d9de-1f8dca8eb27a
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Care PatientDiabetes'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship 27bf3a55-cf31-478f-ff9b-438183b1ba09
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Core UserEvents'.UserId
+	toColumn: 'Core Users'.Id
+
+	annotation PBI_IsFromSource = FS
+
+relationship bf6f0100-62e4-aea6-6802-fbe3df5d9aed
+	isActive: false
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: 'Directory Persons'.GovernmentId
+	toColumn: 'Support EnrollmentRequests'.GovernmentId
+
+relationship 2ec61307-07e2-9c2a-6ff0-f158ba0a3f13
+	fromColumn: 'Care PatientConditions'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship cb3c1585-e290-c228-1533-3d68d0c5649b
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: xLanguages.LanguageId
+	toColumn: xxLangAgeBins.Value4
+
+relationship bb4117ad-ba46-ca6b-e971-7fde3b547a42
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: xLanguages.LanguageId
+	toColumn: xxLangGender.Value4
+
+relationship ebe84181-2a3d-57d0-9432-75eebd0ab3ec
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: xLanguages.LanguageId
+	toColumn: xxLangPlanType.Value4
+
+relationship c022928d-7bfc-bcad-e471-d882b8b85f29
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: xxLangMonth.Value4
+	toColumn: xLanguages.LanguageId
+
+relationship 84c0f73c-e1b5-f86a-e67c-975c7c0d09ca
+	fromColumn: 'Care PatientWeights'.WeightOnUTC
+	toColumn: Calendar.Date
+
+relationship 7300b8f6-1ade-c497-ba26-758667413ce3
+	fromColumn: 'Care PatientLabTests'.LabTestDate
+	toColumn: Calendar.Date
+
+relationship 77e9efe5-5853-6370-df38-b30d6ad19e09
+	fromColumn: 'Care PatientMeals'.FoodDate
+	toColumn: Calendar.Date
+
+relationship b9da8139-8b29-a3ea-38c7-d7dd732ee5f4
+	fromColumn: 'Care PatientActivities'.ActivityDate
+	toColumn: Calendar.Date
+
+relationship 14e23337-2ed4-2490-754f-720d134b84c1
+	fromColumn: 'Care PatientMoods'.CreatedOnUTC
+	toColumn: Calendar.Date
+
+relationship 4eda457b-586e-bbc0-9d3f-3189300e3205
+	fromColumn: 'Care DeviceReadings'.MeasureDate
+	toColumn: Calendar.Date
+
+relationship c18bb272-d1f5-82e4-fb48-504705fee9d2
+	fromColumn: 'Care PatientProgramStages'.CreatedOnUTC
+	toColumn: Calendar.Date
+
+relationship f264916b-1657-3e75-1215-29bae9f19e34
+	isActive: false
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Core UserEvents'.CreatedOnUTC
+	toColumn: Calendar.Date
+
+relationship 296fafe8-ed5e-df98-cb4f-7df5bb55d970
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: xLanguages.LanguageId
+	toColumn: xxLangWeekday.Value4
+
+relationship b60a34d5-3547-9d29-1938-d1382147b997
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: xLanguages.LanguageId
+	toColumn: xxLangFSL.Value4
+
+relationship 8b6856a8-dac8-6d04-6ec8-2fefdd32aef2
+	toCardinality: many
+	fromColumn: 'Care Patients'.Gender
+	toColumn: xxGenderTranslations.Link
+
+relationship 973732ef-6c1e-b3a1-f39b-f113a56b11f0
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: xLanguages.LanguageId
+	toColumn: xxLangICDName.Value4
+
+relationship 718e80a3-f17d-7c1c-acb7-1c08ff9a5997
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: xLanguages.LanguageId
+	toColumn: xxLangDiabetesDiagnosisId.Value4
+

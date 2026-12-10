@@ -1,0 +1,50 @@
+table xxxMockBinsHba1cChange
+	isHidden
+	lineageTag: 74a85db8-48a4-43ff-b4bd-08aa8b484158
+
+	column Periodo
+		isHidden
+		lineageTag: 7c73a234-9a88-40b0-9697-e324bc1ab337
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Periodo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		isHidden
+		formatString: 0
+		lineageTag: 7206428b-8edd-4dd6-90eb-47ad8d944c32
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Valor
+		isHidden
+		formatString: 0
+		lineageTag: 24aa68e3-5582-4737-a967-9fb347eedb25
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Valor]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition xxxMockBinsHba1cChange = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Periodo", STRING,
+				    "Orden", INTEGER,
+				    "Valor", DECIMAL,
+				    {
+				        {"Inicial", 1, 7.5},
+				        {"Intermedio", 2, 6.9},
+				        {"Último", 3, 6.8}
+				    }
+				)
+
+	annotation PBI_Id = e22330a88e2c481790e3ab3cdbc89eb1
+

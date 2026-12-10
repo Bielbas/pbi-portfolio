@@ -1,0 +1,42 @@
+table xxGenderTranslations
+	isHidden
+	lineageTag: 3444e35e-6525-472d-90c8-454c273bebf8
+
+	column Link
+		isHidden
+		lineageTag: f391ccf5-bb54-4944-891c-363ee05aef8c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Link]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Lang
+		isHidden
+		lineageTag: 3e15ee84-2c4c-4596-a34c-f5490a19ffb6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Lang]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Label
+		isHidden
+		lineageTag: 117714d3-eb9a-4ca3-bdcb-215a7b87ddba
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Label]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition xxGenderTranslations = calculated
+		mode: import
+		source =
+				
+				VAR BaseTable = SUMMARIZE('Care Patients', 'Care Patients'[Gender], 'Care Patients'[Gender_ES])
+				VAR EnTable = SELECTCOLUMNS(BaseTable, "Link", [Gender], "Lang", "en", "Label", [Gender])
+				VAR EsTable = SELECTCOLUMNS(BaseTable, "Link", [Gender], "Lang", "es", "Label", [Gender_ES])
+				RETURN UNION(EnTable, EsTable)
+
+	annotation PBI_Id = 2fe9a511e86b45f7adfbf09a4f925008
+

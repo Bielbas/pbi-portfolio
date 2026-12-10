@@ -1,0 +1,173 @@
+Key,Issue Type,Priority,Status,Assignee,Reporter,Created,Summary,Status Transition.date,Status Transition.to,Task category
+SUP-957,Bug,Lowest,To Do,Sofia Ramirez,Dr. Elena Vidal,2026-12-06T09:04:00,Login loop on older Android,2026-12-06T09:04:00,To Do,AI tools
+SUP-867,Support,Low,To Do,Victor Lagos,Marta Salinas,2026-12-02T10:54:00,Merge duplicated patient profiles,2026-12-02T10:54:00,To Do,Release Report
+SUP-867,Support,Low,To Do,Victor Lagos,Marta Salinas,2026-12-02T10:54:00,Merge duplicated patient profiles,2026-12-03T06:54:00,In Progress,Release Report
+SUP-884,Bug,Low,To Do,Tomas Herrero,Daniel Ortega,2026-12-06T09:21:00,Blank screen after photo upload (regression),2026-12-06T09:21:00,To Do,Dashboard
+SUP-829,Bug,Low,In Progress,Victor Lagos,Irene Campos,2026-12-07T10:00:00,Lab test date shifted by one day,2026-12-07T10:00:00,To Do,UI/UX
+SUP-829,Bug,Low,In Progress,Victor Lagos,Irene Campos,2026-12-07T10:00:00,Lab test date shifted by one day,2026-12-07T12:00:00,In Progress,UI/UX
+SUP-837,Bug,Low,In Progress,Tomas Herrero,Sofia Ramirez,2026-12-09T06:34:00,Glucose range colours inverted,2026-12-09T06:34:00,To Do,UI/UX
+SUP-837,Bug,Low,In Progress,Tomas Herrero,Sofia Ramirez,2026-12-09T06:34:00,Glucose range colours inverted,2026-12-10T02:34:00,In Progress,UI/UX
+SUP-927,Bug,Low,In Progress,Daniel Ortega,Sofia Ramirez,2026-12-09T02:48:00,Wrong total on plan summary,2026-12-09T02:48:00,To Do,
+SUP-927,Bug,Low,In Progress,Daniel Ortega,Sofia Ramirez,2026-12-09T02:48:00,Wrong total on plan summary,2026-12-09T03:48:00,In Progress,
+SUP-963,Support,Low,In Progress,Pablo Nunez,tomas herrero,2026-12-04T05:28:00,Recalculate report for last quarter,2026-12-04T05:28:00,To Do,UI/UX
+SUP-963,Support,Low,In Progress,Pablo Nunez,tomas herrero,2026-12-04T05:28:00,Recalculate report for last quarter,2026-12-05T11:28:00,In Progress,UI/UX
+SUP-961,Support,Low,Waiting for deployment,sofia ramirez,Marta Salinas,2026-12-10T02:03:00,Add new clinic to the hierarchy - follow up,2026-12-10T02:03:00,To Do,Other
+SUP-961,Support,Low,Waiting for deployment,sofia ramirez,Marta Salinas,2026-12-10T02:03:00,Add new clinic to the hierarchy - follow up,2026-12-10T10:03:00,In Progress,Other
+SUP-849,Bug,Low,Done,Daniel Ortega,Tomas Herrero,2026-11-27T09:06:00,Steps not counted after midnight,2026-11-27T09:06:00,To Do,Data changes
+SUP-849,Bug,Low,Done,Daniel Ortega,Tomas Herrero,2026-11-27T09:06:00,Steps not counted after midnight,2026-11-27T11:06:00,In Progress,Data changes
+SUP-849,Bug,Low,Done,Daniel Ortega,Tomas Herrero,2026-11-27T09:06:00,Steps not counted after midnight,2026-11-27T14:06:00,Done,Data changes
+SUP-859,Support,Low,Done,Daniel Ortega,Sofia Ramirez,2026-11-16T16:43:00,Deactivate users who left the program,2026-11-16T16:43:00,To Do,Data changes
+SUP-859,Support,Low,Done,Daniel Ortega,Sofia Ramirez,2026-11-16T16:43:00,Deactivate users who left the program,2026-11-17T12:43:00,In Progress,Data changes
+SUP-859,Support,Low,Done,Daniel Ortega,Sofia Ramirez,2026-11-16T16:43:00,Deactivate users who left the program,2026-11-21T16:43:00,Done,Data changes
+SUP-876,Support,Low,Done,Tomas Herrero,Irene Campos,2026-12-06T09:56:00,Data export for an audit,2026-12-06T09:56:00,To Do,Dashboard
+SUP-876,Support,Low,Done,Tomas Herrero,Irene Campos,2026-12-06T09:56:00,Data export for an audit,2026-12-06T17:56:00,In Progress,Dashboard
+SUP-876,Support,Low,Done,Tomas Herrero,Irene Campos,2026-12-06T09:56:00,Data export for an audit,2026-12-09T11:30:00,Done,Dashboard
+SUP-878,Bug,Low,Done,pablo nunez,Victor Lagos,2026-11-17T15:38:00,Report totals differ from list,2026-11-17T15:38:00,To Do,Data changes
+SUP-878,Bug,Low,Done,pablo nunez,Victor Lagos,2026-11-17T15:38:00,Report totals differ from list,2026-11-20T23:38:00,In Progress,Data changes
+SUP-878,Bug,Low,Done,pablo nunez,Victor Lagos,2026-11-17T15:38:00,Report totals differ from list,2026-11-25T23:38:00,In Review,Data changes
+SUP-878,Bug,Low,Done,pablo nunez,Victor Lagos,2026-11-17T15:38:00,Report totals differ from list,2026-11-30T23:38:00,Done,Data changes
+SUP-880,Support,Low,Won't do,Daniel Ortega,Pablo Nunez,2026-11-11T14:34:00,Enable language for a company,2026-11-11T14:34:00,To Do,UI/UX
+SUP-880,Support,Low,Won't do,Daniel Ortega,Pablo Nunez,2026-11-11T14:34:00,Enable language for a company,2026-11-12T20:34:00,In Progress,UI/UX
+SUP-880,Support,Low,Won't do,Daniel Ortega,Pablo Nunez,2026-11-11T14:34:00,Enable language for a company,2026-11-16T14:00:00,Won't do,UI/UX
+SUP-906,Support,Low,Done,tomas herrero,Sofia Ramirez,2026-11-17T18:53:00,Add new clinic to the hierarchy,2026-11-17T18:53:00,To Do,
+SUP-906,Support,Low,Done,tomas herrero,Sofia Ramirez,2026-11-17T18:53:00,Add new clinic to the hierarchy,2026-11-17T20:53:00,In Progress,
+SUP-906,Support,Low,Done,tomas herrero,Sofia Ramirez,2026-11-17T18:53:00,Add new clinic to the hierarchy,2026-11-24T12:53:00,Done,
+SUP-918,Bug,Low,Done,Marta Salinas,Tomas Herrero,2026-12-03T15:17:00,Push notification opens wrong screen,2026-12-03T15:17:00,To Do,AI tools
+SUP-918,Bug,Low,Done,Marta Salinas,Tomas Herrero,2026-12-03T15:17:00,Push notification opens wrong screen,2026-12-03T19:17:00,In Progress,AI tools
+SUP-918,Bug,Low,Done,Marta Salinas,Tomas Herrero,2026-12-03T15:17:00,Push notification opens wrong screen,2026-12-07T03:17:00,In Review,AI tools
+SUP-918,Bug,Low,Done,Marta Salinas,Tomas Herrero,2026-12-03T15:17:00,Push notification opens wrong screen,2026-12-10T11:17:00,Done,AI tools
+SUP-922,Bug,Low,Won't do,Marta Salinas,marta salinas,2026-12-06T07:12:00,Reminder sent twice,2026-12-06T07:12:00,To Do,Other
+SUP-922,Bug,Low,Won't do,Marta Salinas,marta salinas,2026-12-06T07:12:00,Reminder sent twice,2026-12-06T12:12:00,Won't do,Other
+SUP-928,Bug,Low,Done,Marta Salinas,Daniel Ortega,2026-11-21T08:18:00,Cannot delete draft prescription,2026-11-21T08:18:00,To Do,Data changes
+SUP-928,Bug,Low,Done,Marta Salinas,Daniel Ortega,2026-11-21T08:18:00,Cannot delete draft prescription,2026-11-21T12:18:00,In Progress,Data changes
+SUP-928,Bug,Low,Done,Marta Salinas,Daniel Ortega,2026-11-21T08:18:00,Cannot delete draft prescription,2026-11-21T15:18:00,In Review,Data changes
+SUP-928,Bug,Low,Done,Marta Salinas,Daniel Ortega,2026-11-21T08:18:00,Cannot delete draft prescription,2026-11-21T18:18:00,Done,Data changes
+SUP-930,Support,Low,Done,Daniel Ortega,Sofia Ramirez,2026-11-22T08:15:00,Merge duplicated patient profiles - follow up,2026-11-22T08:15:00,To Do,AI tools
+SUP-930,Support,Low,Done,Daniel Ortega,Sofia Ramirez,2026-11-22T08:15:00,Merge duplicated patient profiles - follow up,2026-11-24T10:15:00,In Progress,AI tools
+SUP-930,Support,Low,Done,Daniel Ortega,Sofia Ramirez,2026-11-22T08:15:00,Merge duplicated patient profiles - follow up,2026-11-24T20:15:00,In Review,AI tools
+SUP-930,Support,Low,Done,Daniel Ortega,Sofia Ramirez,2026-11-22T08:15:00,Merge duplicated patient profiles - follow up,2026-11-25T06:15:00,Done,AI tools
+SUP-942,Bug,Low,Done,Sofia Ramirez,Dr. Elena Vidal,2026-11-17T19:38:00,Export fails for long names (regression),2026-11-17T19:38:00,To Do,Dashboard
+SUP-942,Bug,Low,Done,Sofia Ramirez,Dr. Elena Vidal,2026-11-17T19:38:00,Export fails for long names (regression),2026-11-18T03:38:00,In Progress,Dashboard
+SUP-942,Bug,Low,Done,Sofia Ramirez,Dr. Elena Vidal,2026-11-17T19:38:00,Export fails for long names (regression),2026-11-18T09:38:00,Done,Dashboard
+SUP-962,Support,Low,Won't do,Daniel Ortega,Irene Campos,2026-11-08T22:54:00,Explain difference in monthly numbers - follow up,2026-11-08T22:54:00,To Do,UI/UX
+SUP-962,Support,Low,Won't do,Daniel Ortega,Irene Campos,2026-11-08T22:54:00,Explain difference in monthly numbers - follow up,2026-11-09T06:54:00,In Progress,UI/UX
+SUP-962,Support,Low,Won't do,Daniel Ortega,Irene Campos,2026-11-08T22:54:00,Explain difference in monthly numbers - follow up,2026-11-16T14:00:00,Won't do,UI/UX
+SUP-805,Support,Medium,To Do,Daniel Ortega,Marta Salinas,2026-12-06T06:21:00,Explain difference in monthly numbers,2026-12-06T06:21:00,To Do,Other
+SUP-821,Bug,Medium,To Do,marta salinas,Daniel Ortega,2026-12-08T02:15:00,Session expires during upload,2026-12-08T02:15:00,To Do,Other
+SUP-844,Bug,Medium,To Do,sofia ramirez,Irene Campos,2026-12-09T02:59:00,Weight entry saved with wrong unit (regression),2026-12-09T02:59:00,To Do,Other
+SUP-854,Bug,Medium,To Do,Marta Salinas,Pablo Nunez,2026-12-07T02:52:00,Push notification opens wrong screen (regression),2026-12-07T02:52:00,To Do,Data changes
+SUP-895,Support,Medium,To Do,Victor Lagos,Daniel Ortega,2026-11-29T03:53:00,Remove test accounts from statistics,2026-11-29T03:53:00,To Do,Old App
+SUP-914,Bug,Medium,To Do,Daniel Ortega,daniel ortega,2026-11-18T06:55:00,Chart shows duplicated points after sync (regression),2026-11-18T06:55:00,To Do,Old App
+SUP-936,Support,Medium,To Do,Marta Salinas,pablo nunez,2026-11-25T04:28:00,Bulk update of plan end dates,2026-11-25T04:28:00,To Do,Data changes
+SUP-832,Support,Medium,In Progress,Tomas Herrero,victor lagos,2026-12-04T04:14:00,Update contact e-mail for a patient,2026-12-04T04:14:00,To Do,Data changes
+SUP-832,Support,Medium,In Progress,Tomas Herrero,victor lagos,2026-12-04T04:14:00,Update contact e-mail for a patient,2026-12-04T05:14:00,In Progress,Data changes
+SUP-863,Bug,Medium,In Progress,Sofia Ramirez,tomas herrero,2026-12-06T02:10:00,Weight entry saved with wrong unit,2026-12-06T02:10:00,To Do,Old App
+SUP-863,Bug,Medium,In Progress,Sofia Ramirez,tomas herrero,2026-12-06T02:10:00,Weight entry saved with wrong unit,2026-12-07T08:10:00,In Progress,Old App
+SUP-888,Bug,Medium,In Progress,Tomas Herrero,Marta Salinas,2026-11-29T10:17:00,Password rule message unclear,2026-11-29T10:17:00,To Do,Other
+SUP-888,Bug,Medium,In Progress,Tomas Herrero,Marta Salinas,2026-11-29T10:17:00,Password rule message unclear,2026-11-30T06:17:00,In Progress,Other
+SUP-920,Support,Medium,In Review,Pablo Nunez,Marta Salinas,2026-12-09T08:31:00,Restore access for a coach account - follow up,2026-12-09T08:31:00,To Do,Data changes
+SUP-920,Support,Medium,In Review,Pablo Nunez,Marta Salinas,2026-12-09T08:31:00,Restore access for a coach account - follow up,2026-12-09T10:31:00,In Progress,Data changes
+SUP-834,Bug,Medium,Waiting for deployment,Sofia Ramirez,Pablo Nunez,2026-12-09T05:48:00,Appointment shown in wrong timezone,2026-12-09T05:48:00,To Do,Data changes
+SUP-834,Bug,Medium,Waiting for deployment,Sofia Ramirez,Pablo Nunez,2026-12-09T05:48:00,Appointment shown in wrong timezone,2026-12-09T09:48:00,In Progress,Data changes
+SUP-806,Bug,Medium,Done,Marta Salinas,Dr. Elena Vidal,2026-11-18T12:00:00,Chart shows duplicated points after sync,2026-11-18T12:00:00,To Do,AI tools
+SUP-806,Bug,Medium,Done,Marta Salinas,Dr. Elena Vidal,2026-11-18T12:00:00,Chart shows duplicated points after sync,2026-11-18T14:00:00,In Progress,AI tools
+SUP-806,Bug,Medium,Done,Marta Salinas,Dr. Elena Vidal,2026-11-18T12:00:00,Chart shows duplicated points after sync,2026-11-23T14:00:00,In Review,AI tools
+SUP-806,Bug,Medium,Done,Marta Salinas,Dr. Elena Vidal,2026-11-18T12:00:00,Chart shows duplicated points after sync,2026-11-28T14:00:00,Done,AI tools
+SUP-822,Bug,Medium,Done,Marta Salinas,Pablo Nunez,2026-11-21T10:07:00,Translated label missing on stage 5,2026-11-21T10:07:00,To Do,AI tools
+SUP-822,Bug,Medium,Done,Marta Salinas,Pablo Nunez,2026-11-21T10:07:00,Translated label missing on stage 5,2026-11-24T18:07:00,In Progress,AI tools
+SUP-822,Bug,Medium,Done,Marta Salinas,Pablo Nunez,2026-11-21T10:07:00,Translated label missing on stage 5,2026-11-25T04:07:00,In Review,AI tools
+SUP-822,Bug,Medium,Done,Marta Salinas,Pablo Nunez,2026-11-21T10:07:00,Translated label missing on stage 5,2026-11-25T14:07:00,Done,AI tools
+SUP-827,Bug,Medium,Done,Tomas Herrero,Irene Campos,2026-12-04T12:20:00,Filter resets when changing page,2026-12-04T12:20:00,To Do,UI/UX
+SUP-827,Bug,Medium,Done,Tomas Herrero,Irene Campos,2026-12-04T12:20:00,Filter resets when changing page,2026-12-04T14:20:00,In Progress,UI/UX
+SUP-827,Bug,Medium,Done,Tomas Herrero,Irene Campos,2026-12-04T12:20:00,Filter resets when changing page,2026-12-07T14:20:00,Done,UI/UX
+SUP-840,Bug,Medium,Done,sofia ramirez,pablo nunez,2026-11-23T04:05:00,Slow loading of patient profile,2026-11-23T04:05:00,To Do,AI tools
+SUP-840,Bug,Medium,Done,sofia ramirez,pablo nunez,2026-11-23T04:05:00,Slow loading of patient profile,2026-11-23T05:05:00,In Progress,AI tools
+SUP-840,Bug,Medium,Done,sofia ramirez,pablo nunez,2026-11-23T04:05:00,Slow loading of patient profile,2026-12-03T05:05:00,Done,AI tools
+SUP-851,Bug,Medium,Done,daniel ortega,Tomas Herrero,2026-11-09T08:32:00,Wrong total on plan summary (regression),2026-11-09T08:32:00,To Do,Release Report
+SUP-851,Bug,Medium,Done,daniel ortega,Tomas Herrero,2026-11-09T08:32:00,Wrong total on plan summary (regression),2026-11-09T12:32:00,In Progress,Release Report
+SUP-851,Bug,Medium,Done,daniel ortega,Tomas Herrero,2026-11-09T08:32:00,Wrong total on plan summary (regression),2026-11-19T12:32:00,Done,Release Report
+SUP-856,Bug,Medium,Done,Victor Lagos,Dr. Elena Vidal,2026-11-20T13:01:00,Filter resets when changing page (regression),2026-11-20T13:01:00,To Do,
+SUP-856,Bug,Medium,Done,Victor Lagos,Dr. Elena Vidal,2026-11-20T13:01:00,Filter resets when changing page (regression),2026-11-20T21:01:00,In Progress,
+SUP-856,Bug,Medium,Done,Victor Lagos,Dr. Elena Vidal,2026-11-20T13:01:00,Filter resets when changing page (regression),2026-11-21T07:01:00,In Review,
+SUP-856,Bug,Medium,Done,Victor Lagos,Dr. Elena Vidal,2026-11-20T13:01:00,Filter resets when changing page (regression),2026-11-21T17:01:00,Done,
+SUP-871,Bug,Medium,Done,Marta Salinas,Marta Salinas,2026-11-20T01:35:00,Blank screen after photo upload,2026-11-20T01:35:00,To Do,Old App
+SUP-871,Bug,Medium,Done,Marta Salinas,Marta Salinas,2026-11-20T01:35:00,Blank screen after photo upload,2026-11-22T03:35:00,In Progress,Old App
+SUP-871,Bug,Medium,Done,Marta Salinas,Marta Salinas,2026-11-20T01:35:00,Blank screen after photo upload,2026-11-24T05:35:00,In Review,Old App
+SUP-871,Bug,Medium,Done,Marta Salinas,Marta Salinas,2026-11-20T01:35:00,Blank screen after photo upload,2026-11-26T07:35:00,Done,Old App
+SUP-873,Support,Medium,Done,Tomas Herrero,Victor Lagos,2026-11-26T15:26:00,Extend plan for a pilot group,2026-11-26T15:26:00,To Do,Dashboard
+SUP-873,Support,Medium,Done,Tomas Herrero,Victor Lagos,2026-11-26T15:26:00,Extend plan for a pilot group,2026-11-26T19:26:00,In Progress,Dashboard
+SUP-873,Support,Medium,Done,Tomas Herrero,Victor Lagos,2026-11-26T15:26:00,Extend plan for a pilot group,2026-11-26T22:26:00,Done,Dashboard
+SUP-901,Support,Medium,Done,Sofia Ramirez,Dr. Elena Vidal,2026-11-14T05:24:00,Change company for a group of users - follow up,2026-11-14T05:24:00,To Do,Old App
+SUP-901,Support,Medium,Done,Sofia Ramirez,Dr. Elena Vidal,2026-11-14T05:24:00,Change company for a group of users - follow up,2026-11-15T11:24:00,In Progress,Old App
+SUP-901,Support,Medium,Done,Sofia Ramirez,Dr. Elena Vidal,2026-11-14T05:24:00,Change company for a group of users - follow up,2026-11-16T12:00:00,Done,Old App
+SUP-910,Bug,Medium,Won't do,daniel ortega,tomas herrero,2026-11-13T04:48:00,Search ignores accents,2026-11-13T04:48:00,To Do,UI/UX
+SUP-910,Bug,Medium,Won't do,daniel ortega,tomas herrero,2026-11-13T04:48:00,Search ignores accents,2026-11-14T00:48:00,In Progress,UI/UX
+SUP-910,Bug,Medium,Won't do,daniel ortega,tomas herrero,2026-11-13T04:48:00,Search ignores accents,2026-11-16T14:00:00,Won't do,UI/UX
+SUP-943,Support,Medium,Done,Daniel Ortega,daniel ortega,2026-12-02T16:04:00,Bulk update of plan end dates - follow up,2026-12-02T16:04:00,To Do,Data changes
+SUP-943,Support,Medium,Done,Daniel Ortega,daniel ortega,2026-12-02T16:04:00,Bulk update of plan end dates - follow up,2026-12-02T20:04:00,In Progress,Data changes
+SUP-943,Support,Medium,Done,Daniel Ortega,daniel ortega,2026-12-02T16:04:00,Bulk update of plan end dates - follow up,2026-12-04T22:04:00,In Review,Data changes
+SUP-943,Support,Medium,Done,Daniel Ortega,daniel ortega,2026-12-02T16:04:00,Bulk update of plan end dates - follow up,2026-12-07T00:04:00,Done,Data changes
+SUP-948,Bug,Medium,Done,Marta Salinas,Daniel Ortega,2026-11-18T19:43:00,Mood icon not updated,2026-11-18T19:43:00,To Do,Dashboard
+SUP-948,Bug,Medium,Done,Marta Salinas,Daniel Ortega,2026-11-18T19:43:00,Mood icon not updated,2026-11-18T23:43:00,In Progress,Dashboard
+SUP-948,Bug,Medium,Done,Marta Salinas,Daniel Ortega,2026-11-18T19:43:00,Mood icon not updated,2026-11-23T03:43:00,Done,Dashboard
+SUP-872,Support,High,To Do,Daniel Ortega,sofia ramirez,2026-12-10T07:59:00,Change company for a group of users,2026-12-10T07:59:00,To Do,Data changes
+SUP-953,Support,High,To Do,Tomas Herrero,Victor Lagos,2026-12-09T02:10:00,Provide list of inactive users - follow up,2026-12-09T02:10:00,To Do,Other
+SUP-953,Support,High,To Do,Tomas Herrero,Victor Lagos,2026-12-09T02:10:00,Provide list of inactive users - follow up,2026-12-09T10:10:00,In Progress,Other
+SUP-893,Bug,High,In Review,daniel ortega,Pablo Nunez,2026-11-25T05:25:00,Lab test date shifted by one day (regression),2026-11-25T05:25:00,To Do,Old App
+SUP-893,Bug,High,In Review,daniel ortega,Pablo Nunez,2026-11-25T05:25:00,Lab test date shifted by one day (regression),2026-11-27T07:25:00,In Progress,Old App
+SUP-892,Support,High,Blocked,Marta Salinas,Daniel Ortega,2026-11-18T08:53:00,Correct lab result entered by mistake,2026-11-18T08:53:00,To Do,AI tools
+SUP-892,Support,High,Blocked,Marta Salinas,Daniel Ortega,2026-11-18T08:53:00,Correct lab result entered by mistake,2026-11-18T09:53:00,In Progress,AI tools
+SUP-807,Bug,High,Won't do,Daniel Ortega,Victor Lagos,2026-11-10T07:03:00,Duplicate contact created on signup,2026-11-10T07:03:00,To Do,Dashboard
+SUP-807,Bug,High,Won't do,Daniel Ortega,Victor Lagos,2026-11-10T07:03:00,Duplicate contact created on signup,2026-11-13T15:03:00,In Progress,Dashboard
+SUP-807,Bug,High,Won't do,Daniel Ortega,Victor Lagos,2026-11-10T07:03:00,Duplicate contact created on signup,2026-11-16T14:00:00,Won't do,Dashboard
+SUP-816,Bug,High,Done,Victor Lagos,Sofia Ramirez,2026-11-21T07:23:00,Coach cannot reassign task,2026-11-21T07:23:00,To Do,
+SUP-816,Bug,High,Done,Victor Lagos,Sofia Ramirez,2026-11-21T07:23:00,Coach cannot reassign task,2026-11-21T11:23:00,In Progress,
+SUP-816,Bug,High,Done,Victor Lagos,Sofia Ramirez,2026-11-21T07:23:00,Coach cannot reassign task,2026-11-21T17:23:00,Done,
+SUP-835,Support,High,Done,Tomas Herrero,sofia ramirez,2026-11-08T04:03:00,Question about glucose ranges,2026-11-08T04:03:00,To Do,Old App
+SUP-835,Support,High,Done,Tomas Herrero,sofia ramirez,2026-11-08T04:03:00,Question about glucose ranges,2026-11-09T00:03:00,In Progress,Old App
+SUP-835,Support,High,Done,Tomas Herrero,sofia ramirez,2026-11-08T04:03:00,Question about glucose ranges,2026-11-12T18:01:30,In Review,Old App
+SUP-835,Support,High,Done,Tomas Herrero,sofia ramirez,2026-11-08T04:03:00,Question about glucose ranges,2026-11-16T12:00:00,Done,Old App
+SUP-845,Bug,High,Done,Tomas Herrero,Daniel Ortega,2026-11-14T04:17:00,Crash when device is unpaired,2026-11-14T04:17:00,To Do,Dashboard
+SUP-845,Bug,High,Done,Tomas Herrero,Daniel Ortega,2026-11-14T04:17:00,Crash when device is unpaired,2026-11-15T00:17:00,In Progress,Dashboard
+SUP-845,Bug,High,Done,Tomas Herrero,Daniel Ortega,2026-11-14T04:17:00,Crash when device is unpaired,2026-11-20T00:17:00,In Review,Dashboard
+SUP-845,Bug,High,Done,Tomas Herrero,Daniel Ortega,2026-11-14T04:17:00,Crash when device is unpaired,2026-11-25T00:17:00,Done,Dashboard
+SUP-869,Bug,High,Done,Pablo Nunez,Sofia Ramirez,2026-11-19T08:24:00,Reminder sent twice (regression),2026-11-19T08:24:00,To Do,Old App
+SUP-869,Bug,High,Done,Pablo Nunez,Sofia Ramirez,2026-11-19T08:24:00,Reminder sent twice (regression),2026-11-20T14:24:00,In Progress,Old App
+SUP-869,Bug,High,Done,Pablo Nunez,Sofia Ramirez,2026-11-19T08:24:00,Reminder sent twice (regression),2026-11-25T14:24:00,In Review,Old App
+SUP-869,Bug,High,Done,Pablo Nunez,Sofia Ramirez,2026-11-19T08:24:00,Reminder sent twice (regression),2026-11-30T14:24:00,Done,Old App
+SUP-875,Support,High,Done,sofia ramirez,Dr. Elena Vidal,2026-11-16T17:41:00,Restore access for a coach account,2026-11-16T17:41:00,To Do,
+SUP-875,Support,High,Done,sofia ramirez,Dr. Elena Vidal,2026-11-16T17:41:00,Restore access for a coach account,2026-11-17T23:41:00,In Progress,
+SUP-875,Support,High,Done,sofia ramirez,Dr. Elena Vidal,2026-11-16T17:41:00,Restore access for a coach account,2026-11-18T02:41:00,In Review,
+SUP-875,Support,High,Done,sofia ramirez,Dr. Elena Vidal,2026-11-16T17:41:00,Restore access for a coach account,2026-11-18T05:41:00,Done,
+SUP-898,Bug,High,Done,Sofia Ramirez,Daniel Ortega,2026-11-10T14:09:00,Login loop on older Android (regression),2026-11-10T14:09:00,To Do,AI tools
+SUP-898,Bug,High,Done,Sofia Ramirez,Daniel Ortega,2026-11-10T14:09:00,Login loop on older Android (regression),2026-11-11T10:09:00,In Progress,AI tools
+SUP-898,Bug,High,Done,Sofia Ramirez,Daniel Ortega,2026-11-10T14:09:00,Login loop on older Android (regression),2026-11-16T12:00:00,Done,AI tools
+SUP-908,Support,High,Done,Sofia Ramirez,victor lagos,2026-12-03T02:46:00,Reset two factor authentication - follow up,2026-12-03T02:46:00,To Do,UI/UX
+SUP-908,Support,High,Done,Sofia Ramirez,victor lagos,2026-12-03T02:46:00,Reset two factor authentication - follow up,2026-12-05T04:46:00,In Progress,UI/UX
+SUP-908,Support,High,Done,Sofia Ramirez,victor lagos,2026-12-03T02:46:00,Reset two factor authentication - follow up,2026-12-05T10:46:00,Done,UI/UX
+SUP-932,Support,High,Won't do,daniel ortega,Daniel Ortega,2026-12-09T13:36:00,Provide list of inactive users,2026-12-09T13:36:00,To Do,AI tools
+SUP-932,Support,High,Won't do,daniel ortega,Daniel Ortega,2026-12-09T13:36:00,Provide list of inactive users,2026-12-09T21:30:00,Won't do,AI tools
+SUP-937,Bug,High,Done,Marta Salinas,pablo nunez,2026-11-23T08:51:00,Export fails for long names,2026-11-23T08:51:00,To Do,Data changes
+SUP-937,Bug,High,Done,Marta Salinas,pablo nunez,2026-11-23T08:51:00,Export fails for long names,2026-11-23T16:51:00,In Progress,Data changes
+SUP-937,Bug,High,Done,Marta Salinas,pablo nunez,2026-11-23T08:51:00,Export fails for long names,2026-11-25T16:51:00,Done,Data changes
+SUP-947,Support,High,Done,Marta Salinas,Dr. Elena Vidal,2026-11-23T11:22:00,Reset two factor authentication,2026-11-23T11:22:00,To Do,Old App
+SUP-947,Support,High,Done,Marta Salinas,Dr. Elena Vidal,2026-11-23T11:22:00,Reset two factor authentication,2026-11-23T12:22:00,In Progress,Old App
+SUP-947,Support,High,Done,Marta Salinas,Dr. Elena Vidal,2026-11-23T11:22:00,Reset two factor authentication,2026-11-26T12:22:00,Done,Old App
+SUP-812,Support,Highest,In Progress,Sofia Ramirez,Dr. Elena Vidal,2026-12-02T03:23:00,New dashboard access request,2026-12-02T03:23:00,To Do,AI tools
+SUP-812,Support,Highest,In Progress,Sofia Ramirez,Dr. Elena Vidal,2026-12-02T03:23:00,New dashboard access request,2026-12-02T04:23:00,In Progress,AI tools
+SUP-701,Bug,Medium,Done,Tomas Herrero,Pablo Nunez,2026-09-10T00:00:00,Archived ticket,2026-09-10T00:00:00,To Do,Other
+SUP-701,Bug,Medium,Done,Tomas Herrero,Pablo Nunez,2026-09-10T00:00:00,Archived ticket,2026-09-11T06:00:00,Done,Other
+SUP-704,Bug,Medium,Done,Sofia Ramirez,Daniel Ortega,2026-09-13T06:00:00,Archived ticket,2026-09-13T06:00:00,To Do,Other
+SUP-704,Bug,Medium,Done,Sofia Ramirez,Daniel Ortega,2026-09-13T06:00:00,Archived ticket,2026-09-14T12:00:00,Done,Other
+SUP-706,Bug,Medium,Done,Tomas Herrero,Irene Campos,2026-09-11T03:00:00,Archived ticket,2026-09-11T03:00:00,To Do,Other
+SUP-706,Bug,Medium,Done,Tomas Herrero,Irene Campos,2026-09-11T03:00:00,Archived ticket,2026-09-12T09:00:00,Done,Other
+SUP-709,Support,Medium,Done,Sofia Ramirez,Marta Salinas,2026-09-11T22:00:00,Archived ticket,2026-09-11T22:00:00,To Do,Other
+SUP-709,Support,Medium,Done,Sofia Ramirez,Marta Salinas,2026-09-11T22:00:00,Archived ticket,2026-09-13T04:00:00,Done,Other
+SUP-710,Support,Medium,Done,victor lagos,Marta Salinas,2026-09-12T08:00:00,Archived ticket,2026-09-12T08:00:00,To Do,Other
+SUP-710,Support,Medium,Done,victor lagos,Marta Salinas,2026-09-12T08:00:00,Archived ticket,2026-09-13T14:00:00,Done,Other
+SUP-713,Support,Medium,Done,Sofia Ramirez,marta salinas,2026-09-15T05:00:00,Archived ticket,2026-09-15T05:00:00,To Do,Other
+SUP-713,Support,Medium,Done,Sofia Ramirez,marta salinas,2026-09-15T05:00:00,Archived ticket,2026-09-16T11:00:00,Done,Other
+SUP-714,Support,Medium,In Progress,Nadia Ferrer,Dr. Elena Vidal,2026-11-18T01:00:00,Archived ticket,2026-11-18T01:00:00,To Do,Other
+SUP-715,Support,Medium,In Progress,Hugo Paredes,Tomas Herrero,2026-11-20T07:00:00,Archived ticket,2026-11-20T07:00:00,To Do,Other
+SUP-716,Bug,Medium,In Progress,Nadia Ferrer,Marta Salinas,2026-11-19T21:00:00,Archived ticket,2026-11-19T21:00:00,To Do,Other
+SUP-721,Bug,Medium,In Progress,Hugo Paredes,marta salinas,2026-11-17T02:00:00,Archived ticket,2026-11-17T02:00:00,To Do,Other

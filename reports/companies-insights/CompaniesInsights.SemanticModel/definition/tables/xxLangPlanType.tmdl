@@ -1,0 +1,59 @@
+table xxLangPlanType
+	isHidden
+	lineageTag: 8a5addaf-93b6-450b-89a6-33af29ee86f6
+
+	column xxLangPlanType
+		isHidden
+		lineageTag: e6b4313e-b8b2-4e70-bd40-cd1f6eae2e63
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'xxLangPlanType Order'
+
+		relatedColumnDetails
+			groupByColumn: 'xxLangPlanType Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'xxLangPlanType Fields'
+		isHidden
+		lineageTag: 56399e59-1200-4d7d-b01a-eb5e165a7a83
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'xxLangPlanType Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'xxLangPlanType Order'
+		isHidden
+		formatString: 0
+		lineageTag: 25e90c8f-a03b-4ec6-94dd-021904e55b8b
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value4
+		isHidden
+		lineageTag: 480465d9-2ac0-4e47-b7f0-7e06b79fc7f0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value4]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition xxLangPlanType = calculated
+		mode: import
+		source =
+				{
+				    ("PlanType", NAMEOF('Care PlanTerms'[PlanType]), 0, "en"),
+				    ("PlanType_ES", NAMEOF('Care PlanTerms'[PlanType_ES]), 1, "es")
+				}
+
+	annotation PBI_Id = 9e686f83e8fe429db8b4456f462c4517
+

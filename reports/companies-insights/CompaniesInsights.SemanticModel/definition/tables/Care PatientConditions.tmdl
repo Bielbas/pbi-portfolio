@@ -1,0 +1,58 @@
+table 'Care PatientConditions'
+	isHidden
+	lineageTag: 257bbfa8-566e-4118-9fc4-4d06050f680e
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: fb77c958-9631-4bac-96d6-95e5587298ba
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: fbeb88b4-7922-4c9a-ae3b-bbe932158a19
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hypertension
+		dataType: string
+		isHidden
+		lineageTag: 31593cf9-7486-4f42-8e9b-a4a2a178005f
+		summarizeBy: none
+		sourceColumn: Hypertension
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientConditions' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientConditions = Source{[Schema="Care",Item="PatientConditions"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientConditions,{"CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Columns", {"DiseaseId"}, #"Care Conditions", {"Id"}, "Care Conditions", JoinKind.LeftOuter),
+				    #"Expanded Care Conditions" = Table.ExpandTableColumn(#"Merged Queries", "Care Conditions", {"StandardName"}, {"Care Conditions.StandardName"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Expanded Care Conditions",{{"Care Conditions.StandardName", "Hypertension"}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Renamed Columns", each ([Hypertension] = "arterial hypertension")),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"DiseaseId"})
+				in
+				    #"Removed Columns1"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,405 @@
+table 'Care Patients'
+	isHidden
+	lineageTag: fa99ccd6-ee15-4711-8009-f40dbcbe2626
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 71e3715f-05c4-47d3-ab47-63c498a86eb0
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PersonId
+		dataType: string
+		isHidden
+		lineageTag: a9de96f5-2b19-48cb-ab91-3da8cdb2d19a
+		summarizeBy: none
+		sourceColumn: PersonId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column UserId
+		dataType: string
+		isHidden
+		lineageTag: 34c47315-c27c-4b88-bcee-da683209dff6
+		summarizeBy: none
+		sourceColumn: UserId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyId
+		dataType: string
+		isHidden
+		lineageTag: 399d9c58-e0be-455d-a071-574272b0b08d
+		summarizeBy: none
+		sourceColumn: CompanyId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Height
+		dataType: string
+		isHidden
+		lineageTag: 67e65219-5330-43af-b9b1-c7d0efa8d768
+		summarizeBy: none
+		sourceColumn: Height
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weight
+		dataType: string
+		isHidden
+		lineageTag: 7eec74e2-07f9-4697-b047-84266904ad71
+		summarizeBy: none
+		sourceColumn: Weight
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gender
+		dataType: string
+		isHidden
+		lineageTag: 1abdc7bc-7db6-4657-8ad1-a0ac9c0bf22b
+		summarizeBy: none
+		sourceColumn: Gender
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column LastLoginOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: dd75b72c-fff8-4f80-8a26-a7a6ae0fea04
+		summarizeBy: none
+		sourceColumn: LastLoginOnUTC
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Email
+		dataType: string
+		isHidden
+		lineageTag: 3a99dbd7-2a91-429b-abef-7ccca8838d1d
+		summarizeBy: none
+		sourceColumn: Email
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Age
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 33ce54aa-d0fc-4f9f-b979-78f2257ea815
+		summarizeBy: sum
+		sourceColumn: Age
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Plan
+		dataType: string
+		isHidden
+		lineageTag: fa9e3da7-cce2-421c-9569-a7917a1b526f
+		summarizeBy: none
+		sourceColumn: Plan
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Role
+		dataType: string
+		isHidden
+		lineageTag: f92c3035-b8f7-4db2-a37b-c6abb012a2c1
+		summarizeBy: none
+		sourceColumn: Role
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column AgeBin = ```
+			
+			var _age = 'Care Patients'[Age]
+			var _return = 
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(_age), "N/A",
+			    _age <=20, "18-20",
+			    _age <=30, "21-30",
+			    _age <=40, "31-40",
+			    _age <=50, "41-50",
+			    _age <=60, "51-60",
+			    _age <=70, "61-70",
+			    _age <=80, "71-80",
+			    _age > 80, "80+",
+			    "N/A")
+			
+			RETURN _return
+			    
+			```
+		isHidden
+		lineageTag: 0bd10687-a082-4868-85fc-529f2d54dcc3
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column GovId
+		dataType: string
+		isHidden
+		lineageTag: 523cf14d-eb74-471b-b6ab-499550568b7a
+		summarizeBy: none
+		sourceColumn: GovId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CurrentStage =
+			
+			MAXX(
+			    RELATEDTABLE('Care PatientProgramStages'),
+			    'Care PatientProgramStages'[Stage]
+			) + 1
+		isHidden
+		lineageTag: d7dd6995-eeb9-4f24-abe2-898864d4a122
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column InitialLogin =
+			
+			VAR _min = COALESCE(CALCULATE( MIN('Core UserEvents'[CreatedOnUTC]) ), 'Care Patients'[MedisurEnrollmentCheckedOnUTC])
+			RETURN
+			    DATE( YEAR(_min), MONTH(_min), DAY(_min) )
+		isHidden
+		formatString: dd-mmm-yy
+		lineageTag: 0c22edc0-75e7-44ec-a2ec-0152b11af8e7
+		summarizeBy: none
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column InitialLabTest =
+			
+			VAR _min = CALCULATE( MIN('Care PatientLabTests'[LabTestDate]) )
+			RETURN
+			    DATE( YEAR(_min), MONTH(_min), DAY(_min) )
+		isHidden
+		formatString: Short Date
+		lineageTag: e55c722e-564d-48e4-b204-c62d90b20e11
+		summarizeBy: none
+
+		changedProperty = DataType
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Visits_Bin =
+			
+			VAR _v =
+			    COUNTROWS(
+			        FILTER(
+			            'Care PatientTasks',
+			            'Care PatientTasks'[PatientId] = 'Care Patients'[Id]
+			        )
+			    )
+			VAR _vClean = IF(ISBLANK(_v), 0, _v)
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    _vClean = 0, "0",
+			    _vClean = 1, "1",
+			    _vClean = 2, "2",
+			    "3+"
+			)
+		isHidden
+		lineageTag: 544dbe92-2af1-4e04-81f5-732bb1ed3aff
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Messages_Bin =
+			
+			VAR _v =
+			    COUNTROWS(
+			        FILTER(
+			            'Care PatientMessages',
+			            'Care PatientMessages'[PatientId] = 'Care Patients'[Id]
+			        )
+			    )
+			VAR _vClean = IF(ISBLANK(_v), 0, _v)
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    _vClean = 0, "0",
+			    _vClean = 1, "1",
+			    _vClean = 2, "2",
+			    "3+"
+			)
+		isHidden
+		lineageTag: 4a14697c-fd87-4f5d-b422-779e2c8f8395
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MedisurEnrollmentCheckedOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 9ecf5a07-625c-4092-808a-36798d86be18
+		summarizeBy: none
+		sourceColumn: MedisurEnrollmentCheckedOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MedisurEnrollmentStatus
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 01b2502e-0832-424c-8ca1-a5f400ea017d
+		summarizeBy: sum
+		sourceColumn: MedisurEnrollmentStatus
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column LoginPlace = IF(SEARCH("nomail", 'Care Patients'[Email], 1, 0) > 0, "glugo.org", "App")
+		isHidden
+		lineageTag: af206254-a6ef-4fe9-bb96-5fe6d61f9e01
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Teleconsulatations_Bin =
+			
+			VAR _v =
+			    COUNTROWS(
+			        FILTER(
+			            'Care PatientLogs',
+			            'Care PatientLogs'[PatientId] = 'Care Patients'[Id]
+			        )
+			    )
+			VAR _vClean = IF(ISBLANK(_v), 0, _v)
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    _vClean = 0, "0",
+			    _vClean = 1, "1",
+			    _vClean = 2, "2",
+			    "3+"
+			)
+		isHidden
+		lineageTag: fa2be918-fd80-45de-9ab3-76985678ff60
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care Patients' = m
+		mode: import
+		queryGroup: Used
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_Patients = Source{[Schema="Care",Item="Patients"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_Patients,{"CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Columns",{{"Gender", type text}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type","2","Masculino",Replacer.ReplaceText,{"Gender"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","1","Femenina",Replacer.ReplaceText,{"Gender"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Replaced Value1", {"PersonId"}, #"xxCore Users", {"PersonId"}, "Core Users", JoinKind.Inner),
+				    #"Expanded Core Users" = Table.ExpandTableColumn(#"Merged Queries", "Core Users", {"Id", "LastLoginOnUTC"}, {"Core Users.Id", "Core Users.LastLoginOnUTC"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Expanded Core Users",{{"Core Users.Id", "UserId"}, {"Core Users.LastLoginOnUTC", "LastLoginOnUTC"}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Renamed Columns",{"Id", "PersonId", "UserId", "Waist", "Height", "Weight", "Gender", "LastLoginOnUTC"}),
+				    #"Merged Queries1" = Table.NestedJoin(#"Reordered Columns", {"PersonId"}, #"xxDirectory Persons", {"Id"}, "Directory Persons", JoinKind.Inner),
+				    #"Expanded Directory Persons" = Table.ExpandTableColumn(#"Merged Queries1", "Directory Persons", {"PrimaryEmailAddress", "Age", "GovernmentId", "CompanyId"}, {"PrimaryEmailAddress", "Age", "GovernmentId", "CompanyId"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Expanded Directory Persons",{{"PrimaryEmailAddress", "Email"}}),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Renamed Columns1",{"Id", "PersonId", "UserId", "CompanyId", "Waist", "Height", "Weight", "Gender", "LastLoginOnUTC", "Email", "Age", "GovernmentId"}),
+				    #"Added StatusPriority" = Table.AddColumn(#"Care PatientPlanTerms", "StatusPriority",
+				        each
+				            if [Status] = "Active" then 1
+				            else if [Status] = "Deactivated" then 2
+				            else if [Status] = "Violation" then 3
+				            else if [Status] = "Former" then 4
+				            else if [Status] = "Finished" then 5
+				            else 6,
+				        Int64.Type),
+				    #"Grouped Best Row" = Table.Group(#"Added StatusPriority", {"PatientId"}, {
+				        {"BestStatus", each
+				            let
+				                sorted = Table.Sort(_, {{"StatusPriority", Order.Ascending}, {"DueOnUTC", Order.Descending}})
+				            in
+				                sorted{0}[Status]
+				        }
+				    }),
+				    #"Merged With PlanStatus" = Table.NestedJoin(#"Reordered Columns1", {"Id"}, #"Grouped Best Row", {"PatientId"}, "PlanStatusInfo", JoinKind.LeftOuter),
+				    #"Expanded PlanStatusInfo" = Table.ExpandTableColumn(#"Merged With PlanStatus", "PlanStatusInfo", {"BestStatus"}, {"Status"}),
+				    #"Renamed Columns2" = Table.RenameColumns(#"Expanded PlanStatusInfo",{{"Status", "Plan"}}),
+				    #"Reordered Columns2" = Table.ReorderColumns(#"Renamed Columns2",{"Id", "PersonId", "UserId", "CompanyId", "LastLoginOnUTC", "Waist", "Height", "Weight", "Gender", "Email", "Age", "GovernmentId", "Plan"}),
+				    #"Merged Queries2" = Table.NestedJoin(#"Reordered Columns2", {"UserId"}, #"xxCore UserRoles", {"UserId"}, "Core UserRoles", JoinKind.LeftOuter),
+				    #"Expanded Core UserRoles" = Table.ExpandTableColumn(#"Merged Queries2", "Core UserRoles", {"Role"}, {"Role"}),
+				    #"Added Custom" = Table.AddColumn(#"Expanded Core UserRoles", "GovId", each Text.Select([GovernmentId], {"0".."9"})),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Added Custom",{"GovernmentId"}),
+				    #"Replaced Value2" = Table.ReplaceValue(#"Removed Columns1",null,"B2C",Replacer.ReplaceValue,{"CompanyId"}),
+				    #"Merged Queries3" = Table.NestedJoin(#"Replaced Value2", {"CompanyId"}, #"Core Companies", {"Id"}, "Core Companies", JoinKind.Inner),
+				    #"Expanded Core Companies" = Table.ExpandTableColumn(#"Merged Queries3", "Core Companies", {"Name"}, {"Core Companies.Name"}),
+				    #"Removed Columns2" = Table.RemoveColumns(#"Expanded Core Companies",{"Waist", "ActivityLevelId", "Insurance", "Core Companies.Name"}),
+				    #"Replaced Value3" = Table.ReplaceValue(#"Removed Columns2",null,"No especificado",Replacer.ReplaceValue,{"Gender"}),
+				    #"Removed Columns3" = Table.RemoveColumns(#"Replaced Value3",{"MedisurSucursalId"})
+				in
+				    #"Removed Columns3"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

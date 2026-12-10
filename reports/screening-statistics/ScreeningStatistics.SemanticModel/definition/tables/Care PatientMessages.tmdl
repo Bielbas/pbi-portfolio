@@ -1,0 +1,61 @@
+table 'Care PatientMessages'
+	isHidden
+	lineageTag: cb421db4-a705-4a81-8043-e99f6784bb67
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 85af47d3-9586-4b03-9bae-7d7a673d41cd
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MessageOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 2fb4c285-ee14-415a-824e-f5e040ce1e43
+		summarizeBy: none
+		sourceColumn: MessageOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: adf52971-7ebc-4c09-b784-4522ce78fcb1
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientMessages' = m
+		mode: import
+		queryGroup: Used
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientMessages = Source{[Schema="Care",Item="PatientMessages"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientMessages,{"CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+				    #"Sorted Rows" = Table.Sort(#"Removed Columns",{{"MessageOnUTC", Order.Descending}}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Sorted Rows",{"Channel"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Removed Columns1", each ([AssignedToUserId] = null)),
+				    #"Removed Columns2" = Table.RemoveColumns(#"Filtered Rows",{"AssignedToUserId"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Columns2", {"PatientId"}, #"Care Patients", {"Id"}, "Care Patients", JoinKind.Inner),
+				    #"Removed Columns3" = Table.RemoveColumns(#"Merged Queries",{"Care Patients"})
+				in
+				    #"Removed Columns3"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

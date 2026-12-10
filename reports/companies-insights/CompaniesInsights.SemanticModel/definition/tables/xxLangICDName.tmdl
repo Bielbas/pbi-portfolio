@@ -1,0 +1,60 @@
+table xxLangICDName
+	isHidden
+	lineageTag: 9a642c68-28c7-4126-a0c5-58d55816633b
+
+	column xxLangICDName
+		isHidden
+		lineageTag: a0024d57-23d9-4fe1-8296-480b8381a99c
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'xxLangICDName Order'
+
+		relatedColumnDetails
+			groupByColumn: 'xxLangICDName Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'xxLangICDName Fields'
+		isHidden
+		lineageTag: 79129e1a-a901-4555-8110-019e5faa88a0
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'xxLangICDName Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'xxLangICDName Order'
+		isHidden
+		formatString: 0
+		lineageTag: c0d50fde-7593-4aa1-a0c1-d8e42a6b0787
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value4
+		isHidden
+		lineageTag: 05c818a3-c00c-407c-9dba-cb8bdd81f9e0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value4]
+		sortByColumn: 'xxLangICDName Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition xxLangICDName = calculated
+		mode: import
+		source =
+				{
+				    ("ICDName", NAMEOF('Care PatientDiagnoses'[ICDName]), 0, "en"),
+				    ("ICDName_ES", NAMEOF('Care PatientDiagnoses'[ICDName_ES]), 1, "es")
+				}
+
+	annotation PBI_Id = 45be2d72fca84f7dbc36ee73d5938693
+

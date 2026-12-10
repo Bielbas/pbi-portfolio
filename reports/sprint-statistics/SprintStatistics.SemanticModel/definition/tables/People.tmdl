@@ -1,0 +1,60 @@
+table People
+	lineageTag: 2e7a943e-4242-4efb-ba56-5e90319026ae
+
+	column Id
+		dataType: string
+		lineageTag: 69164761-0c3b-4cd8-be0e-005f11b4558c
+		summarizeBy: none
+		sourceColumn: Id
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		lineageTag: dc93a08f-c473-431d-8a32-63816df4e858
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition People = m
+		mode: import
+		source =
+				let
+				    Workbook = fnTrackerWorkbook("Tracker_export.xlsx"),
+				    People_Sheet = Workbook{[Item="People",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(People_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Reporter.accountId", type text}, {"Reporter.displayName", type text}}),
+				    #"Removed Duplicates" = Table.Distinct(#"Changed Type", {"Reporter.accountId"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Duplicates",{{"Reporter.accountId", "Id"}, {"Reporter.displayName", "Name"}}),
+				    // "Dr. Elena Vidal" -> "Elena"; the two Daniels in the company keep an initial
+				    #"Formatted Names" = Table.TransformColumns(
+				        #"Renamed Columns",
+				        {
+				            {
+				                "Name",
+				                each
+				                    if _ = null then null
+				                    else
+				                        let
+				                            proper = Text.Proper(Text.Trim(_)),
+				                            partsRaw = Text.Split(proper, " "),
+				                            parts = if Text.StartsWith(partsRaw{0}, "Dr") then List.Skip(partsRaw, 1) else partsRaw,
+				                            firstName = parts{0},
+				                            result = if firstName = "Daniel" and List.Count(parts) > 1 then
+				                                        firstName & " " & Text.Start(parts{1}, 1)
+				                                     else
+				                                        firstName
+				                        in
+				                            result,
+				                type text
+				            }
+				        }
+				    )
+				in
+				    #"Formatted Names"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,72 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup Staging
+
+	annotation PBI_QueryGroupOrder = 9
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Directory Persons","Care Patients","Care PatientPlanTerms","Care Plans","Care PlanTerms","Care ProgramStages","Care PatientProgramStages","Care DeviceType","Care DeviceReadings","Care PatientDevice","Care PatientWeights","Care PatientTasks","Care PatientBloodPressure","Care PatientMeals","Care PatientMoods","Care Moods","Care PatientActivities","Care PatientHabits","Care PatientTaskParticipants","Care PatientLabTests","Care PatientDiagnoses","Care PatientMessages","Care PatientConditions","Care Conditions","Care PatientDiabetes","Core Users","Core UserRoles","Core Companies","Core ChangeLog","Core ChangeLogDetails","Core ChangeLogFirstLogin","Core ChangeLogDetailsFirstLogin","Core UserEventTypes","Core UserEvents","Docs LabReport","Docs LabReportItem","Docs LabReportValues","Support EnrollmentRequests","xSlopeChartOXAxis","xRefreshTime","xRLS","xLanguages","Care Insurers","Errors in Docs LabReportItem (2)","Errors in Docs LabReport (2)","Errors in Care PatientLabTests (2)"]
+
+annotation TranslationsBuilder = Version:2.2-Updated:2026-07-03
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'Core Companies'
+ref table 'Core Users'
+ref table 'Core UserRoles'
+ref table 'Directory Persons'
+ref table 'Care Patients'
+ref table 'Care PatientPlanTerms'
+ref table Calendar
+ref table AllMeasures
+ref table 'Care PatientLabTests'
+ref table 'Care PlanTerms'
+ref table 'Care PatientProgramStages'
+ref table 'Care DeviceReadings'
+ref table 'Care PatientDevice'
+ref table 'Care PatientWeights'
+ref table 'Care PatientTasks'
+ref table 'Care PatientBloodPressure'
+ref table 'Care PatientMeals'
+ref table 'Care PatientMoods'
+ref table 'Care PatientActivities'
+ref table 'Care PatientHabits'
+ref table 'Core ChangeLog'
+ref table 'Core ChangeLogDetails'
+ref table 'Care PatientTaskParticipants'
+ref table 'Core UserEvents'
+ref table 'Support EnrollmentRequests'
+ref table 'Care PatientDiagnoses'
+ref table 'Care PatientMessages'
+ref table xSlopeChartOXAxis
+ref table 'Care PatientDiabetes'
+ref table xRefreshTime
+ref table xRLS
+ref table 'Care PatientConditions'
+ref table xLanguages
+ref table xxLangAgeBins
+ref table xxLangGender
+ref table xxLangPlanType
+ref table 'Localized Labels'
+ref table xxLangMonth
+ref table xxGenderTranslations
+ref table xxLangWeekday
+ref table xxLangFSL
+ref table xxLangICDName
+ref table xxLangDiabetesDiagnosisId
+ref table 'Translated Localized Labels'
+
+ref role FULL_access
+ref role RLS_access
+
+ref cultureInfo en-US
+ref cultureInfo es-ES
+ref cultureInfo es-419
+

@@ -1,0 +1,43 @@
+table xSlopeChartOXAxis
+	isHidden
+	lineageTag: f33c7485-c76c-4b12-a375-afc43e29e1fa
+
+	column Step
+		dataType: string
+		isHidden
+		lineageTag: 1c7330d7-5ec7-4294-b404-942e789997a6
+		summarizeBy: none
+		sourceColumn: Step
+		sortByColumn: Order
+
+		changedProperty = SortByColumn
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 48c4b29d-3ca2-4744-8438-cf681193c678
+		summarizeBy: sum
+		sourceColumn: Order
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition xSlopeChartOXAxis = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WckpNT8/My8xLV9JRMlSK1YlWci4tKkrNK8mpBIoYKcXGAgA=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Step = _t, Order = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Step", type text}, {"Order", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+

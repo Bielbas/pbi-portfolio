@@ -1,0 +1,276 @@
+expression DataFolder = "\\Mac\Home\Desktop\pbi\data\screening-statistics\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 6c4d55fe-e201-42a7-ab80-29bfda3688cd
+
+	annotation PBI_ResultType = Text
+
+expression DataAnchorDate = #date(2026, 12, 10) meta [IsParameterQuery=true, Type="Date", IsParameterQueryRequired=true]
+	lineageTag: 26c4adcf-9f71-4458-bd58-c584bc00dec6
+
+	annotation PBI_ResultType = Date
+
+expression fnSqlDatabase =
+		(server as text, database as text, optional options as nullable record) as table =>
+		let
+		    // Demo stand-in for Sql.Database. It returns the same navigation table shape (Schema, Item, Data),
+		    // so the report queries keep their original steps, but every table is read from a synthetic CSV file.
+		    // "server" and "database" are ignored; they only document where the data came from originally.
+		    Files = Folder.Files(DataFolder),
+		    ReadCsv = (fileName as text) as table =>
+		        Table.PromoteHeaders(
+		            Csv.Document(Files{[Name = fileName]}[Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		            [PromoteAllScalars = true]
+		        ),
+		    // _schema.csv lists every source column with its data type
+		    SchemaTable = ReadCsv("_schema.csv"),
+		    TypeMap = [text = type text, int = Int64.Type, number = type number, logical = type logical, date = type date, datetime = type datetime],
+		    // Keep the demo "alive": activity dates move forward by the days passed since the data was generated
+		    ShiftDays = Duration.Days(Date.From(DateTime.LocalNow()) - DataAnchorDate),
+		    LoadTable = (schemaName as text, itemName as text) as table =>
+		        let
+		            Columns = Table.SelectRows(SchemaTable, each [Schema] = schemaName and [Item] = itemName),
+		            Raw = ReadCsv(schemaName & "." & itemName & ".csv"),
+		            WithNulls = Table.ReplaceValue(Raw, "", null, Replacer.ReplaceValue, Table.ColumnNames(Raw)),
+		            Typed = Table.TransformColumnTypes(
+		                WithNulls,
+		                List.Transform(Table.ToRecords(Columns), each {[Column], Record.Field(TypeMap, [Type])}),
+		                "en-US"
+		            ),
+		            ColumnsToShift = Table.SelectRows(Columns, each [Shift] = "1")[Column],
+		            Shifted = Table.TransformColumns(
+		                Typed,
+		                List.Transform(
+		                    ColumnsToShift,
+		                    (columnName) => {
+		                        columnName,
+		                        (value) =>
+		                            if value = null then null
+		                            // timestamps stored as text (change-log values) are shifted too; other text is left alone
+		                            else if value is text then
+		                                (try DateTime.ToText(DateTime.FromText(value, [Format = "yyyy-MM-ddTHH:mm:ss", Culture = "en-US"]) + #duration(ShiftDays, 0, 0, 0), [Format = "yyyy-MM-ddTHH:mm:ss", Culture = "en-US"]) otherwise value)
+		                            else value + #duration(ShiftDays, 0, 0, 0),
+		                        Type.TableColumn(Value.Type(Typed), columnName)
+		                    }
+		                )
+		            )
+		        in
+		            Shifted,
+		    Items = Table.Distinct(Table.SelectColumns(SchemaTable, {"Schema", "Item"})),
+		    Catalog = Table.AddColumn(Items, "Data", each LoadTable([Schema], [Item]), type table)
+		in
+		    Catalog
+	lineageTag: 7aa5fceb-e7e4-48a2-8132-dcde9acd153a
+
+	annotation PBI_ResultType = Function
+
+expression 'xxCore Users' =
+		let
+		    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+		    Core_Users = Source{[Schema="Core",Item="Users"]}[Data],
+		    #"Removed Columns" = Table.RemoveColumns(Core_Users,{"IsActive", "LanguageCode", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"})
+		in
+		    #"Removed Columns"
+	lineageTag: a0a37978-4bc7-49e6-8a47-c53f8fa8b74a
+	queryGroup: Staging
+
+	annotation PBI_ResultType = Table
+
+expression 'xxCore Roles' =
+		let
+		    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+		    Core_Roles = Source{[Schema="Core",Item="Roles"]}[Data],
+		    #"Removed Columns" = Table.RemoveColumns(Core_Roles,{"Description", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"})
+		in
+		    #"Removed Columns"
+	lineageTag: 0c86022e-1c3e-4a9f-8785-b7bdf54ff450
+	queryGroup: Staging
+
+	annotation PBI_ResultType = Table
+
+expression 'xxCore UserRoles' =
+		let
+		    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+		    Core_UserRoles = Source{[Schema="Core",Item="UserRoles"]}[Data],
+		    #"Removed Columns" = Table.RemoveColumns(Core_UserRoles,{"Id", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+		    #"Merged Queries" = Table.NestedJoin(#"Removed Columns", {"RoleId"}, #"xxCore Roles", {"Id"}, "Core Roles", JoinKind.LeftOuter),
+		    #"Expanded Core Roles" = Table.ExpandTableColumn(#"Merged Queries", "Core Roles", {"Name"}, {"Name"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Expanded Core Roles", each [Name] = "Tester" or [Name] = "Paciente" or [Name] = "Lab" or [Name] = "Doctor" or [Name] = "Enfermero" or [Name] = "Case Tracking"),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"RoleId"}),
+		    #"Grouped Roles" = Table.Group(#"Removed Columns1", {"UserId"}, {
+		        {"HasTester", each List.Contains(_[Name], "Tester"), type logical},
+		        {"HasPaciente", each List.Contains(_[Name], "Paciente"), type logical},
+		        {"HasLab", each List.Contains(_[Name], "Lab"), type logical},
+		        {"HasDoctor", each List.Contains(_[Name], "Doctor"), type logical},
+		        {"HasEnfermero", each List.Contains(_[Name], "Enfermero"), type logical},
+		        {"HasCaseTracking", each List.Contains(_[Name], "Case Tracking"), type logical}
+		    }),
+		    #"Added Role" = Table.AddColumn(#"Grouped Roles", "Role",
+		        each
+		            if [HasLab] then "Lab"
+		            else if [HasDoctor] then "Doctor"
+		            else if [HasEnfermero] then "Enfermero"
+		            else if [HasCaseTracking] then "Case Tracking"
+		            else if [HasTester] then "Tester"
+		            else if [HasPaciente] then "Paciente"
+		            else null,
+		        type text),
+		    #"Removed Helper Columns" = Table.RemoveColumns(#"Added Role", {"HasTester", "HasPaciente", "HasLab", "HasDoctor", "HasEnfermero", "HasCaseTracking"})
+		in
+		    #"Removed Helper Columns"
+	lineageTag: 2efcf821-325a-4b99-b0ed-ca6a7217c5f8
+	queryGroup: Staging
+
+	annotation PBI_ResultType = Table
+
+expression 'xxDirectory Persons' =
+		let
+		    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+		    Directory_Persons = Source{[Schema="Directory",Item="Persons"]}[Data],
+		    #"Removed Columns" = Table.RemoveColumns(Directory_Persons,{"AcceptedTermsAndConditions", "AllowMarketingEmails"}),
+		    #"Added Age" = Table.AddColumn(#"Removed Columns", "Age", each
+		        if [Birthdate] = null then null else
+		        let
+		            BirthDate = Date.From([Birthdate]),
+		            Today = Date.From(DateTime.LocalNow()),
+		            HadBirthdayThisYear = (Date.Month(Today) > Date.Month(BirthDate))
+		                or (Date.Month(Today) = Date.Month(BirthDate) and Date.Day(Today) >= Date.Day(BirthDate)),
+		            Age = Date.Year(Today) - Date.Year(BirthDate) - (if HadBirthdayThisYear then 0 else 1)
+		        in
+		            Age, Int64.Type),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Added Age",{"FirstName", "PaternalLastName", "Name", "Birthdate", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns1",{"Id", "PrimaryEmailAddress", "Age", "GovernmentId", "CompanyId"})
+		in
+		    #"Reordered Columns"
+	lineageTag: d06c0713-f5f4-4561-a647-fae49b7d9f92
+	queryGroup: Staging
+
+	annotation PBI_ResultType = Table
+
+expression 'xxCare Plans' =
+		let
+		    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+		    Care_Plans = Source{[Schema="Care",Item="Plans"]}[Data],
+		    #"Removed Columns" = Table.RemoveColumns(Care_Plans,{"ShortName", "Description", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"})
+		in
+		    #"Removed Columns"
+	lineageTag: 1b0ba450-3bb8-4c19-a2a2-411a4b7c8bd8
+	queryGroup: Staging
+
+	annotation PBI_ResultType = Table
+
+expression 'xxCare PlanTerms' =
+		let
+		    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+		    Care_PlanTerms = Source{[Schema="Care",Item="PlanTerms"]}[Data],
+		    #"Removed Columns" = Table.RemoveColumns(Care_PlanTerms,{"DurationMonths", "Price", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+		    #"Merged Queries" = Table.NestedJoin(#"Removed Columns", {"PlanId"}, #"xxCare Plans", {"Id"}, "Care Plans", JoinKind.LeftOuter),
+		    #"Expanded Care Plans" = Table.ExpandTableColumn(#"Merged Queries", "Care Plans", {"Name"}, {"Care Plans.Name"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Expanded Care Plans",{{"Care Plans.Name", "PlanName"}}),
+		    #"Added Custom" = Table.AddColumn(#"Renamed Columns", "PlanNameClean", each if Text.Contains([PlanName], "Asynchronous", Comparer.OrdinalIgnoreCase) then "async"
+		        else "sync"),
+		    #"Added Custom1" = Table.AddColumn(#"Added Custom", "PlanType", each if Text.Contains([PlanName], "weight", Comparer.OrdinalIgnoreCase)
+		            or Text.Contains([PlanName], "perdida", Comparer.OrdinalIgnoreCase)
+		        then "weight loss"
+		        else if Text.Contains([PlanName], "cardiovascular", Comparer.OrdinalIgnoreCase)
+		        then "cardiovascular"
+		        else if Text.Contains([PlanName], "diabetes", Comparer.OrdinalIgnoreCase)
+		        then "diabetes"
+		        else if Text.Contains([PlanName], "prevention", Comparer.OrdinalIgnoreCase)
+		        then "prevention"
+		        else if Text.Contains([PlanName], "full", Comparer.OrdinalIgnoreCase)
+		        then "full"
+		        else if Text.Contains([PlanName], "FSL", Comparer.OrdinalIgnoreCase)
+		        then "FSL"
+		        else if Text.Contains([PlanName], "Coastal pilot", Comparer.OrdinalIgnoreCase)
+		        then "Coastal pilot"
+		        else if Text.Contains([PlanName], "Medisur", Comparer.OrdinalIgnoreCase)
+		        then "Medisur"
+		        else "missing"),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Added Custom1",{{"PlanNameClean", "PlanMethod"}}),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Renamed Columns1",{"PlanId"})
+		in
+		    #"Removed Columns1"
+	lineageTag: 360c6cb0-b359-4546-94b8-661401002990
+	queryGroup: Staging
+
+	annotation PBI_ResultType = Table
+
+expression 'xxCare ProgramStages' =
+		let
+		    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+		    Care_ProgramStages = Source{[Schema="Care",Item="ProgramStages"]}[Data],
+		    #"Removed Columns" = Table.RemoveColumns(Care_ProgramStages,{"ShortName", "Description", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+		    #"Added Custom" = Table.AddColumn(#"Removed Columns", "Stage", each Text.Select([Name], {"0".."9"})),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Added Custom",{"Name"})
+		in
+		    #"Removed Columns1"
+	lineageTag: 7d1ef966-6ba6-4f29-ae90-3585425eb332
+	queryGroup: Staging
+
+	annotation PBI_ResultType = Table
+
+expression 'xxCare DeviceType' =
+		let
+		    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+		    Care_DeviceType = Source{[Schema="Care",Item="DeviceType"]}[Data]
+		in
+		    Care_DeviceType
+	lineageTag: 0ee22436-c14e-48a5-905f-2467a02a42a3
+	queryGroup: Staging
+
+	annotation PBI_ResultType = Table
+
+expression 'xxDocs LabReportValues' =
+		let
+		    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+		    Docs_LabReportValues = Source{[Schema="Docs",Item="LabReportValues"]}[Data],
+		    #"Filtered Rows" = Table.SelectRows(Docs_LabReportValues, each ([Name] <> "Missing values" and [Name] <> "ranges" and [Name] <> "Reference values")),
+		    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows",{"Id", "CreatedOnUTC"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"LabReportItemId", "Value", "Name"}),
+		    #"Pivoted Column" = Table.Pivot(#"Reordered Columns", List.Distinct(#"Reordered Columns"[Name]), "Name", "Value", List.Max),
+		    #"Selected Columns" = Table.SelectColumns(#"Pivoted Column",{"LabReportItemId", "result", "Unit"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Selected Columns",{{"result", "Result"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: bd1625fd-b714-4d1c-90f3-77f42050bd7a
+	queryGroup: Staging
+
+	annotation PBI_ResultType = Table
+
+expression 'xxDocs LabReportItem' =
+		let
+		    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+		    Docs_LabReportItem = Source{[Schema="Docs",Item="LabReportItem"]}[Data],
+		    #"Removed Columns" = Table.RemoveColumns(Docs_LabReportItem,{"CreatedOnUTC"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Id", "LabReportId", "Name"}),
+		    #"Merged Queries" = Table.NestedJoin(#"Reordered Columns", {"Id"}, #"xxDocs LabReportValues", {"LabReportItemId"}, "Docs LabReportValues", JoinKind.LeftOuter),
+		    #"Expanded Docs LabReportValues" = Table.ExpandTableColumn(#"Merged Queries", "Docs LabReportValues", {"Unit", "Result"}, {"Unit", "Result"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Expanded Docs LabReportValues", each ([Name] = "alkaline_phosphatase" or [Name] = "ALT" or [Name] = "alt" or [Name] = "ast" or [Name] = "bilirubin_direct" or [Name] = "bilirubin_total" or [Name] = "Bilirubin_total" or [Name] = "Cholesterol_hdl" or [Name] = "cholesterol_hdl" or [Name] = "cholesterol_ldl" or [Name] = "Cholesterol_total" or [Name] = "cholesterol_total" or [Name] = "creatinine" or [Name] = "Glucose" or [Name] = "glucose" or [Name] = "triglycerides" or [Name] = "Triglycerides" or [Name] = "vldl")),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"Unit"})
+		in
+		    #"Removed Columns1"
+	lineageTag: e91f138b-8445-4301-b0dd-89179f2295ee
+	queryGroup: Staging
+
+	annotation PBI_ResultType = Table
+
+expression 'xxDocs LabReport' =
+		let
+		    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+		    Docs_LabReport = Source{[Schema="Docs",Item="LabReport"]}[Data],
+		    #"Removed Columns" = Table.RemoveColumns(Docs_LabReport,{"FileId"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Id", "PatientLabTestId", "Description", "DocumentDate", "LabTestTypeId", "DoctorName", "UploadDate"}),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns",{"Description"}),
+		    #"Reordered Columns1" = Table.ReorderColumns(#"Removed Columns1",{"Id", "PatientLabTestId", "UploadDate", "DocumentDate", "LabTestTypeId", "DoctorName"}),
+		    #"Merged LabReportItem" = Table.NestedJoin(#"Reordered Columns1", {"Id"}, #"xxDocs LabReportItem", {"LabReportId"}, "LabReportItem", JoinKind.LeftOuter),
+		    #"Expanded LabReportItem" = Table.ExpandTableColumn(#"Merged LabReportItem", "LabReportItem", {"Name", "Result"}, {"Name", "Result"}),
+		    #"Filtered Nulls" = Table.SelectRows(#"Expanded LabReportItem", each [Name] <> null),
+		    #"Lowercased Name" = Table.TransformColumns(#"Filtered Nulls", {{"Name", Text.Lower, type text}}),
+		    #"Pivoted Column" = Table.Pivot(#"Lowercased Name", List.Distinct(#"Lowercased Name"[Name]), "Name", "Result", List.Max),
+		    #"Removed Columns2" = Table.RemoveColumns(#"Pivoted Column",{"UploadDate", "DocumentDate", "LabTestTypeId", "DoctorName"})
+		in
+		    #"Removed Columns2"
+	lineageTag: 6e7acc9c-1c61-4f25-a6ed-5408ad22921b
+	queryGroup: Staging
+
+	annotation PBI_ResultType = Table
+

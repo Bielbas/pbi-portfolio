@@ -1,0 +1,80 @@
+relationship af95196b-8f21-1d8d-2bb9-ad61dffc48c8
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Care PatientWeights'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship a6da9867-17cc-ef9c-3aa1-60a58e6bccfa
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Care PatientTasks'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship 5d3f597b-b9ad-6514-c85f-96560ffb80d7
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Care PatientPlanTerms'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship a88d1160-e449-3abd-5025-a1814a5d9a73
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Care PatientLabTests'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship f46c37b8-6184-a3cc-f953-9baa4fa28a91
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Care PatientProgramStages'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship dfa85ba0-10cb-1247-1950-774e52dca38f
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Care PatientDevice'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship 0f58bf19-01f3-d690-5cef-598fde4b4ded
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Core UserEvents'.UserId
+	toColumn: 'Care Patients'.UserId
+
+relationship 71e65df3-55c9-68ba-bf0e-e21045ec6325
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Care Patients'.CompanyId
+	toColumn: 'Core Companies'.Id
+
+relationship a78e30c7-8f1d-9c63-e21a-7e2e84e8c336
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Care PatientDiagnoses'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship a8c1155f-83de-a6cb-aa4a-c612249a30fe
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Care PatientMessages'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship e531c596-da77-f67f-a155-53515396dde0
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Care Patients'.InitialLogin
+	toColumn: Calendar.DateOnly
+
+relationship 05896e32-de07-5b4f-cbfb-b4f67b5ae073
+	isActive: false
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Care Patients'.InitialLabTest
+	toColumn: Calendar.DateOnly
+
+relationship 90e8eb1f-1aa1-4787-40dc-326f5cc1dc7c
+	fromColumn: 'Care PatientPrescriptions'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship 3603800f-2d36-cee9-3b72-b43cabe16b5c
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Care PatientLogs'.PatientId
+	toColumn: 'Care Patients'.Id
+
+relationship 4cab09fd-a562-284d-cad4-e32055f7f983
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Care PatientDiagnoses'.DiseaseCodeICD
+	toColumn: ICD11.DiseaseCodeICD
+
+relationship 519bccb3-b1f5-a558-dd15-20475111d2ea
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Care PatientMeals'.PatientId
+	toColumn: 'Care Patients'.Id
+

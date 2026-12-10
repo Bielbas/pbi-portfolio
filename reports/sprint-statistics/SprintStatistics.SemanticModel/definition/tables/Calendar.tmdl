@@ -1,0 +1,132 @@
+table Calendar
+	lineageTag: 993c8aef-d92b-43ce-9ace-87974449f3f8
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: Long Date
+		lineageTag: 34dbb884-30fd-44d0-9415-21892ac40a23
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		formatString: 0
+		lineageTag: a6c2e8dd-2f20-47f4-b798-3a0a4750eb1b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column ISO_Year
+		formatString: 0
+		lineageTag: 2f926c94-45ea-4ec5-979e-d05015d5a41d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ISO_Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNumber
+		formatString: 0
+		lineageTag: 177256d4-19e9-4976-a1f4-e88d3fd15c70
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthShort
+		lineageTag: 9f75c9af-cdb9-4bbf-913d-aa4ac7edf7a6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthShort]
+		sortByColumn: MonthNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		lineageTag: 8ded3ef4-b3e8-4472-9933-f4170e0ae82e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Day
+		formatString: 0
+		lineageTag: 0787488b-1370-4ba8-b64d-6cf3fd471b01
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Day]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weeknum
+		formatString: 0
+		lineageTag: e4f011d8-3a52-4325-91a9-32830d2e663f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weeknum]
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekDate
+		lineageTag: 10fff2b0-90a3-428b-8ced-8d2e0e63957e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [WeekDate]
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Hierarchy Standard'
+		lineageTag: 510cee9e-b587-4ad8-9227-0243c081453e
+
+		level Year
+			lineageTag: d8647a12-d72f-491a-b89a-dabaa00d480d
+			column: Year
+
+		level MonthShort
+			lineageTag: d1e96925-802d-45ea-8938-7cdee60e5ad1
+			column: MonthShort
+
+	hierarchy 'Hierarchy ISO'
+		lineageTag: 1f677575-81e7-4e54-98af-884faf9c075e
+
+		level ISO_Year
+			lineageTag: 2abcb7bf-95af-4088-a93d-11d263411e49
+			column: ISO_Year
+
+		level Weeknum
+			lineageTag: dee171ba-d3ea-4714-818e-bf271ed619b9
+			column: Weeknum
+
+	partition Calendar = calculated
+		mode: import
+		source = ```
+				
+				VAR _BaseCalendar = CALENDAR(DATE(2020,1,1), DATE(2030,12,31))
+				RETURN
+				ADDCOLUMNS(
+				    _BaseCalendar,
+				    "Year", YEAR([Date]),                           
+				    "ISO_Year", YEAR([Date] - WEEKDAY([Date], 2) + 4),
+				    "MonthNumber", MONTH([Date]),
+				    "MonthShort", FORMAT([Date], "MMM"),
+				    "Quarter", "Q" & FORMAT([Date], "Q"),
+				    "Day", DAY([Date]),
+				    "Weeknum", WEEKNUM([Date], 21),
+				    "WeekDate", 
+				        VAR _WeekStart = [Date] - WEEKDAY([Date], 2) + 1
+				        VAR _WeekEnd = _WeekStart + 6
+				        RETURN FORMAT(_WeekStart, "dd/MM") & " - " & FORMAT(_WeekEnd, "dd/MM")
+				)
+				```
+
+	annotation PBI_Id = 6d662568482843cfaa72eaedc5793f83
+

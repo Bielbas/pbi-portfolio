@@ -1,0 +1,60 @@
+table xxLangDiabetesDiagnosisId
+	isHidden
+	lineageTag: 27fbc8d8-6d6a-4811-b6ce-d3060cab56a6
+
+	column xxLangDiabetesDiagnosisId
+		isHidden
+		lineageTag: 013a0d41-0c4e-4d72-9c74-f67533563e8b
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'xxLangDiabetesDiagnosisId Order'
+
+		relatedColumnDetails
+			groupByColumn: 'xxLangDiabetesDiagnosisId Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'xxLangDiabetesDiagnosisId Fields'
+		isHidden
+		lineageTag: fe769bae-8b1b-419e-aa31-9596af59aa6a
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'xxLangDiabetesDiagnosisId Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'xxLangDiabetesDiagnosisId Order'
+		isHidden
+		formatString: 0
+		lineageTag: 06f89383-b8cd-4db6-83f9-167cdeb29392
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value4
+		isHidden
+		lineageTag: 6557d250-6354-4947-929e-e6689a68d72e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value4]
+		sortByColumn: 'xxLangDiabetesDiagnosisId Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition xxLangDiabetesDiagnosisId = calculated
+		mode: import
+		source =
+				{
+				    ("DiabetesDiagnosisId", NAMEOF('Care PatientDiabetes'[DiabetesDiagnosisId]), 0,"en"),
+				    ("DiabetesDiagnosisId_ES", NAMEOF('Care PatientDiabetes'[DiabetesDiagnosisId_ES]), 1, "es")
+				}
+
+	annotation PBI_Id = 6eda2bf9063f4bf3b1afdb98c16ca9e4
+

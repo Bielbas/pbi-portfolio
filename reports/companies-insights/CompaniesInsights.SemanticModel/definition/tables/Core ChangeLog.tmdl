@@ -1,0 +1,74 @@
+table 'Core ChangeLog'
+	isHidden
+	lineageTag: 1f87d412-dc60-49ce-9648-fc3637072ba6
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: e2389641-e166-415e-8bf9-75dd8c2ba679
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CreatedOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: dec8ac19-b329-4717-bef2-ff640b45c5d2
+		summarizeBy: none
+		sourceColumn: CreatedOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Action
+		dataType: string
+		isHidden
+		lineageTag: efa89255-e0a7-44a1-a651-d26145d2083d
+		summarizeBy: none
+		sourceColumn: Action
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegardingEntityId
+		dataType: string
+		isHidden
+		lineageTag: b8dcf5bc-e5ed-4960-84ef-99e6199319ca
+		summarizeBy: none
+		sourceColumn: RegardingEntityId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Core ChangeLog' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Core_ChangeLog = Source{[Schema="Core",Item="ChangeLog"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Core_ChangeLog,{"ChangedByUserId", "TenantId"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Removed Columns", each ([RegardingEntityLogicalName] = "PatientHabit")),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows",{{"CreatedOnUTC", type date}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Changed Type",{"Id", "RegardingEntityId", "Action", "CreatedOnUTC", "RegardingEntityLogicalName"}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns",{"RegardingEntityLogicalName"}),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Removed Columns1",{"Id", "RegardingEntityId", "CreatedOnUTC", "Action"})
+				in
+				    #"Reordered Columns1"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

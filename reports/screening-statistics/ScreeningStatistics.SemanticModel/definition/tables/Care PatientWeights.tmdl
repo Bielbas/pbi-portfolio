@@ -1,0 +1,71 @@
+table 'Care PatientWeights'
+	isHidden
+	lineageTag: 9e01f0d7-905e-46e5-bde5-71625db1d685
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: f9262de0-4a88-4aa9-bcff-3686b7773cba
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: 1d576573-2cfe-4cd9-a581-b84d3cff50ea
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeightOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 48a948f7-7e10-4972-86b6-b72f55f53b50
+		summarizeBy: none
+		sourceColumn: WeightOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weight
+		dataType: double
+		isHidden
+		lineageTag: f192cdc1-9357-4ec5-964f-f747a65b2401
+		summarizeBy: sum
+		sourceColumn: Weight
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Care PatientWeights' = m
+		mode: import
+		queryGroup: Used
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientWeights = Source{[Schema="Care",Item="PatientWeights"]}[Data],
+				    #"Reordered Columns" = Table.ReorderColumns(Care_PatientWeights,{"Id", "PatientId", "WeightOnUTC", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId", "Weight", "Impedance"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Reordered Columns",{"CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId", "Impedance"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Columns", {"PatientId"}, #"Care Patients", {"Id"}, "Care Patients", JoinKind.Inner),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Merged Queries",{"Care Patients"})
+				in
+				    #"Removed Columns1"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

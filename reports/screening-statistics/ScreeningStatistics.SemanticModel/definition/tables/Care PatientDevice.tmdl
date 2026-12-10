@@ -1,0 +1,59 @@
+table 'Care PatientDevice'
+	isHidden
+	lineageTag: 5336cef2-4261-4860-94ae-76b18c28269b
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: c7bff615-71df-4d88-a6ba-0700529bcaaa
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: 9ddeaba6-9812-4143-9b48-663bee0e5c38
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Device
+		dataType: string
+		isHidden
+		lineageTag: 51f413e3-65f2-4cf9-8d95-073f53804a4f
+		summarizeBy: none
+		sourceColumn: Device
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientDevice' = m
+		mode: import
+		queryGroup: Used
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientDevice = Source{[Schema="Care",Item="PatientDevice"]}[Data],
+				    #"Merged Care.DeviceType" = Table.NestedJoin(Care_PatientDevice, {"DeviceTypeId"}, #"xxCare DeviceType", {"Id"}, "Care.DeviceType", JoinKind.LeftOuter),
+				    #"Expanded Care.DeviceType" = Table.ExpandTableColumn(#"Merged Care.DeviceType", "Care.DeviceType", {"Name"}, {"Name.1"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Expanded Care.DeviceType",{{"Name.1", "Device"}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns",{"DeviceTypeId", "SerialNumber", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Columns", {"PatientId"}, #"Care Patients", {"Id"}, "Care Patients", JoinKind.Inner),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Merged Queries",{"Care Patients"})
+				in
+				    #"Removed Columns1"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

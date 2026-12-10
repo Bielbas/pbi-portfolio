@@ -1,0 +1,566 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "f022dfbfb1051b1351a5",
+  "position": {
+    "x": 680,
+    "y": 286.36363636363632,
+    "z": 4000,
+    "height": 268.18181818181819,
+    "width": 585.45454545454538,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "xSlopeChartOXAxis"
+                    }
+                  },
+                  "Property": "Order"
+                }
+              },
+              "queryRef": "SlopeChartOXAxis.Order",
+              "nativeQueryRef": "Sum of Order"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Care Patients"
+                        }
+                      },
+                      "Property": "FirstBMI"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Sum(Care Patients.FirstBMI)",
+              "nativeQueryRef": "FirstBMI",
+              "displayName": "FirstBMI"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Care Patients"
+                        }
+                      },
+                      "Property": "CurrentBMI"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Sum(Care Patients.CurrentBMI)",
+              "nativeQueryRef": "CurrentBMI",
+              "displayName": "CurrentBMI"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Translated Localized Labels"
+                    }
+                  },
+                  "Property": "first BMI Label"
+                }
+              },
+              "queryRef": "Translated Localized Labels.first BMI Label",
+              "nativeQueryRef": "first BMI Label"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Translated Localized Labels"
+                    }
+                  },
+                  "Property": "current BMI Label"
+                }
+              },
+              "queryRef": "Translated Localized Labels.current BMI Label",
+              "nativeQueryRef": "current BMI Label"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "xSlopeChartOXAxis"
+                  }
+                },
+                "Property": "Order"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "general": [
+        {
+          "properties": {}
+        }
+      ],
+      "stateManagement": [
+        {
+          "properties": {
+            "viewportHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "237.1818181818182D"
+                }
+              }
+            },
+            "viewportWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "575.4545454545454D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vegaLite'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n  \"data\": { \"name\": \"dataset\" },\n  \"params\": [\n    {\n      \"name\": \"minY\",\n      \"expr\": \"min(data(''dataset'')[0][''FirstBMI''], data(''dataset'')[0][''CurrentBMI'']) - 1\"\n    },\n    {\n      \"name\": \"maxY\",\n      \"expr\": \"max(data(''dataset'')[0][''FirstBMI''], data(''dataset'')[0][''CurrentBMI'']) + 1\"\n    }\n  ],\n  \"transform\": [\n    {\n      \"calculate\": \"datum.Order === 1 ? datum.FirstBMI : datum.CurrentBMI\",\n      \"as\": \"BMIValue\"\n    }\n  ],\n  \"layer\": [\n    {\n      \"mark\": {\n        \"type\": \"area\",\n        \"interpolate\": \"linear\",\n        \"opacity\": 0.25,\n        \"clip\": true\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"Order\",\n          \"type\": \"quantitative\",\n          \"axis\": {\n            \"title\": null,\n            \"labels\": true,\n            \"labelExpr\": \"datum.value === 1 ? data(''dataset'')[0][''first BMI Label''] : data(''dataset'')[0][''current BMI Label'']\",\n            \"labelFontWeight\": \"bold\",\n            \"labelColor\": \"black\",\n            \"labelPadding\": 4,\n            \"ticks\": false,\n            \"domain\": false,\n            \"values\": [1, 2],\n            \"grid\": true,\n            \"gridColor\": \"#d3d3d3\",\n            \"gridDash\": [4, 4],\n            \"gridWidth\": 1,\n            \"labelFontSize\": 12\n          }\n        },\n        \"y\": {\n          \"field\": \"BMIValue\",\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"domain\": [{ \"expr\": \"minY\" }, { \"expr\": \"maxY\" }]\n          },\n          \"axis\": {\n            \"title\": null,\n            \"ticks\": false,\n            \"grid\": false,\n            \"labels\": false,\n            \"domain\": false\n          }\n        },\n        \"color\": {\n          \"condition\": {\n            \"test\": \"datum.CurrentBMI < datum.FirstBMI\",\n            \"value\": \"#337180\"\n          },\n          \"value\": \"#ff0029\"\n        }\n      }\n    },\n    {\n      \"mark\": { \"type\": \"line\", \"strokeWidth\": 3, \"interpolate\": \"linear\" },\n      \"encoding\": {\n        \"x\": { \"field\": \"Order\", \"type\": \"quantitative\" },\n        \"y\": {\n          \"field\": \"BMIValue\",\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"domain\": [{ \"expr\": \"minY\" }, { \"expr\": \"maxY\" }]\n          }\n        },\n        \"color\": {\n          \"condition\": {\n            \"test\": \"datum.CurrentBMI < datum.FirstBMI\",\n            \"value\": \"#337180\"\n          },\n          \"value\": \"#ff0029\"\n        }\n      }\n    },\n    {\n      \"mark\": { \"type\": \"circle\", \"size\": 60, \"opacity\": 1 },\n      \"encoding\": {\n        \"x\": { \"field\": \"Order\", \"type\": \"quantitative\" },\n        \"y\": {\n          \"field\": \"BMIValue\",\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"domain\": [{ \"expr\": \"minY\" }, { \"expr\": \"maxY\" }]\n          }\n        },\n        \"color\": {\n          \"condition\": {\n            \"test\": \"datum.CurrentBMI < datum.FirstBMI\",\n            \"value\": \"#337180\"\n          },\n          \"value\": \"#ff0029\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"text\",\n        \"dy\": -15,\n        \"fontSize\": 15,\n        \"fontWeight\": \"bold\",\n        \"color\": \"black\"\n      },\n      \"encoding\": {\n        \"x\": { \"field\": \"Order\", \"type\": \"quantitative\" },\n        \"y\": {\n          \"field\": \"BMIValue\",\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"domain\": [{ \"expr\": \"minY\" }, { \"expr\": \"maxY\" }]\n          }\n        },\n        \"text\": { \"field\": \"BMIValue\", \"format\": \".1f\" }\n      }\n    }\n  ],\n  \"config\": {\n    \"font\": \"Segoe UI\",\n    \"view\": { \"stroke\": \"transparent\" }\n  }\n}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{}'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableContextMenu": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableHighlight": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "selectionMaxDataPoints": {
+              "expr": {
+                "Literal": {
+                  "Value": "50D"
+                }
+              }
+            },
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'6.4.1'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "editor": [
+        {
+          "properties": {
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "theme": {
+              "expr": {
+                "Literal": {
+                  "Value": "'dark'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'1.9.1.0'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Translated Localized Labels"
+                    }
+                  },
+                  "Property": "BMI change during program Label"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'center'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "84f3b59de9a5b30c50ec",
+        "ordinal": 0,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Care Patients"
+              }
+            },
+            "Property": "FirstBMI"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "h",
+              "Entity": "Care Patients",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Not": {
+                  "Expression": {
+                    "Comparison": {
+                      "ComparisonKind": 0,
+                      "Left": {
+                        "Column": {
+                          "Expression": {
+                            "SourceRef": {
+                              "Source": "h"
+                            }
+                          },
+                          "Property": "FirstBMI"
+                        }
+                      },
+                      "Right": {
+                        "Literal": {
+                          "Value": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      },
+      {
+        "name": "e31da87d5c442f56bdeb",
+        "ordinal": 1,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Care Patients"
+              }
+            },
+            "Property": "HasActivePlanToday"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "User"
+      },
+      {
+        "name": "0056bc769f6f67b93ceb",
+        "ordinal": 2,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Core Users"
+              }
+            },
+            "Property": "IsPatientNotTester"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "c",
+              "Entity": "Core Users",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "c"
+                          }
+                        },
+                        "Property": "IsPatientNotTester"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Yes'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      },
+      {
+        "name": "f60914be258b582aeb6c",
+        "ordinal": 3,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "xSlopeChartOXAxis"
+              }
+            },
+            "Property": "Order"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "85561c281495617bd1ac",
+        "ordinal": 4,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Care Patients"
+              }
+            },
+            "Property": "CurrentBMI"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "h",
+              "Entity": "Care Patients",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Not": {
+                  "Expression": {
+                    "Comparison": {
+                      "ComparisonKind": 0,
+                      "Left": {
+                        "Column": {
+                          "Expression": {
+                            "SourceRef": {
+                              "Source": "h"
+                            }
+                          },
+                          "Property": "CurrentBMI"
+                        }
+                      },
+                      "Right": {
+                        "Literal": {
+                          "Value": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      },
+      {
+        "name": "55ad19f2b642b7d33f0b",
+        "ordinal": 5,
+        "field": {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Care Patients"
+                  }
+                },
+                "Property": "FirstBMI"
+              }
+            },
+            "Function": 1
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "967d29112afbbb527d2b",
+        "ordinal": 6,
+        "field": {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Care Patients"
+                  }
+                },
+                "Property": "CurrentBMI"
+              }
+            },
+            "Function": 1
+          }
+        },
+        "type": "Advanced"
+      }
+    ],
+    "filterSortOrder": "Custom"
+  }
+}

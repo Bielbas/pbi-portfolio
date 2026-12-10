@@ -1,0 +1,163 @@
+table 'Care PatientLabTests'
+	isHidden
+	lineageTag: 35d84713-10d3-459f-b71a-d26c65d10f44
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: bcdcfff1-5807-4b19-b2d4-0aa99ad03229
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: 2f518012-9c85-4ef9-89ef-da4fa3eaecbd
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column LabTestDate
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd hh:nn:ss
+		lineageTag: 41685379-11f6-444b-9a52-bcc017e19a1e
+		summarizeBy: none
+		sourceColumn: LabTestDate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Hba1c
+		dataType: double
+		isHidden
+		lineageTag: 16303237-f010-4a18-84b9-fce7df1cbb25
+		summarizeBy: sum
+		sourceColumn: Hba1c
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Hba1cLabTest
+		dataType: double
+		isHidden
+		lineageTag: 5b7b0819-3bfe-4c97-b0ae-4a6f7701bb41
+		summarizeBy: sum
+		sourceColumn: Hba1cLabTest
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CholesterolTotal
+		dataType: double
+		isHidden
+		lineageTag: f2d9472b-404e-4096-879d-8ebc3a34a757
+		summarizeBy: sum
+		sourceColumn: CholesterolTotal
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column HDL
+		dataType: double
+		isHidden
+		lineageTag: 5f82a773-f7f8-46a6-98a5-393265d0b730
+		summarizeBy: sum
+		sourceColumn: HDL
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Triglycerides
+		dataType: double
+		isHidden
+		lineageTag: bfd3dd64-a3a0-4d7b-b8dc-bad397b0a71e
+		summarizeBy: sum
+		sourceColumn: Triglycerides
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Care PatientLabTests' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientLabTests = Source{[Schema="Care",Item="PatientLabTests"]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(Care_PatientLabTests, each true),
+				    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows",{"LabName", "CreatedOnUTC", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Id", "PatientId", "LabTestDate", "IsHemoglobina", "ResultValue"}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns",{"IsHemoglobina"}),
+				    #"Cleaned ResultValues" =
+				        Table.TransformColumns(
+				            #"Removed Columns1",
+				            {
+				                {
+				                    "ResultValue",
+				                    each try Number.From(_) otherwise null,
+				                    type number
+				                }
+				            }
+				        ),
+				    #"Sorted Rows" = Table.Sort(#"Cleaned ResultValues",{{"LabTestDate", Order.Descending}}),
+				    // HbA1c is typed in either as % or as mmol/mol (or even as mean glucose in mg/dL); bring everything to %
+				    #"Added Custom" = Table.AddColumn(#"Sorted Rows", "Hba1c", each Number.Round(
+				        let
+				            BaseValue =
+				                if [ResultValue] = null or [ResultValue] < 1 then
+				                    null
+				                else if [ResultValue] > 21 then
+				                    (0.09148 * [ResultValue]) + 2.152
+				                else
+				                    [ResultValue],
+				            FinalValue =
+				                if BaseValue <> null and BaseValue > 16 then
+				                    ([ResultValue] + 46.7) / 28.7
+				                else
+				                    BaseValue
+				        in
+				            FinalValue
+				    , 1)),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Hba1c", type number}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Changed Type1", {"Id"}, #"Docs LabReport", {"PatientLabTestId"}, "Docs LabReport", JoinKind.LeftOuter),
+				    #"Expanded Docs LabReport" = Table.ExpandTableColumn(#"Merged Queries", "Docs LabReport", {"Docs LabReportItem.CholesterolTotal", "Docs LabReportItem.Hba1c", "Docs LabReportItem.HDL", "Docs LabReportItem.Triglycerides"}, {"Docs LabReport.Docs LabReportItem.CholesterolTotal", "Docs LabReport.Docs LabReportItem.Hba1c", "Docs LabReport.Docs LabReportItem.HDL", "Docs LabReport.Docs LabReportItem.Triglycerides"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Expanded Docs LabReport",{{"Docs LabReport.Docs LabReportItem.Hba1c", "Hba1cLabTest"}}),
+				    #"Removed Columns2" = Table.RemoveColumns(#"Renamed Columns",{"ResultValue"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Columns2", {"Id"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Removed Duplicates",{{"Docs LabReport.Docs LabReportItem.CholesterolTotal", "CholesterolTotal"}, {"Docs LabReport.Docs LabReportItem.HDL", "HDL"}}),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Renamed Columns1",{"Id", "PatientId", "LabTestDate", "Hba1c", "Hba1cLabTest", "CholesterolTotal", "HDL"}),
+				    #"Renamed Columns2" = Table.RenameColumns(#"Reordered Columns1",{{"Docs LabReport.Docs LabReportItem.Triglycerides", "Triglycerides"}})
+				in
+				    #"Renamed Columns2"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

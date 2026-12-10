@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "SprintStatistics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "87dd905a-03b8-4595-87c2-d8dd24a75e67"
+  }
+}

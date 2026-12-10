@@ -1,0 +1,154 @@
+table 'Core UserEvents'
+	isHidden
+	lineageTag: 860fda69-cfb6-4730-9097-8f345d462ceb
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 74d114cc-1bcc-4481-92f4-b9017a1baf8d
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CreatedOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 1ff64953-6627-455b-ac4c-79fdb8f89f38
+		summarizeBy: none
+		sourceColumn: CreatedOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column UserId
+		dataType: string
+		isHidden
+		lineageTag: adcc7853-556b-4b5e-b1c3-db0c2d185de4
+		summarizeBy: none
+		sourceColumn: UserId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Type
+		dataType: string
+		isHidden
+		lineageTag: 87df5e70-34d3-4f1f-a431-ba0db6e17bc0
+		summarizeBy: none
+		sourceColumn: Type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year = YEAR('Core UserEvents'[CreatedOnUTC])
+		isHidden
+		formatString: 0
+		lineageTag: 35d925b4-d57e-4655-8fc0-5bc8c126d27c
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNumber = MONTH('Core UserEvents'[CreatedOnUTC])
+		isHidden
+		formatString: 0
+		lineageTag: df6bc5c6-fef6-4bf1-9962-ec31f6289cdf
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthName = FORMAT([CreatedOnUTC], "MMM")
+		isHidden
+		lineageTag: 599726f5-2651-451d-9b83-7a0bbc5058d9
+		summarizeBy: none
+		sortByColumn: MonthNumber
+
+		changedProperty = SortByColumn
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Day = DAY([CreatedOnUTC])
+		isHidden
+		formatString: 0
+		lineageTag: 58f14950-fca4-41df-91aa-8bd9c54e3e6d
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weekday = WEEKDAY('Core UserEvents'[CreatedOnUTC])
+		isHidden
+		formatString: 0
+		lineageTag: 145885a9-5e3f-42ff-8fb8-bff6726b6cea
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column isWeekend = IF('Core UserEvents'[Weekday] in {6,7},1,0)
+		isHidden
+		formatString: 0
+		lineageTag: 6530f43f-753b-4231-a20e-523364fedd55
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy ActivityHierarchy
+		isHidden
+		lineageTag: d451d0eb-dd68-482b-bdb9-a331b7bebec1
+
+		level Year
+			lineageTag: 881f916a-79f4-4ae6-9bbd-455bdfd9b1ad
+			column: Year
+
+		level MonthName
+			lineageTag: 30e82ec7-37d3-474b-8a22-d6e79196d2e4
+			column: MonthName
+
+		level Day
+			lineageTag: 283e438d-82ab-42bc-8e9f-095d1f660381
+			column: Day
+
+		changedProperty = IsHidden
+
+	partition 'Core UserEvents' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Core_UserEvents = Source{[Schema="Core",Item="UserEvents"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Core_UserEvents,{"DeviceInfo", "StatusCode", "TenantId"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Columns", {"EventTypeId"}, #"Core UserEventTypes", {"Id"}, "Core UserEventTypes", JoinKind.LeftOuter),
+				    #"Expanded Core UserEventTypes" = Table.ExpandTableColumn(#"Merged Queries", "Core UserEventTypes", {"Name"}, {"Core UserEventTypes.Name"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Expanded Core UserEventTypes",{{"Core UserEventTypes.Name", "Type"}}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Renamed Columns",{"EventTypeId"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Columns1",{{"CreatedOnUTC", type date}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

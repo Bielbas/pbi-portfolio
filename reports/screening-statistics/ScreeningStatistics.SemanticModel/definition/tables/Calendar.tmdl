@@ -1,0 +1,236 @@
+table Calendar
+	isHidden
+	lineageTag: 42329b51-ba8c-4e19-875d-2977f8103c8e
+	dataCategory: Time
+
+	column Date
+		isHidden
+		formatString: General Date
+		lineageTag: f00afe84-700d-4a16-b10b-a08ac670230f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		isHidden
+		formatString: 0
+		lineageTag: 59a0de48-f1a2-4fc8-bcec-61fcc8d13054
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column ISO_Year
+		isHidden
+		formatString: 0
+		lineageTag: 3c7e16ee-b933-4bc5-bc4a-3dc9f986cf7c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ISO_Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNumber
+		isHidden
+		formatString: 0
+		lineageTag: ddcf9c50-6fa7-4486-bd5c-89f4c0abe5ca
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthName
+		isHidden
+		lineageTag: 07b7280e-b377-4149-9d95-b7242cb46eaa
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthName]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthName_ES
+		isHidden
+		lineageTag: 224b6b7b-b228-4bb8-b4ba-4b0830757a86
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthName_ES]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthShort
+		isHidden
+		lineageTag: 29ba1a42-02a1-4577-bc04-36b67fdbb8dd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthShort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthShort_ES
+		isHidden
+		lineageTag: 20dcac2f-e289-4f4b-bd7a-b9744038d253
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthShort_ES]
+		sortByColumn: MonthNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		isHidden
+		lineageTag: cac12294-12f0-4ac3-9044-8332d2aaba15
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Day
+		isHidden
+		formatString: 0
+		lineageTag: 74f1a577-9dde-4422-80e8-2327df08a431
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Day]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weekday
+		isHidden
+		lineageTag: 29676001-ed8c-45b7-9d43-53f999ab9db6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weekday]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weekday_ES
+		isHidden
+		lineageTag: e367ca78-1a76-499a-9e35-a9337b9a6d65
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weekday_ES]
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekdayNumber
+		isHidden
+		lineageTag: 3af25b80-c11b-4ac8-b6ec-80664e71d110
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [WeekdayNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weeknum
+		isHidden
+		formatString: 0
+		lineageTag: 5c39b6ae-20d7-41bf-b902-2962891d35a6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weeknum]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthYearLabel
+		isHidden
+		lineageTag: 604ef1ad-39cb-4347-8111-29a242a59a8a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthYearLabel]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthYearLabel_ES
+		isHidden
+		lineageTag: 00343653-1192-4d90-bf2f-96d8b136b788
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthYearLabel_ES]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthYearSort
+		isHidden
+		formatString: 0
+		lineageTag: 2cbbf5d2-35ac-4a4a-b14d-a67c72977ebd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthYearSort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateOnly
+		isHidden
+		isKey
+		formatString: Short Date
+		lineageTag: 90e92230-f72c-4012-89a3-537dedfaf6ef
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [DateOnly]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 35557538-8ca7-47d3-aad7-f82444f989b4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [DateTime]
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy _DateHierarchy
+		isHidden
+		lineageTag: 8f7a5c35-7947-4bec-978d-fd177bed0b67
+
+		level Year
+			lineageTag: ba8a721c-35c9-4c25-bcf0-8b922357fd8d
+			column: Year
+
+		level MonthShort_ES
+			lineageTag: 30115038-f234-44d8-b9ff-e65d7865031f
+			column: MonthShort_ES
+
+		level Day
+			lineageTag: 91964cad-3b3f-43fd-8680-089d3094df22
+			column: Day
+
+	partition Calendar = calculated
+		mode: import
+		source = ```
+				
+				VAR _BaseCalendar = CALENDAR(DATE(2026,1,1), DATE(2030,12,31))
+				RETURN
+				ADDCOLUMNS(
+				    _BaseCalendar,
+				    "DateOnly", DATE(YEAR([Date]), MONTH([Date]), DAY([Date])),
+				    "DateTime", [Date],
+				    "Year", YEAR([Date]),                           
+				    "ISO_Year", YEAR([Date] - WEEKDAY([Date], 2) + 4),
+				    "MonthNumber", MONTH([Date]),
+				    "MonthName", FORMAT([Date], "MMMM", "en-US"),
+				    "MonthName_ES", FORMAT([Date], "MMMM", "es-ES"),
+				    "MonthShort", FORMAT([Date], "MMM", "en-US"),
+				    "MonthShort_ES", FORMAT([Date], "MMM", "es-ES"),
+				    "Quarter", "Q" & FORMAT([Date], "Q"),
+				    "Day", DAY([Date]),
+				    "Weekday", FORMAT([Date], "dddd", "en-US"),
+				    "Weekday_ES", FORMAT([Date], "dddd", "es-ES"),
+				    "WeekdayNumber", FORMAT([Date], "w", "es-ES"),
+				    "Weeknum", WEEKNUM([Date], 21), 
+				    "MonthYearLabel", FORMAT([Date], "MMM yyyy", "en-US"), 
+				    "MonthYearLabel_ES", FORMAT([Date], "MMM yyyy", "es-ES"), 
+				    "MonthYearSort", YEAR([Date]) * 100 + MONTH([Date])
+				)
+				```
+
+	annotation PBI_Id = 8819bbf5338e4d4e9de9695cad525418
+

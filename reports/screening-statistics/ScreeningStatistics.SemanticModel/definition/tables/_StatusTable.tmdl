@@ -1,0 +1,42 @@
+table _StatusTable
+	isHidden
+	lineageTag: c2fd8a37-bd13-49a8-a412-b223f2f278c8
+
+	column StatusOrder
+		isHidden
+		formatString: 0
+		lineageTag: 34ddac2b-5f16-4444-b134-62eb78f130a7
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [StatusOrder]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		isHidden
+		lineageTag: 72cd8f96-1e3a-46f5-ba7f-f01374b08059
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Status]
+		sortByColumn: StatusOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _StatusTable = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "StatusOrder",INTEGER,
+				    "Status",STRING,
+				    {
+				        {1,"Registrados"},
+				        {2,"Pendiente Prescripción"},
+				        {3,"Órdenes de laboratorio emitidas"},
+				        {4,"Pruebas de laboratorio realizadas"},
+				        {5,"Ingresados programa diabetes gluGo"}
+				    }
+				)
+
+	annotation PBI_Id = 1d78209f04dc4cf5a6c4b6b01adc8830
+

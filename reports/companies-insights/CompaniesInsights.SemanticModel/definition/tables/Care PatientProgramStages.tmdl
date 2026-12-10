@@ -1,0 +1,160 @@
+table 'Care PatientProgramStages'
+	isHidden
+	lineageTag: e33b3621-dff6-4f81-b806-707091b13769
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: 787355ef-f3f3-4c6e-a9f7-3f693e448763
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProgramStageId
+		dataType: string
+		isHidden
+		lineageTag: 3d4a58d4-1d5d-457f-8af2-2331e52c28d0
+		summarizeBy: none
+		sourceColumn: ProgramStageId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column StageNumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f54d140e-c62e-4a4c-a697-e82b5acf522e
+		summarizeBy: sum
+		sourceColumn: StageNumber
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column DaysBetweenStages =
+			
+			VAR _CurrentUser=
+			    'Care PatientProgramStages'[PatientId]
+			VAR _CurrentStage=
+			    'Care PatientProgramStages'[StageNumber]
+			VAR _CurrentDate=
+			    'Care PatientProgramStages'[CreatedOnUTC]
+			
+			VAR _MinDateForStage=
+			    CALCULATE(
+			        MIN('Care PatientProgramStages'[CreatedOnUTC]),
+			        FILTER(
+			            'Care PatientProgramStages',
+			            'Care PatientProgramStages'[PatientId]=_CurrentUser&&
+			            'Care PatientProgramStages'[StageNumber]=_CurrentStage
+			        )
+			    )
+			
+			VAR _IsFirstRecordForStage=
+			    _CurrentDate=_MinDateForStage
+			
+			VAR _NextStageDate=
+			    CALCULATE(
+			        MIN('Care PatientProgramStages'[CreatedOnUTC]),
+			        FILTER(
+			            'Care PatientProgramStages',
+			            'Care PatientProgramStages'[PatientId]=_CurrentUser&&
+			            'Care PatientProgramStages'[StageNumber]>_CurrentStage
+			        )
+			    )
+			
+			VAR _DaysDiff=
+			    IF(
+			        ISBLANK(_NextStageDate),
+			        BLANK(),
+			        DATEDIFF(_CurrentDate,_NextStageDate,DAY)
+			    )
+			
+			RETURN
+			    IF(
+			        NOT _IsFirstRecordForStage,
+			        BLANK(),
+			        _DaysDiff
+			    )
+		isHidden
+		formatString: 0
+		lineageTag: 4b3dc910-fbef-4a8c-88e7-ec1064cf385e
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CreatedOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 77113e7d-b320-4cf3-8bd8-8ae7aeb1b13d
+		summarizeBy: none
+		sourceColumn: CreatedOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 083528ef-1df4-4abc-97a8-e555c25efdf9
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column EstimateTimeDays
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6c4d20a2-0b7f-45f8-965b-3383e31a5219
+		summarizeBy: sum
+		sourceColumn: EstimateTimeDays
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column EstimateTimeMessage
+		dataType: string
+		isHidden
+		lineageTag: 0a216700-2774-4315-9fd3-99695a9a6707
+		summarizeBy: none
+		sourceColumn: EstimateTimeMessage
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientProgramStages' = m
+		mode: import
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientProgramStages = Source{[Schema="Care",Item="PatientProgramStages"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientProgramStages,{"ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Columns", {"ProgramStageId"}, #"Care ProgramStages", {"Id"}, "Care ProgramStages", JoinKind.LeftOuter),
+				    #"Expanded Care ProgramStages" = Table.ExpandTableColumn(#"Merged Queries", "Care ProgramStages", {"Number"}, {"Care ProgramStages.Number"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Expanded Care ProgramStages",{{"Care ProgramStages.Number", "StageNumber"}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"CreatedOnUTC", type date}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

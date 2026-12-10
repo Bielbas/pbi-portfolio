@@ -1,0 +1,24 @@
+role RLS_access
+	modelPermission: read
+
+	tablePermission 'Core Companies' = ```
+			COUNTROWS(
+			    FILTER(
+			        xRLS,
+			        xRLS[Email] = USERPRINCIPALNAME()
+			            && (
+			                'Core Companies'[FullPath] = xRLS[Company]
+			                || LEFT('Core Companies'[FullPath], LEN(xRLS[Company])+1) = xRLS[Company] & "|"
+			                || RIGHT('Core Companies'[FullPath], LEN(xRLS[Company])+1) = "|" & xRLS[Company]
+			                || CONTAINSSTRING('Core Companies'[FullPath], "|" & xRLS[Company] & "|") 
+			            )
+			    )
+			) > 0
+			```
+
+	tablePermission xLanguages = [LanguageId] = LEFT(USERCULTURE(), 2)
+
+	tablePermission xxGenderTranslations = [Lang] = LEFT(USERCULTURE(), 2)
+
+	annotation PBI_Id = d070ad8a59084dae8f614bc0ffdeaea5
+

@@ -1,0 +1,207 @@
+table Comments
+	lineageTag: 6782ff8c-026a-4c64-9893-d1519b0cc6a7
+
+	column Key
+		dataType: string
+		lineageTag: e376aee6-3a3d-411d-914d-6a8c3edf89f1
+		summarizeBy: none
+		sourceColumn: Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Created
+		dataType: dateTime
+		formatString: dd-mmm-yy h:nn
+		lineageTag: 54600854-3485-47e4-b680-4e63e4278eb2
+		summarizeBy: none
+		sourceColumn: Created
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Author
+		dataType: string
+		lineageTag: 35e64501-6245-4b96-9ba2-bde47feb0ff7
+		summarizeBy: none
+		sourceColumn: Author
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsAwaitingResponse = ```
+			
+			VAR _currentkey = 'Comments'[Key]
+			VAR _allCommentsForKey = 
+			    CALCULATETABLE(
+			        'Comments', 
+			        ALLEXCEPT('Comments', 'Comments'[Key])
+			    )
+			
+			VAR _unansweredMentions = 
+			    FILTER(
+			        _allCommentsForKey,
+			        VAR _mentionedPerson = 
+			            MAXX(
+			                FILTER(
+			                    'People', 
+			                    CONTAINSSTRING('Comments'[Text], "@" & 'People'[Name])
+			                ), 
+			                'People'[Name]
+			            )
+			        VAR _mentionTime = 'Comments'[Created]
+			        VAR _hasReply = 
+			            NOT ISEMPTY(
+			                FILTER(
+			                    _allCommentsForKey,
+			                    'Comments'[Author] = _mentionedPerson && 
+			                    'Comments'[Created] > _mentionTime
+			                )
+			            )
+			        RETURN
+			            NOT ISBLANK(_mentionedPerson) && NOT _hasReply
+			    )
+			
+			RETURN
+			    IF(NOT ISEMPTY(_unansweredMentions), "Awaiting Response", "Clear")
+			```
+		lineageTag: dbf6e475-a84a-47b9-ad72-d6b3838a8ea6
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column ResponseTime = ```
+			
+			VAR _CurrentAuthor = 'Comments'[Author]
+			VAR _CurrentCreated = 'Comments'[Created]
+			VAR _CurrentKey = 'Comments'[Key]
+			
+			VAR _LastMentionOfMe = 
+			    MAXX(
+			        FILTER(
+			            ALL('Comments'), 
+			            'Comments'[Key] = _CurrentKey && 
+			            'Comments'[Created] < _CurrentCreated && 
+			            CONTAINSSTRING('Comments'[Text], "@" & _CurrentAuthor)
+			        ), 
+			        'Comments'[Created]
+			    )
+			
+			VAR _FirstReplyOfMineAfterMention = 
+			    MINX(
+			        FILTER(
+			            ALL('Comments'),
+			            'Comments'[Key] = _CurrentKey &&
+			            'Comments'[Author] = _CurrentAuthor &&
+			            'Comments'[Created] > _LastMentionOfMe
+			        ),
+			        'Comments'[Created]
+			    )
+			
+			RETURN
+			    IF(
+			        NOT ISBLANK(_LastMentionOfMe) && _CurrentCreated = _FirstReplyOfMineAfterMention,
+			        DATEDIFF(_LastMentionOfMe, _CurrentCreated, HOUR),
+			        BLANK()
+			    )
+			```
+		formatString: 0
+		lineageTag: fe739087-d0a0-4496-b06f-57931bdb4a2a
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID =
+			
+			RANKX(
+			    FILTER(
+			        'Comments',
+			        'Comments'[Key] = EARLIER('Comments'[Key])
+			    ),
+			    'Comments'[Created],
+			    ,
+			    ASC,
+			    DENSE
+			)
+		formatString: 0
+		lineageTag: 88d949ea-6edc-4c15-96d1-241d05b59a91
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Text
+		dataType: string
+		lineageTag: b7168a14-5bb9-4933-a5bf-ece67b1be697
+		summarizeBy: none
+		sourceColumn: Text
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Comments = m
+		mode: import
+		source =
+				let
+				    Workbook = fnTrackerWorkbook("Tracker_export.xlsx"),
+				    BSComments_Sheet = Workbook{[Item="BSComments",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(BSComments_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{
+				        {"Key", type text},
+				        {"Comment.created", type datetime},
+				        {"Comment.authorDisplayName", type text}
+				    }),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{
+				        {"Comment.created", "Created"},
+				        {"Comment.authorDisplayName", "Author"}
+				    }),
+				    #"Formatted Names" =
+				        Table.TransformColumns(
+				            #"Renamed Columns",
+				            {
+				                {
+				                    "Author",
+				                    each
+				                        if _ = null then null
+				                        else
+				                            let
+				                                proper = Text.Proper(_),
+				                                partsRaw = Text.Split(proper, " "),
+				                                parts = if Text.StartsWith(partsRaw{0}, "Dr") then List.Skip(partsRaw, 1) else partsRaw,
+				                                firstName = parts{0},
+				                                result =
+				                                    if firstName = "Daniel" and List.Count(parts) > 1 then
+				                                        firstName & " " & Text.Start(parts{1}, 1)
+				                                    else
+				                                        firstName
+				                            in
+				                                result,
+				                    type text
+				                }
+				            }
+				        ),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Formatted Names",{{"Comment.text", "Text"}}),
+				    // The export stores mentions as account ids; turn them into readable @names
+				    PeopleList = Table.ToRecords(People),
+				    #"Replaced Mentions" = Table.TransformColumns(#"Renamed Columns1", {
+				        {"Text", each
+				            let
+				                currentText = if _ = null then "" else _,
+				                replaced = List.Accumulate(
+				                    PeopleList,
+				                    currentText,
+				                    (state, current) =>
+				                        Text.Replace(
+				                            state,
+				                            "[~accountid:" & current[Id] & "]",
+				                            "@" & current[Name]
+				                        )
+				                )
+				            in
+				                replaced
+				        }
+				    })
+				in
+				    #"Replaced Mentions"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

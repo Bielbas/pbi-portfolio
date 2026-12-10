@@ -1,0 +1,62 @@
+table 'Care PatientLogs'
+	isHidden
+	lineageTag: 550e5c62-0a0c-40db-a104-8854734e9401
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 3a8a41de-fa9e-48a6-8b86-d0da0499c433
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: 12a7ede7-b96a-4303-b3c4-7bf70e4c3ce9
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CreatedOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 3fe3622d-0c37-431c-ba55-afda19947403
+		summarizeBy: none
+		sourceColumn: CreatedOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientLogs' = m
+		mode: import
+		queryGroup: Used
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientLogs = Source{[Schema="Care",Item="PatientLogs"]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(Care_PatientLogs, each ([Name] = "Bitácora")),
+				    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows",{"Name"}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Removed Columns", each ([PatientLogTypeId] = "9D2B7E40-1C63-4A8F-95D1-0E6F3A7B2C84")),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows1",{"PatientLogTypeId", "ModifiedOnUTC", "StateCode", "StatusCode", "TenantId"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Columns1", {"PatientId"}, #"Care Patients", {"Id"}, "Care Patients", JoinKind.Inner),
+				    #"Expanded Care Patients" = Table.ExpandTableColumn(#"Merged Queries", "Care Patients", {"Role"}, {"Care Patients.Role"}),
+				    #"Filtered Rows2" = Table.SelectRows(#"Expanded Care Patients", each ([Care Patients.Role] = "Paciente")),
+				    #"Removed Columns2" = Table.RemoveColumns(#"Filtered Rows2",{"Care Patients.Role"})
+				in
+				    #"Removed Columns2"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

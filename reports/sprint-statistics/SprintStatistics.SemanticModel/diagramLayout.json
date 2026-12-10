@@ -1,0 +1,124 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1091.9166666666667,
+            "y": 850.08333333333337
+          },
+          "nodeIndex": "Calendar",
+          "nodeLineageTag": "993c8aef-d92b-43ce-9ace-87974449f3f8",
+          "size": {
+            "height": 539.58333333333326,
+            "width": 217.75
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 177.50000000000006
+          },
+          "nodeIndex": "People",
+          "nodeLineageTag": "2e7a943e-4242-4efb-ba56-5e90319026ae",
+          "size": {
+            "height": 150.5,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "4e0525b2-2b61-49b9-8cec-852f34538708",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 638.99999999999989
+          },
+          "nodeIndex": "Comments",
+          "nodeLineageTag": "6782ff8c-026a-4c64-9893-d1519b0cc6a7",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1359.6666666666667,
+            "y": 643.66666666666674
+          },
+          "nodeIndex": "xRefreshTime",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 391.75000000000006,
+            "y": 787.33333333333348
+          },
+          "nodeIndex": "BugsSupport",
+          "size": {
+            "height": 700,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1643.6666666666667,
+            "y": 655.66666666666674
+          },
+          "nodeIndex": "Sprints",
+          "nodeLineageTag": "7cf4ebcb-9804-45ba-9c26-83c6f9e78543",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1927.6666666666667,
+            "y": 593.66666666666674
+          },
+          "nodeIndex": "Tasks",
+          "nodeLineageTag": "0c4a0cec-7b78-4495-ba8e-57849e90f525",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 60,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

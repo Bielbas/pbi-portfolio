@@ -1,0 +1,84 @@
+table 'Care PatientProgramStages'
+	isHidden
+	lineageTag: e4c5fed7-9cca-43ea-9518-4689d439fd9a
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 1b355ee8-ee8f-4a93-b4e9-c0ee2fb6c2fe
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientId
+		dataType: string
+		isHidden
+		lineageTag: 6049e8d1-1d17-457e-bd00-946a5f1aa2e5
+		summarizeBy: none
+		sourceColumn: PatientId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CreatedOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: e7ceb911-b13f-467b-bf73-8c50f0cf4614
+		summarizeBy: none
+		sourceColumn: CreatedOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		isHidden
+		lineageTag: 85a0dc68-5d58-4bbd-b698-851c7c5475e4
+		summarizeBy: none
+		sourceColumn: Name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Stage
+		dataType: string
+		isHidden
+		lineageTag: 1213cf67-d5bf-49a1-9843-df702ffdf91b
+		summarizeBy: none
+		sourceColumn: Stage
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Care PatientProgramStages' = m
+		mode: import
+		queryGroup: Used
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Care_PatientProgramStages = Source{[Schema="Care",Item="PatientProgramStages"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Care_PatientProgramStages,{"TenantId", "StateCode", "StatusCode"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Id", "PatientId", "ProgramTaskType", "ModifiedOnUTC", "CreatedOnUTC", "ShortName", "Name", "ProgramStageId"}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns",{"ProgramTaskType", "ModifiedOnUTC", "ShortName"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Columns1", {"ProgramStageId"}, #"xxCare ProgramStages", {"Id"}, "Care ProgramStages", JoinKind.LeftOuter),
+				    #"Expanded Care ProgramStages" = Table.ExpandTableColumn(#"Merged Queries", "Care ProgramStages", {"Stage"}, {"Stage"}),
+				    #"Removed Columns2" = Table.RemoveColumns(#"Expanded Care ProgramStages",{"ProgramStageId"}),
+				    #"Merged Queries1" = Table.NestedJoin(#"Removed Columns2", {"PatientId"}, #"Care Patients", {"Id"}, "Care Patients", JoinKind.Inner),
+				    #"Removed Columns3" = Table.RemoveColumns(#"Merged Queries1",{"Care Patients"})
+				in
+				    #"Removed Columns3"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

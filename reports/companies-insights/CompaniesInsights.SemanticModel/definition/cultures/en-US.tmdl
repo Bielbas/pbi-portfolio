@@ -1,0 +1,311 @@
+cultureInfo en-US
+	translations
+		model Model
+			table AllMeasures
+				measure Activity7days
+					caption: logged in last 7-days
+				measure Activity30days
+					caption: logged in last 30-days
+				measure BMIInNormCurrentPct
+					caption: from recent weight
+				measure UserCountOnboardingAwaitingTotal
+					caption: awaiting onboarding
+				measure AppointmentsGroupClasses_text
+					caption: to group classes
+				measure BMIInNormFirstPct
+					caption: from first weight
+				measure BPAvgResult_text
+					caption: average blood pressure
+				measure UserCountOnboardingAwaitingNewMethod
+					caption: awaiting onboarding new method
+				measure Hba1cCount
+					caption: with Hba1c
+				measure HypertensionSharePersonal
+					caption: Hypertension - declared
+				measure HypertensionShareDiagnosed
+					caption: Hypertension - diagnosed
+				measure UsersTotalActive
+					caption: active users
+				measure UsersHadActivePlan
+					caption: inactive users
+				measure FoodTotalCount
+					caption: total food photos
+				measure WeightTotalCount
+					caption: total weights
+				measure AppointmentsMedicalTotal
+					caption: medical appointments
+				measure StepsAvg
+					caption: 30-days average steps
+				measure FoodTotalCountLast30Days
+					caption: photos in last 30-days
+				measure WeightTotalCountLast30Days
+					caption: weights in last 30-days
+				measure UsersTotal
+					caption: users
+				measure usersPlanDeactivated
+					caption: Resigned
+				measure usersPlanViolation
+					caption: Violation TC
+				measure usersPlanNoLongerWorks
+					caption: Former
+				measure UserCountOnboardingDeactivatedLaidOff
+					caption: Former
+				measure UserCountOnboardingDeactivatedNotWilling
+					caption: Resigned
+				measure LicensedUsedAlready
+					caption: licenses used
+				measure UsersTotalNotTesters
+					caption: users awaiting first login
+				measure AverageStageLength
+					caption: avg stage length
+				measure MessagesToMT
+					caption: messages sent to medical team
+				measure MoodTotalCount
+					caption: total mood records
+				measure MoodTotalCountLast30Days
+					caption: mood in last 30-days
+				measure LabTestsCount
+					caption: total number
+				measure avgCholesterolTotal
+					caption: Cholesterol
+				measure avgHDL
+					caption: HDL
+				measure avgTriglicerides
+					caption: triglycerides
+				measure WeightUsersWith2Weights
+					caption: users with at least 2 weights
+				measure WeightChangeAvg
+					caption: avg weight change
+				measure GlucoseDeviceCount
+					caption: gluGo devices
+				measure glucoseMeasuresDevicesCount
+					caption: total manual glucose
+				measure GlucsePatientDeviceIdCount
+					caption: users added manually
+				measure FirstRegisteredUser
+					caption: first registered user
+				measure UsersTotalEverWithPlan
+					caption: users
+			table 'Localized Labels'
+				measure 'Gender distribution'
+					caption: Gender distribution
+				measure 'Distribution by age group'
+					caption: Distribution by age group
+				measure 'Users share by plan'
+					caption: Users share by plan
+				measure 'Stages progression'
+					caption: Stages progression
+				measure Deactivated
+					caption: Deactivated
+				measure Onboarded
+					caption: ONBOARDED
+				measure 'updated at'
+					caption: updated at
+				measure 'Latest data refresh'
+					caption: Latest data refresh
+				measure 'Data is refreshed once every two hours time above is UTC time'
+					caption: Data is refreshed once every two hours time above is UTC time
+				measure testers
+					caption: testers
+				measure active
+					caption: active
+				measure total
+					caption: total
+				measure Companies
+					caption: Companies
+				measure 'Login activity'
+					caption: Login activity
+				measure Weekly
+					caption: Weekly
+				measure Monthly
+					caption: Monthly
+				measure 'users went to'
+					caption: users went to
+				measure 'and registered'
+					caption: and registered
+				measure 'Stage progression'
+					caption: Stage progression
+				measure 'share of active users'
+					caption: share of active users
+				measure 'coming soon'
+					caption: coming soon
+				measure '30-days average steps'
+					caption: 30-days average steps
+				measure 'Food photos'
+					caption: Food photos
+				measure 'Weight measurements'
+					caption: Weight measurements
+				measure 'Mood records'
+					caption: Mood records
+				measure 'Weight change'
+					caption: Weight change
+				measure 'Mood distribution'
+					caption: Mood distribution
+				measure 'avg monthly food photos uploaded'
+					caption: avg monthly food photos uploaded
+				measure 'based on active users'
+					caption: Based on active users
+				measure 'based on all activated users'
+					caption: Based on all activated users
+				measure 'of users declare smoking'
+					caption: of users declare smoking
+				measure 'of users declare drinking'
+					caption: of users declare drinking
+				measure 'users have elevated cholesterol'
+					caption: users have elevated cholesterol
+				measure 'users with BP in norm'
+					caption: users with BP in norm
+				measure 'avg Hba1c change during program'
+					caption: avg Hba1c change during program
+				measure 'for all filtered users'
+					caption: for all filtered users
+				measure 'first Hba1c'
+					caption: first Hba1c
+				measure currentHba1c
+					caption: current Hba1c
+				measure 'first BP'
+					caption: first BP
+				measure 'current BP'
+					caption: current BP
+				measure 'Lab tests added'
+					caption: Lab tests added
+				measure Gender:
+					caption: Gender:
+				measure Age:
+					caption: Age:
+				measure Plan:
+					caption: Plan:
+				measure Stage:
+					caption: Stage:
+				measure 'Average lipid results {mg/dL}'
+					caption: Average lipid results {mg/dL}
+				measure 'share of total {%}'
+					caption: share of total {%}
+				measure 'BMI share'
+					caption: BMI share
+				measure 'with overweight'
+					caption: with overweight
+				measure 'with obesity'
+					caption: with obesity
+				measure 'BMI change during program'
+					caption: BMI change during program
+				measure 'by weekday'
+					caption: by weekday
+				measure 'first BMI'
+					caption: first BMI
+				measure 'current BMI'
+					caption: current BMI
+				measure 'Share of users with BMI in norm'
+					caption: Share of users with BMI in norm
+				measure 'FSL sensors'
+					caption: FSL sensors
+				measure Sensors
+					caption: Sensors
+				measure 'Selected period'
+					caption: Selected period
+				measure 'Manual avg glucose over time'
+					caption: Manual avg glucose over time
+				measure 'last 12 months'
+					caption: last 12 months
+				measure 'Time in Ranges {FSL}'
+					caption: Time in Ranges {FSL}
+				measure 'average FSL glucose'
+					caption: average FSL glucose
+				measure 'average capillary glucose'
+					caption: average capillary glucose
+				measure 'users with diagnosed diabetes ( of total)'
+					caption: users with diagnosed diabetes
+				measure 'potentially with diabetes'
+					caption: potentially with diabetes
+				measure 'users declared to have diabetes ( of total)'
+					caption: users declared to have diabetes
+				measure 'of them were diagnosed'
+					caption: of them were diagnosed
+				measure 'Diagnosed diabetes'
+					caption: Diagnosed diabetes
+				measure 'Declared diabetes'
+					caption: Declared diabetes
+				measure 'average latest results for diagnosed diabetes'
+					caption: average latest results for diagnosed diabetes
+				measure 'average latest result for declared diabetes'
+					caption: average latest result for declared diabetes
+				measure 'capillary glucose'
+					caption: capillary glucose
+				measure 'Medora diagnosis'
+					caption: Medora diagnosis
+				measure 'Self diagnosis'
+					caption: Self diagnosis
+				measure 'of total)'
+					caption: of total)
+				measure 'with diagnosed diabetes type II'
+					caption: with diagnosed diabetes type II
+				measure 'diabetes added'
+					caption: diabetes added
+				measure 'total records'
+					caption: total records
+				measure 'last 6 months'
+					caption: last 6 months
+				measure 'for users with two Hba1c measures'
+					caption: for users with two Hba1c measures
+				measure 'with at least one Hba1c'
+					caption: with at least one Hba1c
+				measure 'avg Hba1c (latest measures)'
+					caption: avg Hba1c (latest measures)
+				measure 'Pending licenses'
+					caption: Awaiting onboarding
+				measure 'users awaiting first interaction with the app'
+					caption: users awaiting first interaction with the app
+				measure 'average users steps'
+					caption: average users steps
+				measure 'based only on users that allowed to share their steps from health related apps'
+					caption: average users steps - based only on users that allowed to share their steps from health related apps
+				measure 'Percentage change'
+					caption: Percentage change
+				measure 'showing the percentage change of average steps vs previous month'
+					caption: Percentage change - showing the percentage change of average steps vs previous month
+				measure 'users shared their steps'
+					caption: users shared their steps
+				measure 'users had steps in last 30-days'
+					caption: users had steps in last 30-days
+				measure 'Blood pressure norm is set to 120/80 mmHg'
+					caption: Blood pressure norm is set to 120/80 mmHg
+				measure 'Only users with at least 2 blood pressure measurements are counted'
+					caption: Only users with at least 2 blood pressure measurements are counted
+				measure 'users with at least two blood pressures'
+					caption: users with at least two blood pressures
+				measure 'Habits - calculated based on people that declared to have or do not have the habit vs all filtered users'
+					caption: Habits - calculated based on people that declared to have or do not have the habit vs all filtered users
+				measure 'users responded to smoking'
+					caption: users responded to smoking
+				measure 'users responded to drinking'
+					caption: users responded to drinking
+				measure 'BMI changes - are based on users with at least 2 weight records'
+					caption: BMI changes - are based on users with at least 2 weight records
+				measure 'Hba1c change during program - based only on users that have a minimum of two hba1c records'
+					caption: Hba1c change during program - based only on users that have a minimum of two hba1c records
+				measure 'Diagnosed diabetes - users that were diagnosed with ICD-11 diabetes codes:'
+					caption: Diagnosed diabetes - users that were diagnosed with ICD-11 diabetes codes:
+				measure 'Declared diabetes - users that declared to have either type I or type II of diabetes '
+					caption: "Declared diabetes - users that declared to have either type I or type II of diabetes "
+				measure 'Average capillary glucose - based on users that added glucose manually either via gluGo or manually'
+					caption: Average capillary glucose - based on users that added glucose manually either via gluGo or manually
+				measure 'Average FSL glucose - based on users that added glucose records via FSL device'
+					caption: Average FSL glucose - based on users that added glucose records via FSL device
+				measure 'Hypertension declare- it is a share of users that declared to have hypertension '
+					caption: "Hypertension declare- it is a share of users that declared to have hypertension "
+				measure 'Hypertension diagnosed - it is a share of users with diagnosed hypertension by medical team according to ICD-11 coding'
+					caption: Hypertension diagnosed - it is a share of users with diagnosed hypertension by medical team according to ICD-11 coding
+				measure 'BMI share - calculated based on all users in selected company'
+					caption: BMI share - calculated based on all users in selected company
+				measure 'users added Cholesterol Total'
+					caption: users added Cholesterol Total
+				measure 'users added HDL'
+					caption: users added HDL
+				measure 'users added triglycerides'
+					caption: users added triglycerides
+				measure 'Potential diabetes - user is being qualified as potential diabetes if was not diagnosed and have a latest hba1c over 6.5%'
+					caption: Potential diabetes - user is being qualified as potential diabetes if was not diagnosed and have a latest hba1c over 6.5%
+				measure 'change {pp} - change in habits during program in percent point'
+					caption: change {pp} - change in habits during program in percent point
+				measure 'change {pp} - it''s a share change of users in BMI groups in percent points'
+					caption: change {pp} - it's a share change of users in BMI groups in percent points

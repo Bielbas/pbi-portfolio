@@ -1,0 +1,311 @@
+cultureInfo es-419
+	translations
+		model Model
+			table AllMeasures
+				caption: fotos de comida total
+				measure Activity7days
+					caption: login últimos 7-días
+				measure Activity30days
+					caption: login últimos 30-días
+				measure BMIInNormCurrentPct
+					caption: del peso actual
+				measure UserCountOnboardingAwaitingTotal
+					caption: licencias pendientes
+				measure AppointmentsGroupClasses_text
+					caption: a clases grupales
+				measure BMIInNormFirstPct
+					caption: desde el primer peso
+				measure BPAvgResult_text
+					caption: presión arterial promedio
+				measure UserCountOnboardingAwaitingNewMethod
+					caption: Licencias pendientes nuevo método
+				measure Hba1cCount
+					caption: con Hba1c
+				measure HypertensionSharePersonal
+					caption: Hipertensión - declarada
+				measure HypertensionShareDiagnosed
+					caption: Hipertensión - diagnosticada
+				measure UsersTotalActive
+					caption: usuarios activos
+				measure UsersHadActivePlan
+					caption: usuarios inactivos
+				measure FoodTotalCount
+					caption: total fotos subidas
+				measure WeightTotalCount
+					caption: total mediciones
+				measure AppointmentsMedicalTotal
+					caption: citas medicas
+				measure StepsAvg
+					caption: promedio de pasos de 30 días
+				measure FoodTotalCountLast30Days
+					caption: fotos últimos 30-días
+				measure WeightTotalCountLast30Days
+					caption: pesos últimos 30-días
+				measure UsersTotal
+					caption: usuarios
+				measure usersPlanDeactivated
+					caption: Resignado
+				measure usersPlanViolation
+					caption: violación TC
+				measure usersPlanNoLongerWorks
+					caption: ex empleado
+				measure UserCountOnboardingDeactivatedLaidOff
+					caption: ex empleado
+				measure UserCountOnboardingDeactivatedNotWilling
+					caption: Resignado
+				measure LicensedUsedAlready
+					caption: usado con licencia
+				measure UsersTotalNotTesters
+					caption: esperando su primer inicio
+				measure AverageStageLength
+					caption: dur. prom. etapa
+				measure MessagesToMT
+					caption: mensajes enviados al equipo médico
+				measure MoodTotalCount
+					caption: estado de ánimo total
+				measure MoodTotalCountLast30Days
+					caption: ánimo últimos 30-días
+				measure LabTestsCount
+					caption: número total
+				measure avgCholesterolTotal
+					caption: Colesterol
+				measure avgHDL
+					caption: HDL
+				measure avgTriglicerides
+					caption: triglicéridos
+				measure WeightUsersWith2Weights
+					caption: usuarios con al menos 2 pesos
+				measure WeightChangeAvg
+					caption: cambio de peso prom.
+				measure GlucoseDeviceCount
+					caption: gluGo dispositivos
+				measure glucoseMeasuresDevicesCount
+					caption: glucosa manual total
+				measure GlucsePatientDeviceIdCount
+					caption: agregado manualmente
+				measure FirstRegisteredUser
+					caption: Primer usuario registrado
+				measure UsersTotalEverWithPlan
+					caption: usuarios
+			table 'Localized Labels'
+				measure 'Gender distribution'
+					caption: Distribución de género
+				measure 'Distribution by age group'
+					caption: Distribución por grupos de edad
+				measure 'Users share by plan'
+					caption: Los usuarios comparten por plan
+				measure 'Stages progression'
+					caption: Progresión de etapas
+				measure Deactivated
+					caption: Desactivado
+				measure Onboarded
+					caption: INCORPORADO
+				measure 'updated at'
+					caption: actualizado en
+				measure 'Latest data refresh'
+					caption: Última actualización de datos
+				measure 'Data is refreshed once every two hours time above is UTC time'
+					caption: Los datos se actualizan cada dos horas; la hora indicada arriba es UTC
+				measure testers
+					caption: probadores
+				measure active
+					caption: activo
+				measure Companies
+					caption: Empresas
+				measure 'Login activity'
+					caption: Inicio de sesión
+				measure Weekly
+					caption: Semanal
+				measure Monthly
+					caption: Mensual
+				measure 'users went to'
+					caption: Los usuarios fueron a
+				measure 'and registered'
+					caption: y se registraron
+				measure 'Stage progression'
+					caption: Progresión de etapa
+				measure 'share of active users'
+					caption: Porcentaje de usuarios activos
+				measure 'coming soon'
+					caption: muy pronto
+				measure '30-days average steps'
+					caption: promedio de pasos de 30 días
+				measure 'Food photos'
+					caption: Fotos de comida
+				measure 'Weight measurements'
+					caption: ResultValues de peso
+				measure 'Mood records'
+					caption: Registros de estado de ánimo
+				measure 'Weight change'
+					caption: Cambio de peso
+				measure 'Mood distribution'
+					caption: Distribución del estado de ánimo
+				measure 'avg monthly food photos uploaded'
+					caption: Prom. mensual de fotos de comida subidas
+				measure 'based on active users'
+					caption: Basado en usuarios activos
+				measure 'based on all activated users'
+					caption: Basado en todos los usuarios
+				measure 'of users declare smoking'
+					caption: de usuarios declaran fumar
+				measure 'of users declare drinking'
+					caption: de usuarios declaran beber alcohol
+				measure 'users have elevated cholesterol'
+					caption: usuarios tienen colesterol elevado
+				measure 'users with BP in norm'
+					caption: usuarios con presión arterial normal
+				measure 'avg Hba1c change during program'
+					caption: cambio promedio de HbA1c durante el programa
+				measure 'for all filtered users'
+					caption: para todos los usuarios filtrados
+				measure 'first Hba1c'
+					caption: primer HbA1c
+				measure currentHba1c
+					caption: HbA1c actual
+				measure 'first BP'
+					caption: primera PA
+				measure 'current BP'
+					caption: actual PA
+				measure 'Lab tests added'
+					caption: Pruebas de laboratorio añadidas
+				measure Gender:
+					caption: Género:
+				measure Age:
+					caption: Edad:
+				measure Plan:
+					caption: Plan:
+				measure Stage:
+					caption: Etapa:
+				measure 'Average lipid results {mg/dL}'
+					caption: Resultados promedio de lípidos {mg/dL}
+				measure 'share of total {%}'
+					caption: porcentaje del total {%}
+				measure 'BMI share'
+					caption: Distribución del IMC
+				measure 'with overweight'
+					caption: con sobrepeso
+				measure 'with obesity'
+					caption: con obesidad
+				measure 'BMI change during program'
+					caption: cambio de IMC durante el programa
+				measure 'by weekday'
+					caption: por día de la semana
+				measure 'first BMI'
+					caption: primer IMC
+				measure 'current BMI'
+					caption: IMC actual
+				measure 'Share of users with BMI in norm'
+					caption: Porcentaje de usuarios con IMC normal
+				measure 'FSL sensors'
+					caption: Sensores FSL
+				measure Sensors
+					caption: Sensores
+				measure 'Selected period'
+					caption: Período seleccionado
+				measure 'Manual avg glucose over time'
+					caption: Glucosa manual promedio en el tiempo
+				measure 'last 12 months'
+					caption: últimos 12 meses
+				measure 'Time in Ranges {FSL}'
+					caption: Tiempo en rangos {FSL}
+				measure 'average FSL glucose'
+					caption: glucosa promedio FSL
+				measure 'average capillary glucose'
+					caption: glucosa capilar promedio
+				measure 'users with diagnosed diabetes ( of total)'
+					caption: usuarios con diabetes diagnosticada
+				measure 'potentially with diabetes'
+					caption: potencialmente con diabetes
+				measure 'users declared to have diabetes ( of total)'
+					caption: usuarios declararon tener diabetes
+				measure 'of them were diagnosed'
+					caption: de ellos fueron diagnosticados
+				measure 'Diagnosed diabetes'
+					caption: Diabetes diagnosticada
+				measure 'Declared diabetes'
+					caption: Diabetes declarada
+				measure 'average latest results for diagnosed diabetes'
+					caption: resultado promedio más reciente para diabetes diagnosticada
+				measure 'average latest result for declared diabetes'
+					caption: resultado promedio más reciente para diabetes declarada
+				measure 'capillary glucose'
+					caption: glucosa capilar
+				measure 'Medora diagnosis'
+					caption: Diagnóstico Medora
+				measure 'Self diagnosis'
+					caption: Autodiagnóstico
+				measure 'of total)'
+					caption: del total)
+				measure 'with diagnosed diabetes type II'
+					caption: con diabetes tipo 2 diagnosticada
+				measure 'diabetes added'
+					caption: diabetes añadida
+				measure 'total records'
+					caption: glucosa capilar
+				measure 'last 6 months'
+					caption: últimos 6 meses
+				measure 'for users with two Hba1c measures'
+					caption: para usuarios con dos mediciones de HbA1c
+				measure 'with at least one Hba1c'
+					caption: con al menos una HbA1c
+				measure 'avg Hba1c (latest measures)'
+					caption: promedio de HbA1c (últimas mediciones)
+				measure 'Pending licenses'
+					caption: Licencias pendientes
+				measure 'users awaiting first interaction with the app'
+					caption: Usuarios a la espera de su primera interacción con la aplicación
+				measure 'average users steps'
+					caption: promedio de pasos de los usuarios
+				measure 'based only on users that allowed to share their steps from health related apps'
+					caption: promedio de pasos - usuarios con permisos para compartir datos de apps de salud
+				measure 'Percentage change'
+					caption: cambio porcentual
+				measure 'showing the percentage change of average steps vs previous month'
+					caption: cambio porcentual - mostrando el cambio porcentual de los pasos promedio vs el mes anterior
+				measure 'users shared their steps'
+					caption: usuarios compartieron sus pasos
+				measure 'users had steps in last 30-days'
+					caption: usuarios tuvieron pasos en los últimos 30 días
+				measure 'Blood pressure norm is set to 120/80 mmHg'
+					caption: Presión arterial normal se define 120/80 mmHg
+				measure 'Only users with at least 2 blood pressure measurements are counted'
+					caption: Solo se cuentan usuarios con al menos 2 mediciones de presión arterial
+				measure 'users with at least two blood pressures'
+					caption: con al menos 2 mediciones de presión arterial
+				measure 'Habits - calculated based on people that declared to have or do not have the habit vs all filtered users'
+					caption: Hábitos - calculados en base a personas que declararon tener o no tener el hábito vs todos los usuarios filtrados
+				measure 'users responded to smoking'
+					caption: usuarios respondieron sobre fumar
+				measure 'users responded to drinking'
+					caption: usuarios respondieron sobre consumo de alcohol
+				measure 'BMI changes - are based on users with at least 2 weight records'
+					caption: cambios de IMC - basados en usuarios con al menos 2 registros de peso
+				measure 'Hba1c change during program - based only on users that have a minimum of two hba1c records'
+					caption: cambio de HbA1c - basado solo en usuarios con al menos dos registros de HbA1c
+				measure 'Diagnosed diabetes - users that were diagnosed with ICD-11 diabetes codes:'
+					caption: diabetes diagnosticada - usuarios diagnosticados con códigos ICD-11 de diabetes
+				measure 'Declared diabetes - users that declared to have either type I or type II of diabetes '
+					caption: diabetes declarada - usuarios que declararon tener diabetes tipo I o II
+				measure 'Average capillary glucose - based on users that added glucose manually either via gluGo or manually'
+					caption: glucosa capilar promedio - basada en usuarios que añadieron glucosa vía gluGo o manualmente
+				measure 'Average FSL glucose - based on users that added glucose records via FSL device'
+					caption: glucosa FSL promedio - basada en usuarios que añadieron glucosa vía dispositivo FSL
+				measure 'Hypertension declare- it is a share of users that declared to have hypertension '
+					caption: hipertensión declarada - porcentaje de usuarios que declararon tener hipertensión
+				measure 'Hypertension diagnosed - it is a share of users with diagnosed hypertension by medical team according to ICD-11 coding'
+					caption: hipertensión diagnosticada - porcentaje de usuarios con diagnóstico médico de hipertensión según codificación ICD-11
+				measure 'BMI share - calculated based on all users in selected company'
+					caption: proporción de IMC - calculada en base a todos los usuarios de la empresa seleccionada
+				measure 'users added Cholesterol Total'
+					caption: usuarios añadieron colesterol total
+				measure 'users added HDL'
+					caption: usuarios añadieron HDL
+				measure 'users added triglycerides'
+					caption: usuarios añadieron triglicéridos
+				measure 'Potential diabetes - user is being qualified as potential diabetes if was not diagnosed and have a latest hba1c over 6.5%'
+					caption: diabetes potencial - usuario clasificado como potencial diabético si no está diagnosticado y su último HbA1c es mayor al 6.5%
+				measure 'change {pp} - change in habits during program in percent point'
+					caption: cambio {pp} - cambio en los hábitos durante el programa en puntos porcentuales
+				measure 'change {pp} - it''s a share change of users in BMI groups in percent points'
+					caption: cambio {pp} - cambio en la proporción de usuarios en grupos de IMC en puntos porcentuales
+

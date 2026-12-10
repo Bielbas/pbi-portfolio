@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "SprintStatistics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ea2e921e-b671-47f1-98bb-003e682dd10d"
+  }
+}

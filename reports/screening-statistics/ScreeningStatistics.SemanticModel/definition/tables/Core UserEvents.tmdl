@@ -1,0 +1,60 @@
+table 'Core UserEvents'
+	isHidden
+	lineageTag: 7d8f0302-b639-4f27-a323-63ae578e611c
+
+	column Id
+		dataType: string
+		isHidden
+		lineageTag: 05aaad9c-30f4-4205-b591-b932c3b0f739
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column UserId
+		dataType: string
+		isHidden
+		lineageTag: e08a6045-f7e0-4160-adc5-d0be88006564
+		summarizeBy: none
+		sourceColumn: UserId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CreatedOnUTC
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 224b5d23-a719-4a6b-91f8-895df0b59011
+		summarizeBy: none
+		sourceColumn: CreatedOnUTC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Core UserEvents' = m
+		mode: import
+		queryGroup: Used
+		source =
+				let
+				    Source = fnSqlDatabase("medora-sql.example.net,1433", "Medora.Health.prd"),
+				    Core_UserEvents = Source{[Schema="Core",Item="UserEvents"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Core_UserEvents,{"DeviceInfo", "StateCode", "StatusCode", "TenantId"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Removed Columns", each ([EventTypeId] = "00000000-0000-0000-0000-000000000000")),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"EventTypeId"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns1",{"Id", "UserId", "CreatedOnUTC"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Reordered Columns", {"UserId"}, #"Care Patients", {"UserId"}, "Care Patients", JoinKind.Inner),
+				    #"Removed Columns2" = Table.RemoveColumns(#"Merged Queries",{"Care Patients"})
+				in
+				    #"Removed Columns2"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

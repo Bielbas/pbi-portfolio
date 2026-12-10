@@ -1,0 +1,32 @@
+Schema,Item,Column,Type,Shift
+Jira,People,Reporter.accountId,text,0
+Jira,People,Reporter.displayName,text,0
+Jira,SPRINTS,Sprint,text,0
+Jira,SPRINTS,Sprint.startDate,datetime,1
+Jira,SPRINTS,Sprint.endDate,datetime,1
+Jira,TASKS,Key,text,0
+Jira,TASKS,Parent,text,0
+Jira,TASKS,Sprint,text,0
+Jira,TASKS,Issue Type,text,0
+Jira,TASKS,Status,text,0
+Jira,TASKS,Assignee,text,0
+Jira,TASKS,Task owner,text,0
+Jira,TASKS,Summary,text,0
+Jira,TASKS,Created,datetime,1
+Jira,TASKS,Status Transition.to,text,0
+Jira,TASKS,Status Transition.date,datetime,1
+Jira,BugsSupport,Key,text,0
+Jira,BugsSupport,Issue Type,text,0
+Jira,BugsSupport,Priority,text,0
+Jira,BugsSupport,Status,text,0
+Jira,BugsSupport,Assignee,text,0
+Jira,BugsSupport,Reporter,text,0
+Jira,BugsSupport,Created,datetime,1
+Jira,BugsSupport,Summary,text,0
+Jira,BugsSupport,Status Transition.date,datetime,1
+Jira,BugsSupport,Status Transition.to,text,0
+Jira,BugsSupport,Task category,text,0
+Jira,BSComments,Key,text,0
+Jira,BSComments,Comment.created,datetime,1
+Jira,BSComments,Comment.authorDisplayName,text,0
+Jira,BSComments,Comment.text,text,0
